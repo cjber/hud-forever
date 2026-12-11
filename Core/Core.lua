@@ -33,16 +33,18 @@ ns.DEFAULTS = {
 	rangeStripNames = true,
 }
 
--- Where each setting came from in Tweaks Forever. Both addons key their saved values by feature, so the names match.
+-- Where each of the three options comes from in Tweaks Forever. Both addons key their saved values by feature, so the
+-- names match. The strip's own on or off state is not copied: Tweaks Forever saves every feature's default, so its
+-- rangeStrip is false for nearly every player whether or not they chose it, and here the strip is what they installed
+-- the addon for. The three options default true in both addons, so a saved false is a real choice.
 local MOVED = {
-	rangeStrip = "rangeStrip",
 	rangeStripIcons = "rangeStripIcons",
 	rangeStripLabel = "rangeStripLabel",
 	rangeStripNames = "rangeStripNames",
 }
 local IMPORTED = "importedFromTweaks"
 
--- Copy the player's range strip settings from Tweaks Forever once, on the first login with this addon. An absent
+-- Copy the player's three range strip options from Tweaks Forever once, on the first login with this addon. An absent
 -- Tweaks Forever table is a no-op, so a player who installs it later still gets the copy on the next login; once the
 -- flag is set, later Tweaks Forever changes are the player's own and are never copied again.
 ---@param db RFDatabase

@@ -15,5 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Show band label.** The band's name in its colour under the strip.
 - **Show segment names.** Each segment names its attack, and turning icons, the band label and segment names off leaves
   bars only.
-- **Settings from Tweaks Forever.** On first login, the range strip's on or off state and its three options are copied
-  from Tweaks Forever when that addon is installed, so existing settings carry over.
+- **Settings from Tweaks Forever.** On first login, the range strip's three options are copied from Tweaks Forever when
+  that addon is installed, so existing settings carry over. The strip itself stays on, because Tweaks Forever saves a
+  default for every feature and its range strip is off for nearly every player whether or not they chose it.

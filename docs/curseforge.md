@@ -19,7 +19,7 @@ These images are captures from the game client.
 - **Show icons.** Each segment starts with its attack's icon: your weapon for Melee, the spell for the ranged reaches.
 - **Show band label.** The band's name in its colour under the strip.
 - **Show segment names.** Each segment names its attack. With icons and the band label off too, the strip is bars only.
-- **Settings that carry over.** If you used the range strip in Tweaks Forever, its on or off state and its three options are copied on first login.
+- **Settings that carry over.** If you used the range strip in Tweaks Forever, its three options are copied on first login. The strip itself stays on, since that is what you installed Range Forever for.
 
 ## Usage
 

@@ -1,5 +1,5 @@
 -- luacheck: read globals scenario ADDON
--- Core flow: a player who used the range strip in Tweaks Forever keeps its settings on first login, and a later
+-- Core flow: a player who used the range strip in Tweaks Forever keeps its three options on first login, and a later
 -- Tweaks Forever change is not copied again.
 ---@diagnostic disable: undefined-global
 local function Namespace(sim)
@@ -12,7 +12,7 @@ local function Namespace(sim)
 	return assert(ns, "Range Forever loaded")
 end
 
-scenario("the Tweaks Forever range strip settings carry over once", function(sim)
+scenario("the Tweaks Forever range strip options carry over once", function(sim)
 	dofile("tests/sim/forever_core.lua").install(sim)
 	-- A stand-in addon with the real addon's saved variable, so the values load and a reload carries them.
 	sim:addon("tests/sim/TweaksForever", "TweaksForever")
@@ -27,7 +27,7 @@ scenario("the Tweaks Forever range strip settings carry over once", function(sim
 		},
 	})
 	local G = sim.G
-	assert(G.RangeForeverDB.rangeStrip == false, "the strip's off state is copied")
+	assert(G.RangeForeverDB.rangeStrip == true, "a Tweaks rangeStrip of false leaves the strip on")
 	assert(G.RangeForeverDB.rangeStripIcons == false, "Show icons is copied")
 	assert(G.RangeForeverDB.rangeStripLabel == true, "Show band label is copied")
 	assert(G.RangeForeverDB.rangeStripNames == false, "Show segment names is copied")
@@ -36,9 +36,9 @@ scenario("the Tweaks Forever range strip settings carry over once", function(sim
 	-- The player changes the setting in Tweaks Forever after this addon copied it. A reload must keep our value.
 	G.TweaksForeverDB.rangeStrip, G.TweaksForeverDB.rangeStripNames = true, true
 	local reloaded = sim:reload()
-	assert(reloaded.G.RangeForeverDB.rangeStrip == false, "the later Tweaks change is not copied")
+	assert(reloaded.G.RangeForeverDB.rangeStrip == true, "the later Tweaks change is not copied")
 	assert(reloaded.G.RangeForeverDB.rangeStripNames == false, "the later Tweaks change is not copied")
 	local ns = Namespace(reloaded)
-	assert(ns.Active("rangeStrip") == false, "the player's own setting stays off")
+	assert(ns.Active("rangeStrip") == true, "the player's own setting keeps the strip on")
 	sim:expectNoErrors(ADDON)
 end)

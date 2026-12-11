@@ -51,8 +51,8 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   a named band once the answers agree: `tests/sim/strip_scenario.lua`
 - Turning icons, the band label and segment names off leaves bars only, and turning each back on restores it:
   `tests/sim/options_scenario.lua`
-- A player who used the range strip in Tweaks Forever keeps its on or off state and its three options on first login,
-  and later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`
+- A player who used the range strip in Tweaks Forever keeps its three options on first login, the strip stays on, and
+  later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`
 
 ## Standards
 
