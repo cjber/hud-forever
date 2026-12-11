@@ -1,0 +1,61 @@
+# AGENTS.md
+
+Range Forever is a WoW: Forever addon (Interface 16001) that draws a strip of the reach bands around your target: Melee,
+the dead zone a minimum range leaves, and each ranged attack in reach order, read from the client's own range answers.
+It requires ForeverCore (`## OptionalDeps: ForeverCore`, and the release `tools/forever-core.txt` pins ships in the zip
+under `Libs/ForeverCore/`). ForeverCore owns the report window, error journal, debug log and settings chrome.
+`Core/Require.lua` stops the addon with one on-screen line when the loaded core lacks a member this addon calls, never
+by version.
+
+## Commands
+
+```sh
+export FOREVER_CORE=../forever-core   # or forever-core, the checkout of tools/forever-core.txt's ref
+python3 tools/gate.py                 # format, lint, typecheck, specs, art, locales, repo rules
+python3 tools/gate.py --changed       # only the steps the diff against origin/main reaches
+python3 -m tools.forever_tools.specs  # every tests/*_spec.lua under LuaJIT
+```
+
+`gate.py` loads ForeverCore from `$FOREVER_CORE`, else the sibling `../forever-core`; set it in a worktree. CI runs the
+same checks plus the simulator, the package build, actionlint, zizmor and gitleaks.
+
+## Layout
+
+- `Core/Core.lua` has `ns.Feature`/`ns.On`/`ns.Init`, the saved defaults and the one-time copy of the range strip
+  settings from Tweaks Forever. `UI/Settings.lua` lists every feature on the single Range Forever page.
+- `UI/RangeStrip.lua` is the strip and its three options. `UI/Art.lua` is the only file that sets art.
+- `Locales/enUS.lua` is keyed by the English text; every shipped translation is a `Locales/<locale>.lua` listed in
+  `RangeForever.toc` after it. `Locales/phrases.txt` is the translator template.
+- `tests/*_spec.lua` are offline specs with stubbed client APIs. `tests/sim/*_scenario.lua` walk the player's flows.
+- `tools/forever_tools/` and `tools/forever_sim/` are vendored from ForeverCore: never edit them here. Refresh with
+  `python3 tools/forever_tools/sync.py update --source ../forever-core` (and the same for forever_sim).
+
+## Rules
+
+- Every settings row goes in through `Settings.RegisterInitializer` with the secure delegate; never
+  `Settings.CreateCheckbox` or `layout:AddInitializer` from addon code (the settings search reads them).
+- Every saved setting has a default in `ns.DEFAULTS`; a missing key reads as its default. The Tweaks Forever copy runs
+  once, guarded by `importedFromTweaks`, and never overwrites a later change.
+- Never touch Blizzard's Lua state (WFA-38): no `hooksecurefunc(object, ...)`, replaced method or field written on a
+  Blizzard table. The strip reads the swing timers and hooks only their scripts.
+- Art is set only in `UI/Art.lua`, or on a line whose comment says `art-ok: reason` when it draws the game's swing
+  timer bar art as the game does. Never stretch an icon.
+- Values the client may keep secret are read through `ns.Readable`.
+- Player-visible text goes through `L["whole sentence"]`, translated in every shipped locale.
+- No idle `OnUpdate` or timer: the strip's 0.2 s ticker runs only while the strip shows.
+- Run `python3 tools/gate.py` before proposing a change.
+
+## Core flows
+
+- A hunter with an attackable target sees the strip below the swing timers, with Melee, the Dead zone and Auto Shot, and
+  a named band once the answers agree: `tests/sim/strip_scenario.lua`
+- Turning icons, the band label and segment names off leaves bars only, and turning each back on restores it:
+  `tests/sim/options_scenario.lua`
+- A player who used the range strip in Tweaks Forever keeps its on or off state and its three options on first login,
+  and later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`
+
+## Standards
+
+- `wow-forever-addon`: https://github.com/cjber/forever-core/tree/main/.agents/skills/wow-forever-addon (the WFA-*
+  requirements every WoW: Forever addon meets: UI look, assets, README and store page, CI and releases)
+- `repo-standards`: the RS-* requirements every cjber and agent-labs-dev repo meets; its `audit.py` checks this repo.

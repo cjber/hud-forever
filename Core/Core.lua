@@ -1,0 +1,159 @@
+---@type string, RFNamespace
+local addonName, ns = ...
+
+if ns.broken then
+	return
+end
+
+if ns.L then
+	ns.ReportTitle = ns.L["Range Forever report"]
+end
+
+-- The shared services, registered once: the report window's title and this addon's own report lines. Core/Report.lua
+-- defines the lines after this file loads, so they are read when the window opens.
+ns.core = ForeverCore.Register(addonName, {
+	title = ns.ReportTitle,
+	lines = function()
+		return ns.ReportLines()
+	end,
+})
+
+-- Hands the generated player credits to the shared Thanks page (WFA-31). An older core has no Credits module, and the
+-- addon loads as before.
+if type(ForeverCore.Credits) == "table" then
+	ns.core.SafeCall("credits", ForeverCore.Credits.Register, "Range Forever", ns.Credits)
+end
+
+-- Every saved setting, with the value a new profile starts at (WFA-14). The strip is on because the player installed
+-- this addon for it; its three options keep the defaults they had in Tweaks Forever.
+ns.DEFAULTS = {
+	rangeStrip = true,
+	rangeStripIcons = true,
+	rangeStripLabel = true,
+	rangeStripNames = true,
+}
+
+-- Where each setting came from in Tweaks Forever. Both addons key their saved values by feature, so the names match.
+local MOVED = {
+	rangeStrip = "rangeStrip",
+	rangeStripIcons = "rangeStripIcons",
+	rangeStripLabel = "rangeStripLabel",
+	rangeStripNames = "rangeStripNames",
+}
+local IMPORTED = "importedFromTweaks"
+
+-- Copy the player's range strip settings from Tweaks Forever once, on the first login with this addon. An absent
+-- Tweaks Forever table is a no-op, so a player who installs it later still gets the copy on the next login; once the
+-- flag is set, later Tweaks Forever changes are the player's own and are never copied again.
+---@param db RFDatabase
+---@param source table?
+function ns.ImportTweaks(db, source)
+	if db[IMPORTED] or type(source) ~= "table" then
+		return
+	end
+	for key, from in pairs(MOVED) do
+		local value = source[from]
+		if type(value) == "boolean" then
+			db[key] = value
+		end
+	end
+	db[IMPORTED] = true
+end
+
+-- Features, in declaration order, and by key. Each is { key, category, name, tooltip, default, parent }, plus
+-- `parent` (a key) to indent it under that feature and grey it out while the parent is off.
+ns.features = {}
+---@type table<string, RFFeature>
+local byKey = {}
+local pending, ready = {}, false
+
+-- Chat is for replies to the player's own commands.
+---@param message string
+function ns.Print(message)
+	print("|cffffd200Range Forever:|r " .. message)
+end
+
+-- Declare a feature.
+---@param feature RFFeature
+function ns.Feature(feature)
+	assert(not byKey[feature.key], "duplicate feature " .. feature.key)
+	ns.features[#ns.features + 1] = feature
+	byKey[feature.key] = feature
+end
+
+-- Switched on. Off until PLAYER_LOGIN has read the saved settings.
+---@param key string
+---@return boolean
+function ns.Active(key)
+	assert(byKey[key], "unknown feature " .. key)
+	return ns.db ~= nil and ns.db[key] == true
+end
+
+-- The Settings variable a feature's setting is registered under.
+---@param key string
+---@return string
+function ns.SettingVariable(key)
+	assert(byKey[key], "unknown feature " .. key)
+	return "RangeForever_" .. key
+end
+
+-- Run fn whenever the player changes a feature's setting.
+---@param key string
+---@param fn function
+function ns.OnSettingChanged(key, fn)
+	Settings.SetOnValueChangedCallback(ns.SettingVariable(key), function(...)
+		ns.core.SafeCall("setting " .. key, fn, ...)
+	end)
+end
+
+local handlers = {}
+local events = CreateFrame("Frame")
+-- Each handler runs through ns.core.SafeCall: one that fails is kept for /rangef report, reaches the game's error
+-- handler, and doesn't stop the rest.
+events:SetScript("OnEvent", function(_, event, ...)
+	for _, fn in ipairs(handlers[event]) do
+		ns.core.SafeCall(event, fn, ...)
+	end
+end)
+
+---@param event WowEvent
+---@param fn function
+function ns.On(event, fn)
+	if not handlers[event] then
+		handlers[event] = {}
+		events:RegisterEvent(event)
+	end
+	table.insert(handlers[event], fn)
+end
+
+-- Run once every addon has loaded (their saved variables are readable).
+---@param fn fun()
+function ns.Init(fn)
+	if ready then
+		ns.core.SafeCall("startup", fn)
+	else
+		pending[#pending + 1] = fn
+	end
+end
+
+local login = CreateFrame("Frame")
+login:RegisterEvent("PLAYER_LOGIN")
+login:SetScript("OnEvent", function()
+	local db = RangeForeverDB or {}
+	ns.ImportTweaks(db, TweaksForeverDB)
+	for key, value in pairs(ns.DEFAULTS) do
+		if db[key] == nil then
+			db[key] = value
+		end
+	end
+	RangeForeverDB, ns.db = db, db
+	-- Attached once the saved variables and their defaults are in: what SafeCall recorded before this line arrives
+	-- with it, and a /reload keeps it. The journal and the log ring are ForeverCore's, under `errors` and `log` in
+	-- this same table, which Attach makes when they are missing and merges into when an older save has them.
+	ns.core.Attach(db)
+	ready = true
+	for _, fn in ipairs(pending) do
+		ns.core.SafeCall("startup", fn)
+	end
+	pending = nil
+end)

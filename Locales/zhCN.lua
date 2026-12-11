@@ -1,0 +1,29 @@
+-- Machine translated (2026-12-11); corrections welcome: https://github.com/cjber/range-forever/issues/new?template=translation.yml
+---@type string, RFNamespace
+local _, ns = ...
+if GetLocale() ~= "zhCN" then
+	return
+end
+local L = ns.L
+
+L["%s could not start. Reinstall %s to fix this."] = "%s 无法启动。请重新安装 %s 以解决此问题。" -- mt
+L["%s needs ForeverCore. Install it from CurseForge, or choose Reinstall on ForeverCore in the CurseForge app."] = "%s需要 ForeverCore。请从 CurseForge 安装，或在 CurseForge 应用中为 ForeverCore 选择重新安装。" -- mt
+L["%s: %s are out of date. Update them to fix this."] = "%s：%s 已过时。请更新它们以解决此问题。" -- mt
+L["%s: %s is out of date. Update it to fix this."] = "%s：%s 已过时。请更新它以解决此问题。" -- mt
+L["%s: ForeverCore is turned off. Enable it in the AddOns list to fix this."] = "%s：ForeverCore 已禁用。请在插件列表中启用它以解决此问题。" -- mt
+L["%s: the installed ForeverCore is another addon (%s). Remove it and install ForeverCore from CurseForge."] = "%s：已安装的 ForeverCore 是另一个插件（%s）。请将其删除，并从 CurseForge 安装 ForeverCore。" -- mt
+L["/rangef issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/rangef issue - 报告错误或请求功能，并附上已填好的 GitHub issue 链接"
+L["/rangef report - show a report to copy into a bug report"] = "/rangef report - 显示可复制到错误报告中的报告"
+L["Dead zone"] = "死区" -- mt
+L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "每个分段显示其攻击名称。与图标和区段名称一同关闭时，只显示色条。" -- mt
+L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "每一段都以该攻击的图标开头：近战显示你的武器，其余显示法术。"
+L["Melee"] = "近战" -- mt
+L["Range Forever"] = "Range Forever"
+L["Range Forever report"] = "Range Forever报告"
+L["Range strip"] = "距离条"
+L["Show band label"] = "显示区段名称"
+L["Show icons"] = "显示图标"
+L["Show segment names"] = "显示分段名称" -- mt
+L["Shows which of your attacks reach your target, from melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any attackable target, below the swing timers when visible or near the lower center of the screen. When the game cannot tell bands apart, the strip lights each one faintly and names none."] = "标明你的哪些攻击能够够到目标，从近战一直到你最远的射程；最小射程留下的空档会显示为死区。只要有可攻击的目标就会显示，无论是否在战斗中，位置在可见的挥击计时器下方，或在屏幕中间偏下的位置。游戏无法区分多个距离区间时，所有可能的区间都会微亮，且不显示区间名称。"
+L["The band's name in its colour under the strip."] = "区段名称以其颜色显示在距离条下方。"
+L["Too far"] = "过远" -- mt

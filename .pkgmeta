@@ -1,0 +1,24 @@
+package-as: RangeForever
+
+manual-changelog:
+  filename: .release-notes.md
+  markup-type: markdown
+
+ignore:
+  - .agents
+  - .sloppatrol
+  - AGENTS.md
+  - tools
+  - tests
+  - types
+  - docs
+  - forever-core
+  - stylua.toml
+  - ruff.toml
+  - Locales/phrases.txt
+  - .claude
+
+# ForeverCore is embedded under Libs/ForeverCore at package time, so it is listed as an embedded library: the
+# CurseForge app links it on the project page and never installs it as a required dependency.
+embedded-libraries:
+  - forevercore

@@ -1,0 +1,3 @@
+-- The stand-in addon's own file. It declares TweaksForeverDB in its TOC, which is all the import scenario needs.
+local _, ns = ...
+ns.loaded = true

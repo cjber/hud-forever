@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: Tweaks Forever
+## Notes: A stand-in that carries the saved settings the range strip copy reads.
+## SavedVariables: TweaksForeverDB
+
+TweaksForever.lua
