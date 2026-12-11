@@ -37,11 +37,11 @@ L["A bar for your off-hand swing in combat. It shows only while you have an off-
 L["A bar for your ranged swing in combat. It shows only while you have a ranged weapon."] = "戰鬥中顯示遠程攻擊的進度條。僅在裝備遠程武器時顯示。" -- mt
 L["Drag to move"] = "拖曳以移動" -- mt
 L["HUD position"] = "HUD 位置" -- mt
+L["Hide the game's swing timers in Edit Mode"] = "在編輯模式中隱藏遊戲的揮擊計時器" -- mt
 L["Main Hand"] = "主手" -- mt
 L["Main hand swing bar"] = "主手揮擊條" -- mt
 L["Off Hand"] = "副手" -- mt
 L["Off hand swing bar"] = "副手揮擊條" -- mt
-L["Open Edit Mode"] = "開啟編輯模式" -- mt
 L["Put the HUD back where it starts."] = "將 HUD 恢復到起始位置。" -- mt
 L["Ranged"] = "遠程" -- mt
 L["Ranged swing bar"] = "遠程攻擊條" -- mt

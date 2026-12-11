@@ -37,11 +37,11 @@ L["A bar for your off-hand swing in combat. It shows only while you have an off-
 L["A bar for your ranged swing in combat. It shows only while you have a ranged weapon."] = "Uma barra para o seu golpe à distância em combate. Ela só aparece quando você tem uma arma à distância." -- mt
 L["Drag to move"] = "Arraste para mover" -- mt
 L["HUD position"] = "Posição do HUD" -- mt
+L["Hide the game's swing timers in Edit Mode"] = "Oculte os temporizadores de golpe do jogo no modo de edição" -- mt
 L["Main Hand"] = "Mão principal" -- mt
 L["Main hand swing bar"] = "Barra de golpe da mão principal" -- mt
 L["Off Hand"] = "Mão secundária" -- mt
 L["Off hand swing bar"] = "Barra de golpe da mão secundária" -- mt
-L["Open Edit Mode"] = "Abrir o modo de edição" -- mt
 L["Put the HUD back where it starts."] = "Devolve o HUD à posição inicial." -- mt
 L["Ranged"] = "À distância" -- mt
 L["Ranged swing bar"] = "Barra de golpe à distância" -- mt

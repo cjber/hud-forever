@@ -37,11 +37,11 @@ L["A bar for your off-hand swing in combat. It shows only while you have an off-
 L["A bar for your ranged swing in combat. It shows only while you have a ranged weapon."] = "Ein Balken für Euren Fernkampfschwung im Kampf. Er erscheint nur, wenn Ihr eine Fernkampfwaffe habt." -- mt
 L["Drag to move"] = "Ziehen zum Verschieben" -- mt
 L["HUD position"] = "HUD-Position" -- mt
+L["Hide the game's swing timers in Edit Mode"] = "Schwung-Timer des Spiels im Bearbeitungsmodus ausblenden" -- mt
 L["Main Hand"] = "Haupthand" -- mt
 L["Main hand swing bar"] = "Schwungbalken Haupthand" -- mt
 L["Off Hand"] = "Nebenhand" -- mt
 L["Off hand swing bar"] = "Schwungbalken Nebenhand" -- mt
-L["Open Edit Mode"] = "Bearbeitungsmodus öffnen" -- mt
 L["Put the HUD back where it starts."] = "Setzt das HUD an seinen Ausgangspunkt zurück." -- mt
 L["Ranged"] = "Fernkampf" -- mt
 L["Ranged swing bar"] = "Fernkampf-Schwungbalken" -- mt

@@ -37,11 +37,11 @@ L["A bar for your off-hand swing in combat. It shows only while you have an off-
 L["A bar for your ranged swing in combat. It shows only while you have a ranged weapon."] = "전투 중 원거리 공격을 표시하는 막대입니다. 원거리 무기가 있을 때만 표시됩니다." -- mt
 L["Drag to move"] = "끌어서 이동" -- mt
 L["HUD position"] = "HUD 위치" -- mt
+L["Hide the game's swing timers in Edit Mode"] = "편집 모드에서 게임의 공격 타이머 숨기기" -- mt
 L["Main Hand"] = "주손" -- mt
 L["Main hand swing bar"] = "주손 공격 막대" -- mt
 L["Off Hand"] = "보조손" -- mt
 L["Off hand swing bar"] = "보조손 공격 막대" -- mt
-L["Open Edit Mode"] = "편집 모드 열기" -- mt
 L["Put the HUD back where it starts."] = "HUD를 처음 위치로 되돌립니다." -- mt
 L["Ranged"] = "원거리" -- mt
 L["Ranged swing bar"] = "원거리 공격 막대" -- mt

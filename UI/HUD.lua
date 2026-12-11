@@ -75,6 +75,14 @@ handleText:SetJustifyV("MIDDLE")
 handleText:SetText(L["Drag to move"])
 handle:Hide()
 
+-- While unlocked with no row to show (out of combat, no target), the block keeps three bars' room on a dark track so
+-- the player has something to drag.
+local PREVIEW_HEIGHT = 55
+local preview = block:CreateTexture(nil, "BACKGROUND")
+preview:SetAllPoints()
+preview:SetColorTexture(0.12, 0.12, 0.12, 0.8)
+preview:Hide()
+
 ---@class RFHudRow
 ---@field key string
 ---@field frame Frame
@@ -135,8 +143,13 @@ function HUD.Layout()
 	if any then
 		top = top - GAP
 	end
+	local unlocked = block:IsMovable()
+	preview:SetShown(unlocked and not any)
+	if unlocked and not any then
+		top = PREVIEW_HEIGHT
+	end
 	block:SetHeight(math.max(1, top))
-	block:SetShown(any)
+	block:SetShown(any or unlocked)
 end
 
 -- Add a row to the block. `order` puts the bars first, then the range strip, then the threat bar. Show, hide and
@@ -186,24 +199,23 @@ function HUD.SetUnlocked(unlocked)
 	if wasUnlocked and not unlocked then
 		SavePosition()
 	end
+	HUD.Layout()
 end
 
--- Whether the game's own swing timer frame is on screen. Read only: the block never shows, hides, moves or writes the
--- game's timers, and never touches their CVar or Edit Mode setting.
+-- Whether the game's swing timers are set to show, read the way the game decides it (SwingTimerMixin:ShouldBeShown,
+-- Blizzard_SwingTimer/Blizzard_SwingTimer.lua:105-128): the showSwingTimer CVar on and a timer's Edit Mode
+-- visibility not Hidden. Out of combat an In Combat timer is hidden but still set to show, so the frame's shown state
+-- is not the answer. Read only: the block never shows, hides, moves or writes the game's timers, their CVar or their
+-- Edit Mode setting.
 ---@return boolean
 function HUD.GameTimersShown()
-	local frames = {}
-	if SwingTimerMainHandFrame then
-		frames[#frames + 1] = SwingTimerMainHandFrame
+	if not (C_CVar and C_CVar.GetCVarBool and C_CVar.GetCVarBool("showSwingTimer")) then
+		return false
 	end
-	if SwingTimerOffHandFrame then
-		frames[#frames + 1] = SwingTimerOffHandFrame
-	end
-	if SwingTimerRangedFrame then
-		frames[#frames + 1] = SwingTimerRangedFrame
-	end
-	for _, frame in ipairs(frames) do
-		if frame and frame:IsShown() then
+	local hidden = Enum.EditModeSwingTimerVisibility and Enum.EditModeSwingTimerVisibility.Hidden
+	for _, name in ipairs({ "SwingTimerMainHandFrame", "SwingTimerOffHandFrame", "SwingTimerRangedFrame" }) do
+		local frame = _G[name]
+		if frame and frame.visibility ~= hidden then
 			return true
 		end
 	end
@@ -215,6 +227,7 @@ handle:SetScript("OnDragStart", function()
 end)
 handle:SetScript("OnDragStop", function()
 	block:StopMovingOrSizing()
+	SavePosition()
 end)
 
 ns.Init(function()

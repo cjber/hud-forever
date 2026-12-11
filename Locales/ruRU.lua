@@ -37,11 +37,11 @@ L["A bar for your off-hand swing in combat. It shows only while you have an off-
 L["A bar for your ranged swing in combat. It shows only while you have a ranged weapon."] = "Полоса дальнего взмаха в бою. Показывается только при наличии дальнобойного оружия." -- mt
 L["Drag to move"] = "Перетащите, чтобы переместить" -- mt
 L["HUD position"] = "Положение HUD" -- mt
+L["Hide the game's swing timers in Edit Mode"] = "Скройте таймеры взмаха игры в режиме редактирования" -- mt
 L["Main Hand"] = "Основная рука" -- mt
 L["Main hand swing bar"] = "Полоса взмаха основной рукой" -- mt
 L["Off Hand"] = "Вторая рука" -- mt
 L["Off hand swing bar"] = "Полоса взмаха второй рукой" -- mt
-L["Open Edit Mode"] = "Открыть режим редактирования" -- mt
 L["Put the HUD back where it starts."] = "Возвращает HUD в исходное положение." -- mt
 L["Ranged"] = "Дальний бой" -- mt
 L["Ranged swing bar"] = "Полоса дальнего взмаха" -- mt

@@ -109,18 +109,13 @@ ns.Init(function()
 		ns.HUD.ResetPosition()
 	end, L["Put the HUD back where it starts."], true)
 	Settings.RegisterInitializer(category, reset)
-	local timers = Secure(CreateSettingsButtonInitializer)(
-		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."],
-		L["Open Edit Mode"],
-		function()
-			if not InCombatLockdown() then
-				ShowUIPanel(EditModeManagerFrame)
-			end
-		end,
-		nil,
-		true
+	-- A prompt, never a button that opens Edit Mode: entering Edit Mode from addon code runs the game's layout of its
+	-- protected frames in our taint. The player opens it from the game menu.
+	local timers = Secure(CreateSettingsListSectionHeaderInitializer)(
+		L["Hide the game's swing timers in Edit Mode"],
+		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."]
 	)
-	timers:AddModifyPredicate(function()
+	timers:AddShownPredicate(function()
 		local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
 		return bars and ns.HUD.GameTimersShown()
 	end)

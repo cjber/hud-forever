@@ -92,7 +92,7 @@ local function Update()
 		Paint(0)
 		return
 	end
-	local tanking = isTanking == true and scaled >= 99.5
+	local tanking = isTanking == true
 	local colour
 	if tanking or scaled < PULL_R then
 		colour = { GREEN_R, GREEN_G, GREEN_B }

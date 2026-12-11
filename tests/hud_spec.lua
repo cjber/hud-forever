@@ -1,5 +1,5 @@
 -- UI/HUD.lua: one block holds the rows, 5 apart, collapsing hidden ones; its default spot is the game's swing timers'
--- bottom centre; width and scale are saved; Unlock shows a handle and locking saves the spot; Reset restores it.
+-- bottom centre; width and scale are saved; Unlock shows a handle and a drag saves the spot; Reset restores it.
 local CHUNK = assert(loadfile("UI/HUD.lua"))
 
 local GAP = 5
@@ -111,6 +111,25 @@ function Frame:CreateFontString()
 	table.insert(self.fontStrings, text)
 	return text
 end
+local Texture = {}
+function Texture:SetAllPoints()
+	self.all = true
+end
+function Texture:SetColorTexture(r, g, b, a)
+	self.colour = { r, g, b, a }
+end
+function Texture:SetShown(shown)
+	self.shown = shown
+end
+function Texture:Hide()
+	self.shown = false
+end
+function Frame:CreateTexture()
+	local texture = setmetatable({ shown = true }, { __index = Texture })
+	self.textures = self.textures or {}
+	table.insert(self.textures, texture)
+	return texture
+end
 function Frame.StartMoving() end
 function Frame.StopMovingOrSizing() end
 
@@ -194,14 +213,21 @@ db.hudScale = 150
 settings.hudScale()
 assert(HUD.Block.scale == 1.5, "the scale slider scales the block")
 
--- Unlock shows the drag handle; locking saves the spot.
+-- Unlock shows the drag handle and, with no row shown, a three-bar preview to drag; a drag saves the spot, and so
+-- does locking.
 local handle = frames[2]
+local preview = HUD.Block.textures[1]
 assert(not handle.shown, "the handle is hidden while locked")
 HUD.SetUnlocked(true)
 assert(HUD.Block.movable and handle.shown, "unlocked, the block moves and the handle shows")
+assert(HUD.Block.shown and preview.shown and HUD.Block.height == 55, "unlocked with no rows, the preview shows")
+HUD.Block.point = { "LEFT", UIParent, "LEFT", 7, 8 }
+handle.scripts.OnDragStop(handle)
+assert(db.hudPosition and db.hudPosition.point == "LEFT" and db.hudPosition.x == 7, "a drag saves the spot")
 HUD.Block.point = { "CENTER", UIParent, "CENTER", 40, -20 }
 HUD.SetUnlocked(false)
 assert(not HUD.Block.movable and not handle.shown, "locked again")
+assert(not HUD.Block.shown and not preview.shown, "locked with no rows, no block")
 assert(
 	db.hudPosition and db.hudPosition.point == "CENTER" and db.hudPosition.x == 40 and db.hudPosition.y == -20,
 	"locking saves the spot"
@@ -250,21 +276,27 @@ assert(
 )
 assert(Second.Block.movable and secondFrames[2].shown, "the saved unlocked state")
 
--- The game's own timer frames are read, never written.
-local timer = { shown = false }
-function timer:IsShown()
-	return self.shown
-end
-secondEnv.SwingTimerMainHandFrame = timer
-assert(not secondNs.HUD.GameTimersShown(), "a hidden game timer")
-timer.shown = true
-assert(secondNs.HUD.GameTimersShown(), "a shown game timer")
-timer.shown = false
-secondEnv.SwingTimerRangedFrame = {
-	IsShown = function()
-		return true
+-- The game's timers count as on while the showSwingTimer CVar is on and a timer's Edit Mode visibility is not Hidden,
+-- in or out of combat. They are read, never written.
+local HIDDEN, IN_COMBAT = 2, 1
+local cvar = true
+secondEnv.Enum = { EditModeSwingTimerVisibility = { Always = 0, InCombat = IN_COMBAT, Hidden = HIDDEN } }
+secondEnv.C_CVar = {
+	GetCVarBool = function(name)
+		assert(name == "showSwingTimer")
+		return cvar
 	end,
 }
-assert(secondNs.HUD.GameTimersShown(), "any sibling shown")
+local main = { visibility = HIDDEN }
+secondEnv.SwingTimerMainHandFrame = main
+assert(not secondNs.HUD.GameTimersShown(), "a Hidden game timer")
+main.visibility = IN_COMBAT
+assert(secondNs.HUD.GameTimersShown(), "an In Combat timer counts out of combat")
+cvar = false
+assert(not secondNs.HUD.GameTimersShown(), "the CVar off hides them all")
+cvar = true
+main.visibility = HIDDEN
+secondEnv.SwingTimerRangedFrame = { visibility = IN_COMBAT }
+assert(secondNs.HUD.GameTimersShown(), "any sibling set to show")
 
 print("hud: ok")

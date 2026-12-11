@@ -274,7 +274,7 @@ local function SwingRange(swingType, isInRange, checksRange)
 	if not bar then
 		return
 	end
-	bar.out = bar.shown and checksRange == true and isInRange == false
+	bar.out = bar.shown and ns.Readable(checksRange) == true and ns.Readable(isInRange) == false
 	Paint(bar)
 end
 
@@ -283,7 +283,8 @@ function Update()
 	for _, bar in ipairs(bars) do
 		local speed = SpeedOf(bar.swingType, main, off, ranged)
 		if bar.duration then
-			-- A tick reaches zero; the bar stays in place, as the game's timer does, until the next swing.
+			-- A tick reaches zero and the bar clears until the next swing, as the game's timer does
+			-- (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241).
 			if Remaining(bar) <= 0 then
 				Clear(bar)
 			end

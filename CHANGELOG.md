@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **One combat HUD.** Swing bars, the range strip and an optional threat bar sit in one block with a 5 gap, at the
-  game's swing timer spot. Unlock shows a drag handle, locking saves the spot, Reset position restores it, and width
+  game's swing timer spot. Unlock shows a drag handle, dragging saves the spot, Reset position restores it, and width
   and scale sliders change the whole block.
 - **Swing bars.** Main hand, off hand and ranged, each with its own option and shown in combat. A weapon swap restarts
   a running swing at the equipped speed, and a swing that cannot reach the target goes grey with red text.
@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **The range strip joins the block.** It no longer docks under the game's swing timers and takes the block's width.
 - **Game swing timers stay untouched.** While your swing bars are on and the game's timers still show, the settings
-  page says so and a button opens Edit Mode, where you can set Swing Timer to Hidden.
+  page asks you to set Swing Timer to Hidden in Edit Mode.
 
 ## [0.1.0] - 2026-12-11
 
