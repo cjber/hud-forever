@@ -29,6 +29,7 @@ read_globals = {
 	"Enum",
 	"EventUtil",
 	"ForeverCore",
+	"GameFontHighlight",
 	"GameFontHighlightSmall",
 	"GameFontNormal",
 	"GetInventoryItemID",

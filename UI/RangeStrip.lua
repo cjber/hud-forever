@@ -65,9 +65,9 @@ local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: segments with a square icon tile at their left (17 high with icons, 15 without), 3-wide gaps,
--- and a 20-high band label under them.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP = 20, 15, 17, 3
+-- The strip's shape: segments with a square icon tile at their left, 3-wide gaps, and a 20-high band label under
+-- them.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 24, 3
 -- The clear between a segment's icon tile and its bar.
 local ICON_GAP = 1
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
@@ -498,7 +498,7 @@ ns.Init(function()
 	local strip = CreateFrame("Frame", nil, ns.HUD.Block)
 	strip:SetFrameStrata("MEDIUM")
 	strip:SetFrameLevel(10)
-	strip:SetHeight(LABEL_HEIGHT + ICON_SEGMENT_HEIGHT)
+	strip:SetHeight(LABEL_HEIGHT + SEGMENT_HEIGHT)
 	strip:Hide()
 	ns.HUD.Add(KEY, strip, 10)
 
@@ -533,8 +533,8 @@ ns.Init(function()
 			return widget
 		end
 		local bar = ns.Art.Bar(strip)
-		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), the style C black edge
-		-- around it, and black over the icon while its band is not lit.
+		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), whole inside the
+		-- client's square WhiteIconFrame border, and black over the icon while its band is not lit.
 		local tile = ns.Art.Tile(strip)
 		tile:Hide()
 		local icon = strip:CreateTexture(nil, "ARTWORK")
@@ -567,13 +567,11 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: segments 17 high with icons and 15 without, and a 20-high band label under them only
-	-- while the label option is on.
+	-- The strip's two rows: equal segments, and a 20-high band label under them only while the label option is on.
 	---@return number segmentHeight
 	---@return number height
 	local function Geometry()
-		local segmentHeight = ns.Active(ICONS_KEY) and ICON_SEGMENT_HEIGHT or SEGMENT_HEIGHT
-		return segmentHeight, segmentHeight + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
+		return SEGMENT_HEIGHT, SEGMENT_HEIGHT + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
 	end
 
 	-- Equal segments across the block's width, along the strip's top, each starting with its segment's icon tile while
@@ -609,13 +607,13 @@ ns.Init(function()
 				widget.tile:SetPoint("TOPLEFT", strip, "TOPLEFT", left, 0)
 				widget.tile:SetSize(tile, tile)
 				widget.tile:Show()
-				ns.Art.Icon(widget.icon, iconFile, tile - 2)
+				ns.Art.Icon(widget.icon, iconFile, tile)
 				widget.icon:ClearAllPoints()
-				widget.icon:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 1, -1)
+				widget.icon:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 0, 0)
 				widget.icon:Show()
 				widget.dim:ClearAllPoints()
-				widget.dim:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 1, -1)
-				widget.dim:SetSize(tile - 2, tile - 2)
+				widget.dim:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 0, 0)
+				widget.dim:SetSize(tile, tile)
 			else
 				widget.tile:Hide()
 				widget.icon:Hide()
@@ -634,16 +632,14 @@ ns.Init(function()
 			local widget = Widget(segment.key)
 			widget.text:SetText(segment.name)
 			widget.iconFile = segment.icon
-			widget.bar.edge:Show()
-			widget.bar.track:Show()
+			widget.bar.bg:Show()
 			widget.text:SetShown(ns.Active(NAMES_KEY))
 			shown[#shown + 1] = widget
 		end
 		for key, widget in pairs(widgets) do
 			if not visible[key] then
 				widget.fraction = 0
-				widget.bar.edge:Hide()
-				widget.bar.track:Hide()
+				widget.bar.bg:Hide()
 				widget.bar.fill:Hide()
 				widget.text:Hide()
 				widget.tile:Hide()

@@ -13,8 +13,7 @@ local L = ns.L
 -- haste or slow change rescales the time left by new speed over old. A bar whose swing cannot reach the target goes
 -- grey with red text; a nil range answer means no check was made, never out of range.
 
-local BAR_HEIGHT = 15
-local TICK_INTERVAL = 0.1
+local BAR_HEIGHT = 29
 local TEXT_INSET = 6
 local IN_RANGE_R, IN_RANGE_G, IN_RANGE_B = 1, 1, 1
 local OUT_R, OUT_G, OUT_B = 1, 0.3, 0.3
@@ -24,7 +23,7 @@ local MAIN_HAND = Enum.PlayerSwingType.MainHand
 local OFF_HAND = Enum.PlayerSwingType.OffHand
 local RANGED = Enum.PlayerSwingType.Ranged
 
--- Feature keys, bar labels and the colour style C tints each bar.
+-- Feature keys, bar labels and the colour the art tints each bar.
 local MASTER = "swingMainHand"
 local OFF = "swingOffHand"
 local RANGE = "swingRanged"
@@ -68,6 +67,7 @@ ns.Feature({
 ---@field hasWeapon boolean?
 ---@field out boolean
 ---@field fraction number
+---@field animate fun() the per-frame countdown while the bar shows
 
 ---@type RFSwingBar[]
 local bars = {}
@@ -147,10 +147,7 @@ local function UpdateOut(bar)
 end
 
 ---@param bar RFSwingBar
-local function Paint(bar)
-	local remaining = bar.duration and Remaining(bar) or 0
-	bar.fraction = Fraction(bar)
-	ns.Art.Progress(bar.art, bar.fraction)
+local function Colour(bar)
 	if bar.out then
 		ns.Art.Tint(bar.art, GREY_R, GREY_G, GREY_B)
 		bar.label:SetTextColor(OUT_R, OUT_G, OUT_B)
@@ -160,16 +157,21 @@ local function Paint(bar)
 		bar.label:SetTextColor(IN_RANGE_R, IN_RANGE_G, IN_RANGE_B)
 		bar.time:SetTextColor(IN_RANGE_R, IN_RANGE_G, IN_RANGE_B)
 	end
+end
+
+-- The fill and the time left, drawn every frame while the bar shows.
+---@param bar RFSwingBar
+local function Draw(bar)
+	local remaining = bar.duration and Remaining(bar) or 0
+	bar.fraction = Fraction(bar)
+	ns.Art.Progress(bar.art, bar.fraction)
 	bar.time:SetFormattedText("%.1f", remaining)
 end
 
--- Re-place a bar's style C art when the block gives it a width.
 ---@param bar RFSwingBar
-local function Place(bar)
-	local width = bar.frame:GetWidth() or 0
-	if width > 0 then
-		ns.Art.Place(bar.art, 0, 0, width, BAR_HEIGHT, bar.fraction)
-	end
+local function Paint(bar)
+	Colour(bar)
+	Draw(bar)
 end
 
 ---@param bar RFSwingBar
@@ -178,44 +180,50 @@ local function Clear(bar)
 	bar.out = false
 end
 
-local ticker
+-- A shown bar counts down every frame. A swing that reaches zero clears until the next swing, as the game's timer
+-- does (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241).
+---@param bar RFSwingBar
+local function Animate(bar)
+	if bar.duration and Remaining(bar) <= 0 then
+		Clear(bar)
+		Colour(bar)
+	end
+	Draw(bar)
+end
+
+-- Run the bars only while one shows. Clearing the script when they all hide leaves no OnUpdate running idle.
+local function AnimateShown()
+	for _, bar in ipairs(bars) do
+		bar.frame:SetScript("OnUpdate", bar.shown and bar.animate or nil)
+	end
+end
+
+-- Re-place a bar's art when the block gives it a width.
+---@param bar RFSwingBar
+local function Place(bar)
+	local width = bar.frame:GetWidth() or 0
+	if width > 0 then
+		ns.Art.Place(bar.art, 0, 0, width, BAR_HEIGHT, bar.fraction)
+	end
+end
+
 local Update
-
-local function StopTicker()
-	if ticker then
-		ticker:Cancel()
-		ticker = nil
-	end
-end
-
-local function StartTicker()
-	if ticker then
-		return
-	end
-	ticker = C_Timer.NewTicker(TICK_INTERVAL, function()
-		ns.core.SafeCall("swing bars", Update)
-	end)
-end
 
 -- Show each bar only with its option on, in combat, and with the weapon it swings.
 ---@param main number?
 ---@param off number?
 ---@param ranged number?
 local function ShowBars(main, off, ranged)
-	local any = false
 	local changed = false
 	for _, bar in ipairs(bars) do
 		local speed = SpeedOf(bar.swingType, main, off, ranged)
-		local hasWeapon = bar.swingType == MAIN_HAND or HasWeapon(speed) or (speed == UNKNOWN and bar.hasWeapon)
+		local hasWeapon = bar.swingType == MAIN_HAND or HasWeapon(speed) or (speed == UNKNOWN and bar.hasWeapon == true)
 		bar.hasWeapon = hasWeapon
 		local wasShown = bar.frame:IsShown()
 		bar.shown = ns.Active(bar.key) and UnitAffectingCombat("player") and hasWeapon
 		ns.RangeCheck.Want("swing" .. bar.swingType, bar.swingType, bar.shown)
-		if bar.shown then
-			if not wasShown then
-				UpdateOut(bar)
-			end
-			any = true
+		if bar.shown and not wasShown then
+			UpdateOut(bar)
 		end
 		if bar.shown ~= wasShown then
 			bar.frame:SetShown(bar.shown)
@@ -223,11 +231,7 @@ local function ShowBars(main, off, ranged)
 		end
 		Paint(bar)
 	end
-	if any then
-		StartTicker()
-	else
-		StopTicker()
-	end
+	AnimateShown()
 	if changed then
 		ns.HUD.Layout()
 	end
@@ -305,7 +309,7 @@ end
 function Update()
 	local main, off, ranged = Speeds()
 	for _, bar in ipairs(bars) do
-		-- A tick reaches zero and the bar clears until the next swing, as the game's timer does
+		-- An event that finds a swing past its end clears it until the next swing, as the game's timer does
 		-- (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241). The speed a bar rescales from changes only on the
 		-- speed and weapon events, never on a tick.
 		if bar.duration and Remaining(bar) <= 0 then
@@ -326,17 +330,19 @@ local function MakeBar(key, swingType, label, colour, order)
 	frame:SetHeight(BAR_HEIGHT)
 	local art = ns.Art.Bar(frame)
 	local text = frame:CreateFontString(nil, "OVERLAY")
-	text:SetFontObject(GameFontHighlightSmall)
+	text:SetFontObject(GameFontHighlight)
 	text:SetJustifyH("LEFT")
 	text:SetJustifyV("MIDDLE")
 	text:SetPoint("LEFT", frame, "LEFT", TEXT_INSET, 0)
 	text:SetText(label)
 	local time = frame:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GameFontHighlightSmall)
+	time:SetFontObject(GameFontHighlight)
 	time:SetJustifyH("RIGHT")
 	time:SetJustifyV("MIDDLE")
 	time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_INSET, 0)
-	local bar = {
+	---@type RFSwingBar
+	local bar
+	bar = {
 		key = key,
 		swingType = swingType,
 		frame = frame,
@@ -347,6 +353,9 @@ local function MakeBar(key, swingType, label, colour, order)
 		shown = false,
 		out = false,
 		fraction = 0,
+		animate = function()
+			ns.core.SafeCall("swing bars", Animate, bar)
+		end,
 	}
 	frame:SetScript("OnSizeChanged", function()
 		Place(bar)

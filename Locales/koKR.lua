@@ -51,7 +51,7 @@ L["Shows a drag handle so you can move the HUD. Locking saves where you put it."
 L["Shows which of your attacks reach your target, from melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each one faintly and names none."] = "근접부터 가장 긴 사거리까지, 최소 사거리 때문에 생기는 사각지대를 포함해 어떤 공격이 대상에게 닿는지 보여 줍니다. 공격 가능한 대상이 있으면 HUD 블록의 한 줄로 표시됩니다. 게임이 구간을 구분할 수 없으면 각 구간을 흐리게 밝히고 이름은 표시하지 않습니다." -- mt
 L["Tanking"] = "탱킹 중" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "HUD 블록의 크기이며 50에서 200퍼센트까지입니다." -- mt
-L["The HUD block's width, from 200 to 400."] = "HUD 블록의 너비이며 200에서 400까지입니다." -- mt
+L["The HUD block's width, from 200 to 480."] = "HUD 블록의 너비이며 200에서 480까지입니다." -- mt
 L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "게임의 공격 타이머가 아직 켜져 있습니다: 편집 모드에서 공격 타이머를 숨김으로 설정하세요." -- mt
 L["Threat"] = "위협" -- mt
 L["Threat bar"] = "위협 막대" -- mt

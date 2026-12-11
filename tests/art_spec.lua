@@ -1,5 +1,6 @@
--- UI/Art.lua: style C for every HUD bar, a 1 px black edge, a dark track and the game's Cooldown Manager bar texture
--- tinted for the bar, and square icons.
+-- UI/Art.lua: every HUD bar is the client's own stat bar, a "common-stat-bar-BG" frame with a tinted
+-- "common-stat-bar-white" fill cropped inside it and shaped by a "common-stat-bar-Mask", and square icons in the
+-- client's WhiteIconFrame border.
 local CHUNK = assert(loadfile("UI/Art.lua"))
 
 local Texture = {}
@@ -33,6 +34,9 @@ end
 function Texture:SetTexCoord(left, right, top, bottom)
 	self.texcoord = { left, right, top, bottom }
 end
+function Texture:AddMaskTexture(mask)
+	self.mask = mask
+end
 function Texture:Show()
 	self.shown = true
 end
@@ -47,6 +51,12 @@ function Frame:CreateTexture()
 	table.insert(self.textures, texture)
 	return texture
 end
+function Frame:CreateMaskTexture()
+	local mask = setmetatable({ points = {} }, { __index = Texture })
+	self.masks = self.masks or {}
+	table.insert(self.masks, mask)
+	return mask
+end
 
 local parent = setmetatable({}, { __index = Frame })
 local ns = {}
@@ -55,34 +65,44 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local Art = ns.Art
 
 local bar = Art.Bar(parent)
-assert(#parent.textures == 3, "a bar is its edge, track and fill")
-assert(bar.edge.colour[1] == 0 and bar.edge.colour[4] == 0.9, "a black edge at 0.9")
-assert(bar.track.colour[1] == 0.12 and bar.track.colour[4] == 0.8, "a dark track at 0.8")
-assert(bar.fill.atlas == "UI-HUD-CoolDownManager-Bar", "the Cooldown Manager bar fill")
+assert(#parent.textures == 2, "a bar is its frame and its fill")
+assert(#parent.masks == 1, "and one mask")
+assert(bar.bg.atlas == "common-stat-bar-BG", "the client's stat bar frame")
+assert(bar.fill.atlas == "common-stat-bar-white", "the client's stat bar fill")
+assert(bar.fill.mask == bar.mask, "the fill is masked")
+assert(bar.mask.atlas == "common-stat-bar-Mask", "by the client's stat bar mask")
 assert(bar.fill.shown == false, "nothing fills before a fraction")
 
-Art.Place(bar, 4, 0, 100, 15)
-assert(bar.edge.points[1][4] == 4 and bar.edge.points[1][5] == 0, "placed from its parent's top left")
-assert(bar.edge.width == 100 and bar.edge.height == 15, "the edge takes the whole bar")
-assert(bar.track.points[1][4] == 1 and bar.track.points[1][5] == -1, "the track is inset 1")
-assert(bar.track.width == 98 and bar.track.height == 13, "the track leaves the edge")
-assert(bar.fill.width == 98 and bar.fill.shown, "the fill starts across the whole track")
-assert(bar.fill.height == 13, "the fill is the track's height")
+-- The native proportions: at the client's 29-high bar the fill is 15 high, 6 inside each end.
+Art.Place(bar, 4, 0, 100, 29)
+assert(bar.bg.points[1][4] == 4 and bar.bg.points[1][5] == 0, "placed from its parent's top left")
+assert(bar.bg.width == 100 and bar.bg.height == 29, "the frame takes the whole bar")
+assert(bar.mask.width == 100 and bar.mask.height == 29, "the mask takes the frame")
+assert(bar.fill.points[1][1] == "LEFT" and bar.fill.points[1][4] == 6, "the fill is inset 6")
+assert(bar.fill.height == 15, "the fill is 15 high")
+assert(bar.fill.width == 88 and bar.fill.shown, "the fill starts across the whole frame")
+assert(bar.fill.texcoord[1] == 0 and bar.fill.texcoord[2] == 1, "whole at a full bar")
 
 Art.Progress(bar, 0.5)
-assert(bar.fill.width == 49 and bar.fill.shown, "half the track")
+assert(bar.fill.width == 44 and bar.fill.shown, "half the frame")
+assert(bar.fill.texcoord[2] == 0.5 and bar.fill.texcoord[3] == 1 and bar.fill.texcoord[4] == 0, "cropped to its half")
 Art.Progress(bar, 0)
 assert(bar.fill.shown == false, "an empty bar has no fill")
+
+-- A shorter bar keeps the look: both the fill and its inset scale with the height.
+Art.Place(bar, 0, 0, 100, 24)
+assert(math.abs(bar.inset - 24 * 6 / 29) < 1e-9 and math.abs(bar.fill.height - 24 * 15 / 29) < 1e-9)
+assert(math.abs(bar.fill.width - (100 - 2 * bar.inset)) < 1e-9, "the fill starts across the whole frame")
 
 Art.Tint(bar, 0.45, 0.8, 0.45, 0.35)
 assert(bar.fill.vertex[1] == 0.45 and bar.fill.vertex[4] == 0.35, "the fill takes the bar's tint and alpha")
 
 local texture = setmetatable({}, { __index = Texture })
-Art.Icon(texture, 135274, 17)
-assert(texture.file == 135274 and texture.width == 17 and texture.height == 17, "a square icon at its file")
+Art.Icon(texture, 135274, 24)
+assert(texture.file == 135274 and texture.width == 24 and texture.height == 24, "a square icon at its file")
 assert(texture.texcoord[1] == 0 and texture.texcoord[2] == 1, "a reused texture keeps no atlas crop")
 
-local tile = Art.Tile(parent)
-assert(tile.colour[1] == 0 and tile.colour[4] == 0.9, "the icon tile carries the style C edge")
+local border = Art.Tile(parent)
+assert(border.file == "Interface\\Common\\WhiteIconFrame", "the client's square icon border")
 
 print("art: ok")

@@ -37,7 +37,7 @@ ns.DEFAULTS = {
 	swingRanged = true,
 	threatBar = false,
 	hudUnlock = false,
-	hudWidth = 260,
+	hudWidth = 320,
 	hudScale = 100,
 }
 

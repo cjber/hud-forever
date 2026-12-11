@@ -30,7 +30,7 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   `UI/SwingBars.lua` is the main hand, off hand and ranged bars. `UI/RangeStrip.lua` is the strip and its three
   options, one row of the block. `UI/ThreatBar.lua` is the optional threat bar. `UI/RangeCheck.lua` shares
   `C_SwingTimer.EnableRangeCheck` between the strip and the bars. `UI/PullWarning.lua` is the pull warning.
-  `UI/Art.lua` is the only file that sets art and holds style C for every bar.
+  `UI/Art.lua` is the only file that sets art and holds the bar style for every bar.
 - `Locales/enUS.lua` is keyed by the English text; every shipped translation is a `Locales/<locale>.lua` listed in
   `HUDForever.toc` after it. `Locales/phrases.txt` is the translator template.
 - `tests/*_spec.lua` are offline specs with stubbed client APIs. `tests/sim/*_scenario.lua` walk the player's flows.
@@ -50,8 +50,8 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   timer bar art as the game does. Never stretch an icon.
 - Values the client may keep secret are read through `ns.Readable`.
 - Player-visible text goes through `L["whole sentence"]`, translated in every shipped locale.
-- No idle `OnUpdate` or timer: the strip's 0.2 s ticker and the swing bars' 0.1 s ticker run only while
-  they show.
+- No idle `OnUpdate` or timer: the strip's 0.2 s ticker runs only while it shows, and the swing bars' `OnUpdate` and
+  the threat bar's easing are cleared as soon as no bar shows or the value arrives.
 - Run `python3 tools/gate.py` before proposing a change.
 
 ## Core flows

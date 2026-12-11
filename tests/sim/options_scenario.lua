@@ -23,7 +23,7 @@ scenario("the strip and its three options keep their defaults", function(sim)
 	assert(ns.Active("rangeStrip"), "the strip is active")
 	assert(ns.db.swingMainHand == true and ns.db.swingOffHand == true and ns.db.swingRanged == true)
 	assert(ns.db.threatBar == false, "the threat bar is off")
-	assert(ns.db.hudUnlock == false and ns.db.hudWidth == 260 and ns.db.hudScale == 100)
+	assert(ns.db.hudUnlock == false and ns.db.hudWidth == 320 and ns.db.hudScale == 100)
 
 	ns.db.rangeStripIcons, ns.db.rangeStripLabel, ns.db.rangeStripNames = false, false, false
 	assert(not ns.Active("rangeStripIcons"), "the icons option is off")

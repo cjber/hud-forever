@@ -92,7 +92,6 @@ end
 
 local function Load(class, speeds)
 	local features, handlers, settings, wants, rows = {}, {}, {}, {}, {}
-	local tickers = {}
 	local db = { swingMainHand = true, swingOffHand = true, swingRanged = true }
 	local now, combat = 100, false
 	local range = {}
@@ -100,7 +99,7 @@ local function Load(class, speeds)
 	local function frame()
 		return setmetatable({
 			shown = true,
-			width = 260,
+			width = 320,
 			scripts = {},
 			textures = {},
 			fontStrings = {},
@@ -198,17 +197,7 @@ local function Load(class, speeds)
 				return range[swingType]
 			end,
 		},
-		C_Timer = {
-			NewTicker = function(interval, fn)
-				local ticker = { interval = interval, fn = fn, cancelled = false }
-				function ticker:Cancel()
-					self.cancelled = true
-				end
-				tickers[#tickers + 1] = ticker
-				return ticker
-			end,
-		},
-		GameFontHighlightSmall = "GameFontHighlightSmall",
+		GameFontHighlight = "GameFontHighlight",
 		CreateFrame = function()
 			return frame()
 		end,
@@ -237,7 +226,6 @@ local function Load(class, speeds)
 		rows = rows,
 		bar = bar,
 		db = db,
-		tickers = tickers,
 		setNow = function(value)
 			now = value
 		end,
@@ -272,10 +260,20 @@ assert(orderOf(warrior, "swingRanged") == 3, "then ranged")
 local main = warrior.bar("swingMainHand")
 local off = warrior.bar("swingOffHand")
 local ranged = warrior.bar("swingRanged")
-assert(main.height == 15, "a bar is 15 high")
+assert(main.height == 29, "a bar is 29 high")
 assert(main.fontStrings[1].string == "Main Hand", "the label sits left")
 assert(main.fontStrings[1].justifyH == "LEFT", "left aligned")
 assert(main.fontStrings[2].justifyH == "RIGHT", "the time sits right")
+
+-- The bars count down on their own OnUpdate, which the client runs every frame while a bar shows.
+local function Draw(harness)
+	for _, row in ipairs(harness.rows) do
+		local update = row.frame.scripts.OnUpdate
+		if update then
+			update(row.frame, 0.1)
+		end
+	end
+end
 
 -- Shown in combat only: the off hand with its weapon, ranged without one hidden.
 assert(not main.shown and not off.shown and not ranged.shown, "nothing shows out of combat")
@@ -291,7 +289,8 @@ local function wants(h, holder, value)
 	return false
 end
 assert(wants(warrior, "swing0", true), "main hand wants its range check")
-assert(#warrior.tickers == 1, "one ticker while a bar shows")
+assert(main.scripts.OnUpdate and off.scripts.OnUpdate, "the shown bars count down every frame")
+assert(ranged.scripts.OnUpdate == nil, "a hidden bar has no OnUpdate")
 
 -- A swing starts at its full duration and counts down.
 warrior.setNow(100)
@@ -299,7 +298,7 @@ warrior.handlers.PLAYER_SWING(2.6, 0)
 assert(main.fontStrings[2].string == "2.6", "the time shows the swing's duration")
 assert(main.art.fraction < 0.001, "the fill starts empty")
 warrior.setNow(101.3)
-warrior.tickers[1].fn()
+Draw(warrior)
 assert(main.fontStrings[2].string == "1.3", "the time counts down")
 assert(math.abs(main.art.fraction - 0.5) < 1e-9, "the fill follows the swing")
 
@@ -309,7 +308,7 @@ warrior.setNow(101.3)
 warrior.handlers.UNIT_ATTACK_SPEED("player")
 assert(math.abs(tonumber(main.fontStrings[2].string) - 1.0) < 0.05, "the remainder is rescaled by new over old")
 warrior.setNow(102.0)
-warrior.tickers[1].fn()
+Draw(warrior)
 assert(tonumber(main.fontStrings[2].string) < 0.7, "the rescaled bar keeps counting")
 
 -- A weapon swap restarts a running swing at the equipped speed.
@@ -329,7 +328,7 @@ warrior.setSpeed(2, SECRET_SPEED)
 warrior.handlers.UNIT_ATTACK_SPEED("player")
 warrior.handlers.WEAPON_SLOT_CHANGED()
 warrior.setNow(101.5)
-warrior.tickers[1].fn()
+Draw(warrior)
 assert(main.shown and off.shown, "a secret speed keeps the bars")
 assert(math.abs(tonumber(main.fontStrings[2].string) - 1.3) < 0.05, "no rescale or restart on a secret speed")
 warrior.setSpeed(1, 1.8)
@@ -355,7 +354,7 @@ assert(main.art.tint[1] == 0.85, "in range restores the tint")
 warrior.setNow(200)
 warrior.handlers.PLAYER_SWING(1, 0)
 warrior.setNow(202)
-warrior.tickers[1].fn()
+Draw(warrior)
 assert(main.fontStrings[2].string == "0.0" and main.art.fraction == 0, "the bar ends at 0.0")
 
 -- A toggle hides its own bar and gives its range check back.
@@ -363,15 +362,17 @@ warrior.db.swingMainHand = false
 warrior.settings.swingMainHand()
 assert(not main.shown, "the main hand bar is off")
 assert(wants(warrior, "swing0", false), "the check is given back")
+assert(main.scripts.OnUpdate == nil and off.scripts.OnUpdate, "an off bar stops counting down")
 warrior.db.swingMainHand = true
 warrior.settings.swingMainHand()
-assert(main.shown, "back on")
+assert(main.shown and main.scripts.OnUpdate, "back on, and counting down again")
 
--- Combat ends: every bar hides and the running swings are cleared.
+-- Combat ends: every bar hides, the running swings are cleared, and no OnUpdate is left running.
 warrior.setCombat(false)
 warrior.handlers.PLAYER_REGEN_ENABLED()
 assert(not main.shown and not off.shown, "out of combat, no bars")
 assert(main.fontStrings[2].string == "0.0", "the swings are cleared")
+assert(main.scripts.OnUpdate == nil and off.scripts.OnUpdate == nil, "the OnUpdates are removed")
 
 -- A hunter gets Ranged on top, then Main Hand; no off hand without a weapon.
 local hunter = Load("HUNTER", { 2.6, nil, 2.9 })

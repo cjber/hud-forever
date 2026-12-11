@@ -141,7 +141,7 @@ local function frame()
 end
 
 local features, settings = {}, {}
-local db = { hudUnlock = false, hudWidth = 260, hudScale = 100 }
+local db = { hudUnlock = false, hudWidth = 320, hudScale = 100 }
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -172,12 +172,13 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local HUD = ns.HUD
 
 assert(features.hudUnlock.default == false, "Unlock starts off")
-assert(features.hudWidth.default == 260 and features.hudWidth.kind == "number", "Width defaults to 260")
+assert(features.hudWidth.default == 320 and features.hudWidth.kind == "number", "Width defaults to 320")
+assert(features.hudWidth.min == 200 and features.hudWidth.max == 480, "the width slider runs 200 to 480")
 assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
 assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
 
 -- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
-assert(HUD.Block.width == 260, "the default width")
+assert(HUD.Block.width == 320, "the default width")
 assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
@@ -206,9 +207,9 @@ c:Hide()
 assert(not HUD.Block.shown, "no rows, no block")
 
 -- Width and scale sliders apply at once.
-db.hudWidth = 320
+db.hudWidth = 420
 settings.hudWidth()
-assert(HUD.Block.width == 320, "the width slider resizes the block")
+assert(HUD.Block.width == 420, "the width slider resizes the block")
 db.hudScale = 150
 settings.hudScale()
 assert(HUD.Block.scale == 1.5, "the scale slider scales the block")
@@ -220,7 +221,10 @@ local preview = HUD.Block.textures[1]
 assert(not handle.shown, "the handle is hidden while locked")
 HUD.SetUnlocked(true)
 assert(HUD.Block.movable and handle.shown, "unlocked, the block moves and the handle shows")
-assert(HUD.Block.shown and preview.shown and HUD.Block.height == 55, "unlocked with no rows, the preview shows")
+assert(
+	HUD.Block.shown and preview.shown and HUD.Block.height == 3 * 29 + 2 * GAP,
+	"unlocked with no rows, the preview shows"
+)
 HUD.Block.point = { "LEFT", UIParent, "LEFT", 7, 8 }
 handle.scripts.OnDragStop(handle)
 assert(db.hudPosition and db.hudPosition.point == "LEFT" and db.hudPosition.x == 7 * 1.5, "a drag saves the spot")

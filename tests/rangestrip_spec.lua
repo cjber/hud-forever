@@ -87,6 +87,9 @@ end
 function Texture.SetTexCoord(self, left, right, top, bottom)
 	self.texcoord = { left, right, top, bottom }
 end
+function Texture.AddMaskTexture(self, mask)
+	self.mask = mask
+end
 
 local FontString = setmetatable({}, { __index = Widget })
 function FontString.SetFontObject(self, object)
@@ -135,6 +138,11 @@ function Strip.CreateTexture(self)
 	local texture = setmetatable({ shown = false, points = {} }, { __index = Texture })
 	table.insert(self.textures, texture)
 	return texture
+end
+function Strip.CreateMaskTexture(self)
+	local mask = setmetatable({ points = {} }, { __index = Texture })
+	table.insert(self.masks, mask)
+	return mask
 end
 function Strip.CreateFontString(self)
 	local text = setmetatable({ shown = false, string = "", wordWrap = true, points = {}, strip = self }, {
@@ -187,6 +195,7 @@ local function Load(class, knownSpells)
 		width = 240,
 		points = {},
 		textures = {},
+		masks = {},
 		fontStrings = {},
 		textOrder = 0,
 	}, { __index = Strip })
@@ -447,23 +456,22 @@ local function joined(list)
 end
 
 -- The strip's shape: its width, the gap between segments, and an icon tile's own size and clear before the bar.
-local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 17, 1
--- The segments without icons are 15 high, and the band label row under them is 20.
-local PLAIN_SEGMENT, LABEL = 15, 20
+local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 24, 1
+-- The segments without icons are as high as those with them, and the band label row under them is 20.
+local PLAIN_SEGMENT, LABEL = 24, 20
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
--- The nth shown segment's art, in the order the strip made it: background, fill, border, icon, its dimming and
--- the icon's frame.
+-- The nth shown segment's art, in the order the strip made it: the bar's frame and fill, then the icon's border,
+-- the icon and its dimming.
 local function art(harness, index)
-	local first = (index - 1) * 6 + 1
+	local first = (index - 1) * 5 + 1
 	return {
-		edge = harness.textures[first],
-		track = harness.textures[first + 1],
-		fill = harness.textures[first + 2],
-		tile = harness.textures[first + 3],
-		icon = harness.textures[first + 4],
-		dim = harness.textures[first + 5],
+		bg = harness.textures[first],
+		fill = harness.textures[first + 1],
+		tile = harness.textures[first + 2],
+		icon = harness.textures[first + 3],
+		dim = harness.textures[first + 4],
 	}
 end
 
@@ -951,35 +959,35 @@ assert(
 	hunter.fontStrings[1].points[1][1] == "BOTTOMLEFT" and hunter.fontStrings[1].points[1][2] == hunter.strip,
 	"the band label sits under the segments"
 )
--- Segment art is made in segment order: Melee, Dead zone, Auto Shot, six textures each.
+-- Segment art is made in segment order: Melee, Dead zone, Auto Shot, five textures each.
 local melee, dead, shot = art(hunter, 1), art(hunter, 2), art(hunter, 3)
 assert(melee.fill.shown and not dead.fill.shown and not shot.fill.shown, "only Melee lit")
-assert(melee.edge.colour[1] == 0 and melee.edge.colour[4] == 0.9, "style C: a black edge across the segment")
-assert(melee.track.colour[1] == 0.12 and melee.track.colour[4] == 0.8, "style C: a dark track inside it")
-assert(melee.fill.atlas == "UI-HUD-CoolDownManager-Bar", "style C: the Cooldown Manager bar fill")
+assert(melee.bg.atlas == "common-stat-bar-BG", "the client's stat bar frame across the segment")
+assert(melee.fill.atlas == "common-stat-bar-white", "the client's stat bar fill")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
 -- Icons on: a spell segment leads with its spell's icon, a square tile of the segment's height, and its bar
 -- starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and Dead zone has
 -- no attack, so it keeps its whole width.
-assert(hunter.strip.height == LABEL + TILE, "the label row under the 17-high segments")
+assert(hunter.strip.height == LABEL + TILE, "the label row under the 24-high segments")
 assert(melee.icon.shown and melee.icon.file == SWORD, "Melee leads with the main-hand weapon's icon")
 assert(
 	melee.tile.shown and melee.tile.width == TILE and melee.tile.height == TILE,
 	"a square tile at the segment's left"
 )
 assert(
-	melee.icon.width == TILE - 2 and melee.icon.height == TILE - 2 and melee.icon.points[1][4] == 1,
-	"the icon is inset 1 inside its black tile"
+	melee.icon.width == TILE and melee.icon.height == TILE and melee.icon.points[1][4] == 0,
+	"the icon is whole inside its border"
 )
-assert(melee.edge.points[1][4] == TILE + ICON_GAP, "Melee's bar starts after its tile")
+assert(melee.tile.file == "Interface\\Common\\WhiteIconFrame", "the border is the client's square icon frame")
+assert(melee.bg.points[1][4] == TILE + ICON_GAP, "Melee's bar starts after its tile")
 assert(shot.icon.shown and shot.icon.file == SPELL_ICONS[75], "Auto Shot leads with its own icon")
-assert(not dead.tile.shown and dead.edge.points[1][4] == SEGMENT_WIDTH + SEGMENT_GAP, "Dead zone keeps its width")
+assert(not dead.tile.shown and dead.bg.points[1][4] == SEGMENT_WIDTH + SEGMENT_GAP, "Dead zone keeps its width")
 assert(not melee.dim.shown and shot.dim.shown, "only the unlit segment's icon is dimmed")
-assert(shot.edge.width == SEGMENT_WIDTH - TILE - ICON_GAP, "the bar takes the rest of the segment")
-assert(melee.edge.points[1][5] == 0, "the segments take the strip's top")
+assert(shot.bg.width == SEGMENT_WIDTH - TILE - ICON_GAP, "the bar takes the rest of the segment")
+assert(melee.bg.points[1][5] == 0, "the segments take the strip's top")
 local meleeName = hunter.fontStrings[2]
-assert(meleeName.points[1][4] == melee.edge.points[1][4] + 3, "the name starts 3 inside its bar")
+assert(meleeName.points[1][4] == melee.bg.points[1][4] + 3, "the name starts 3 inside its bar")
 assert(meleeName.justifyV == "MIDDLE", "the name is centred vertically on the bar")
 
 -- Auto Shot reaches: its band is named by the spell while the ticker keeps running.
@@ -1042,12 +1050,12 @@ hunter.changed("rangeStripIcons")
 assert(not art(hunter, 1).icon.shown and not art(hunter, 3).icon.shown, "no tiles with icons off")
 assert(hunter.strip.height == LABEL + PLAIN_SEGMENT, "15-high segments without icons")
 assert(
-	art(hunter, 1).edge.points[1][4] == 0 and art(hunter, 3).edge.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),
+	art(hunter, 1).bg.points[1][4] == 0 and art(hunter, 3).bg.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),
 	"each bar takes its whole segment"
 )
 hunter.db.rangeStripIcons = true
 hunter.changed("rangeStripIcons")
-assert(art(hunter, 1).icon.shown and art(hunter, 1).edge.points[1][4] == TILE + ICON_GAP, "the tiles come back")
+assert(art(hunter, 1).icon.shown and art(hunter, 1).bg.points[1][4] == TILE + ICON_GAP, "the tiles come back")
 
 -- Bars only (#699): icons, band label and segment names all off leave no text and no tiles, at once.
 local function anyText()
@@ -1062,7 +1070,7 @@ assert(anyText(), "names and label show by default")
 hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = false, false, false
 hunter.changed("rangeStripNames")
 assert(not anyText(), "bars only: no segment names and no band label")
-assert(not art(hunter, 1).icon.shown and art(hunter, 1).edge.shown, "bars only: segments without tiles")
+assert(not art(hunter, 1).icon.shown and art(hunter, 1).bg.shown, "bars only: segments without tiles")
 hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true, true
 hunter.changed("rangeStripNames")
 assert(anyText() and art(hunter, 1).icon.shown, "names, label and tiles come back")
@@ -1076,7 +1084,7 @@ assert(art(hunter, 1).icon.shown and art(hunter, 1).icon.file == AXE, "the swapp
 hunter.setMainHand(nil)
 hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
 assert(not art(hunter, 1).icon.shown, "unarmed, Melee has no tile")
-assert(art(hunter, 1).edge.points[1][4] == 0, "unarmed, Melee's bar takes its whole segment")
+assert(art(hunter, 1).bg.points[1][4] == 0, "unarmed, Melee's bar takes its whole segment")
 assert(art(hunter, 3).icon.shown, "Auto Shot keeps its own tile")
 hunter.setMainHand(SWORD)
 hunter.handlers.PLAYER_EQUIPMENT_CHANGED()

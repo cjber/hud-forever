@@ -113,7 +113,7 @@ local ns = {
 	},
 	Art = {
 		Bar = function(parent)
-			local bar = { edge = parent:CreateTexture(), track = parent:CreateTexture(), fill = parent:CreateTexture() }
+			local bar = { bg = parent:CreateTexture(), fill = parent:CreateTexture() }
 			parent.art = bar
 			return bar
 		end,
@@ -176,7 +176,7 @@ local env = {
 			return secret
 		end,
 	},
-	GameFontHighlightSmall = "GameFontHighlightSmall",
+	GameFontHighlight = "GameFontHighlight",
 	CreateFrame = function()
 		return frame
 	end,
@@ -196,6 +196,15 @@ assert(feature.category == "HUD Forever", "on the HUD Forever page")
 assert(row.key == "threatBar" and row.order == 20, "after the range strip")
 assert(not frame.shown, "nothing shows before a target")
 
+-- Drive the bar's easing OnUpdate by hand, as the client runs it every frame until the bar arrives.
+local function Ease()
+	local elapsed = 0
+	while frame.scripts.OnUpdate and elapsed < 1 do
+		frame.scripts.OnUpdate(frame, 0.05)
+		elapsed = elapsed + 0.05
+	end
+end
+
 local label, time = frame.fontStrings[1], frame.fontStrings[2]
 local function update()
 	handlers.PLAYER_TARGET_CHANGED()
@@ -211,18 +220,26 @@ update()
 assert(frame.shown, "on, it shows with a target you have threat on")
 assert(label.string == "Threat" and time.string == "45%", "Threat with its percentage")
 assert(frame.art.tint[1] == 0.25 and frame.art.tint[2] == 0.75, "green below 80 percent")
+assert(frame.scripts.OnUpdate, "a new value eases from where the bar was")
+frame.scripts.OnUpdate(frame, 0.05)
+assert(math.abs(frame.art.fraction - 0.25) < 1e-9, "a fifth of the way in 0.05 s")
+Ease()
 assert(math.abs(frame.art.fraction - 0.45) < 1e-9, "the fill shows 45 percent")
+assert(frame.scripts.OnUpdate == nil, "the easing stops when it arrives")
 
 -- 80 percent turns the fill orange.
 threat = { false, 2, 80 }
 update()
 assert(frame.art.tint[1] == 1 and frame.art.tint[2] == 0.5, "orange from 80 percent")
 assert(label.string == "Threat" and time.string == "80%")
+Ease()
+assert(math.abs(frame.art.fraction - 0.8) < 1e-9, "the fill moves to 80 percent")
 
 -- Tanking at 100 percent: green and named Tanking.
 threat = { true, 3, 100 }
 update()
 assert(label.string == "Tanking" and time.string == "100%", "Tanking at 100 percent")
+Ease()
 assert(frame.art.tint[2] == 0.75 and frame.art.fraction == 1, "full green fill")
 
 -- A boss the client keeps secret: a grey empty bar and a question mark.
@@ -233,6 +250,7 @@ assert(label.string == "Threat" and time.string == "?", "a question mark when th
 assert(frame.art.tint[1] == 0.5 and frame.art.tint[2] == 0.5, "grey text and tint")
 assert(frame.art.fraction == 0, "an empty fill")
 assert(not frame.art.fill.shown, "no fill drawn")
+assert(frame.scripts.OnUpdate == nil, "a secret value is no value to ease to")
 
 -- A secret value itself, even without the predicate, is the same.
 secret = false
