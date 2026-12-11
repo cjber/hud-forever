@@ -38,7 +38,7 @@ def style_cdm(ui, c, x, y, w, h, pct, col):
 
 
 def bar(ui, style, c, y, label, pct, col, right, dim=False, h=15):
-    style(ui, c, 0, y, W, h, pct, col)
+    style(ui, c, 0, y, W, h, pct, (0.4, 0.4, 0.4) if dim else col)
     lc = (1, 0.3, 0.3) if dim else (1, 1, 1)
     c.text(6, y, label, replace(F, color=lc), box_height=h)
     c.text(0, y, right, replace(F, color=lc), box_height=h, justify="RIGHT", width=W - 6)
@@ -82,4 +82,5 @@ def main():
     scene(ui, layers, s.MARGIN).save(OUT / "hud-styles.png")
 
 
-main()
+if __name__ == "__main__":
+    main()
