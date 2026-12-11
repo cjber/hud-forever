@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
+<!-- discord-image: docs/screenshots/rangestrip.png -->
+
 ### Added
 
 - **Range strip.** Shows which of your attacks reach your target, from melee out to your longest reach, with a dead
@@ -19,9 +23,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   and ThreatClassic2 when either is loaded.
 - **Settings from Tweaks Forever.** On first login, the range strip's three options and Pull warning are copied from
   Tweaks Forever when that addon is installed, so existing settings carry over. The strip itself starts on.
-
-### Changed
-
-- The addon is now **HUD Forever**. Its saved variables are `HUDForeverDB`, its commands are `/hud` and `/hudforever`,
-  and its folder is `HUDForever`.
-- The strip's fallback width is the swing timer's real Edit Mode preset, 426.
+- **One settings page.** `/hud` opens Options > AddOns > HUD Forever.
