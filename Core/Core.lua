@@ -32,6 +32,13 @@ ns.DEFAULTS = {
 	rangeStripLabel = true,
 	rangeStripNames = true,
 	pullWarning = true,
+	swingMainHand = true,
+	swingOffHand = true,
+	swingRanged = true,
+	threatBar = false,
+	hudUnlock = false,
+	hudWidth = 260,
+	hudScale = 100,
 }
 
 -- Where each moved option comes from in Tweaks Forever. Both addons key their saved values by feature, so the names

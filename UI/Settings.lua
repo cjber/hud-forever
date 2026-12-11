@@ -79,16 +79,23 @@ end
 ---@param category SettingsCategoryMixin
 ---@param feature RFFeature
 local function AddSetting(category, feature)
+	local number = feature.kind == "number"
 	local setting = Settings.RegisterAddOnSetting(
 		category,
 		ns.SettingVariable(feature.key),
 		feature.key,
 		ns.db,
-		Settings.VarType.Boolean,
+		number and Settings.VarType.Number or Settings.VarType.Boolean,
 		L[feature.name],
 		feature.default
 	)
-	local initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
+	local initializer
+	if number then
+		local options = Settings.CreateSliderOptions(feature.min, feature.max, feature.step or 1)
+		initializer = Secure(Settings.CreateSliderInitializer)(setting, options, Tooltip(feature))
+	else
+		initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
+	end
 	Gate(initializer, feature)
 	Settings.RegisterInitializer(category, initializer)
 end
@@ -98,6 +105,26 @@ ns.Init(function()
 	for _, feature in ipairs(ns.features) do
 		AddSetting(category, feature)
 	end
+	local reset = Secure(CreateSettingsButtonInitializer)(L["HUD position"], L["Reset position"], function()
+		ns.HUD.ResetPosition()
+	end, L["Put the HUD back where it starts."], true)
+	Settings.RegisterInitializer(category, reset)
+	local timers = Secure(CreateSettingsButtonInitializer)(
+		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."],
+		L["Open Edit Mode"],
+		function()
+			if not InCombatLockdown() then
+				ShowUIPanel(EditModeManagerFrame)
+			end
+		end,
+		nil,
+		true
+	)
+	timers:AddModifyPredicate(function()
+		local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
+		return bars and ns.HUD.GameTimersShown()
+	end)
+	Settings.RegisterInitializer(category, timers)
 	Settings.RegisterAddOnCategory(category)
 
 	local function Open()

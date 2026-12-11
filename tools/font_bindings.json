@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "e97754c8a984089727799a69ca132cf8aafd2c21850f9aa185bac7c63e00e81f",
+      "sha256": "5382342bb6e4931885eb2a26fc3f649a68b4c7fa4ab7ebb4f40ab94bf7997e33",
       "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
       "bindings": [
         {
@@ -30,6 +30,62 @@
           "font": "GameFontHighlightSmall",
           "widget": "ShowSegments widget.text",
           "phrase": "Dead zone"
+        }
+      ]
+    },
+    {
+      "source": "UI/HUD.lua",
+      "sha256": "0d510a04f7f3fe91b630855f8af183a171d6fbfdeb6cebab0e39f560e40eaf10",
+      "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "handleText",
+          "phrase": "Drag to move"
+        }
+      ]
+    },
+    {
+      "source": "UI/SwingBars.lua",
+      "sha256": "ae2a7d89953e4e0e94fd221a31cf3cc5e2c49651b0f116559912fdb71632cc8a",
+      "review": "Read MakeBar, Paint, Swing, ShowBars, Restart, Rescale and event callers. Each bar label explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase for Main Hand, Off Hand or Ranged; the time FontString is the same font and shows only formatted numbers. Paint changes text colour, never the font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "bar label",
+          "phrase": "Main Hand"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "bar label",
+          "phrase": "Off Hand"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "bar label",
+          "phrase": "Ranged"
+        }
+      ]
+    },
+    {
+      "source": "UI/ThreatBar.lua",
+      "sha256": "a90899a43a285a563d9bac97b421e056a219dd91edbb1bc989621351a184d92c",
+      "review": "Read the frame's two FontStrings, Paint, Colour, Update and event callers. Both label and time explicitly SetFontObject(GameFontHighlightSmall). Update sets the label to the L phrase Threat or Tanking and the time to the L phrase ? or a formatted percentage; Colour changes colour, never the font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "threat label/time",
+          "phrase": "Threat"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "threat label/time",
+          "phrase": "Tanking"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "threat label/time",
+          "phrase": "?"
         }
       ]
     }

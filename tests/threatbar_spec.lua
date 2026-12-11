@@ -1,0 +1,265 @@
+-- UI/ThreatBar.lua: the player's threat on the target, off by default, green below 80 percent, orange from 80,
+-- Tanking at 100, and a grey empty bar with a question mark when the client keeps the values secret.
+local SECRET = assert(loadfile("Core/Secret.lua"))
+local CHUNK = assert(loadfile("UI/ThreatBar.lua"))
+
+local Widget = {}
+function Widget:Show()
+	self.shown = true
+end
+function Widget:Hide()
+	self.shown = false
+end
+function Widget:IsShown()
+	return self.shown
+end
+function Widget:SetShown(shown)
+	self.shown = shown
+end
+function Widget:SetPoint(point, relative, relativePoint, x, y)
+	table.insert(self.points, { point, relative, relativePoint, x, y })
+end
+function Widget:ClearAllPoints()
+	self.points = {}
+end
+function Widget:SetText(value)
+	self.string = value
+end
+function Widget:SetFormattedText(format, ...)
+	self.string = string.format(format, ...)
+end
+function Widget:SetTextColor(r, g, b)
+	self.colour = { r, g, b }
+end
+function Widget:SetFontObject(font)
+	self.font = font
+end
+function Widget:SetJustifyH(justify)
+	self.justifyH = justify
+end
+function Widget:SetJustifyV(justify)
+	self.justifyV = justify
+end
+
+local Texture = setmetatable({}, { __index = Widget })
+function Texture:SetColorTexture(r, g, b, a)
+	self.colour = { r, g, b, a }
+end
+function Texture:SetAtlas(atlas)
+	self.atlas = atlas
+end
+function Texture:SetVertexColor(r, g, b, a)
+	self.vertex = { r, g, b, a }
+end
+function Texture:SetSize(width, height)
+	self.width, self.height = width, height
+end
+function Texture:SetWidth(width)
+	self.width = width
+end
+function Texture:SetHeight(height)
+	self.height = height
+end
+
+local FontString = setmetatable({}, { __index = Widget })
+
+local frame
+local db = { threatBar = false }
+local target = true
+local secret = false
+local threat = { false, 0, 45 }
+local handlers, settings = {}, {}
+local SECRET_DATA = {}
+
+local feature, row
+local function progress(bar, fraction)
+	bar.fraction = fraction
+	bar.fill:SetShown(fraction > 0)
+end
+local ns = {
+	L = setmetatable({}, {
+		__index = function(_, key)
+			return key
+		end,
+	}),
+	Feature = function(value)
+		feature = value
+	end,
+	On = function(event, fn)
+		handlers[event] = fn
+	end,
+	OnUnit = function(event, unit, fn)
+		handlers[event] = function(fired, ...)
+			if fired == unit then
+				fn(fired, ...)
+			end
+		end
+	end,
+	Init = function(fn)
+		fn()
+	end,
+	Active = function(key)
+		return db[key] == true
+	end,
+	OnSettingChanged = function(key, fn)
+		settings[key] = fn
+	end,
+	HUD = {
+		Block = {},
+		Layout = function() end,
+		Add = function(key, element, order)
+			row = { key = key, frame = element, order = order }
+		end,
+	},
+	Art = {
+		Bar = function(parent)
+			local bar = { edge = parent:CreateTexture(), track = parent:CreateTexture(), fill = parent:CreateTexture() }
+			parent.art = bar
+			return bar
+		end,
+		Place = function(bar, _left, _top, width, height, fraction)
+			bar.width, bar.height = width, height
+			progress(bar, fraction or 1)
+		end,
+		Progress = progress,
+		Tint = function(bar, r, g, b, a)
+			bar.tint = { r, g, b, a }
+		end,
+	},
+}
+
+frame = {
+	shown = true,
+	width = 260,
+	scripts = {},
+	textures = {},
+	fontStrings = {},
+	points = {},
+}
+function frame:SetHeight(height)
+	self.height = height
+end
+function frame:GetHeight()
+	return self.height
+end
+function frame:GetWidth()
+	return self.width
+end
+function frame:SetScript(script, fn)
+	self.scripts[script] = fn
+end
+function frame:CreateTexture()
+	local texture = setmetatable({ shown = true, points = {} }, { __index = Texture })
+	table.insert(self.textures, texture)
+	return texture
+end
+function frame:CreateFontString()
+	local text = setmetatable({ shown = true, points = {} }, { __index = FontString })
+	table.insert(self.fontStrings, text)
+	return text
+end
+setmetatable(frame, { __index = Widget })
+
+local env = {
+	Enum = { PlayerSwingType = { MainHand = 0 } },
+	UnitExists = function(unit)
+		assert(unit == "target")
+		return target
+	end,
+	UnitDetailedThreatSituation = function(unit, mob)
+		assert(unit == "player" and mob == "target")
+		return threat[1], threat[2], threat[3]
+	end,
+	C_Secrets = {
+		ShouldUnitThreatValuesBeSecret = function(unit, mob)
+			assert(unit == "player" and mob == "target")
+			return secret
+		end,
+	},
+	GameFontHighlightSmall = "GameFontHighlightSmall",
+	CreateFrame = function()
+		return frame
+	end,
+}
+env._G = env
+setmetatable(env, { __index = _G })
+local secretEnv = setmetatable({
+	canaccessvalue = function(value)
+		return value ~= SECRET_DATA
+	end,
+}, { __index = env })
+setfenv(SECRET, secretEnv)("HUDForever", ns)
+setfenv(CHUNK, env)("HUDForever", ns)
+
+assert(feature.key == "threatBar" and feature.default == false, "the threat bar is off by default")
+assert(feature.category == "HUD Forever", "on the HUD Forever page")
+assert(row.key == "threatBar" and row.order == 20, "after the range strip")
+assert(not frame.shown, "nothing shows before a target")
+
+local label, time = frame.fontStrings[1], frame.fontStrings[2]
+local function update()
+	handlers.PLAYER_TARGET_CHANGED()
+end
+
+-- The bar is off, so even with a target it stays hidden.
+target = true
+update()
+assert(not frame.shown, "off by default")
+
+db.threatBar = true
+update()
+assert(frame.shown, "on, it shows with a target you have threat on")
+assert(label.string == "Threat" and time.string == "45%", "Threat with its percentage")
+assert(frame.art.tint[1] == 0.25 and frame.art.tint[2] == 0.75, "green below 80 percent")
+assert(math.abs(frame.art.fraction - 0.45) < 1e-9, "the fill shows 45 percent")
+
+-- 80 percent turns the fill orange.
+threat = { false, 2, 80 }
+update()
+assert(frame.art.tint[1] == 1 and frame.art.tint[2] == 0.5, "orange from 80 percent")
+assert(label.string == "Threat" and time.string == "80%")
+
+-- Tanking at 100 percent: green and named Tanking.
+threat = { true, 3, 100 }
+update()
+assert(label.string == "Tanking" and time.string == "100%", "Tanking at 100 percent")
+assert(frame.art.tint[2] == 0.75 and frame.art.fraction == 1, "full green fill")
+
+-- A boss the client keeps secret: a grey empty bar and a question mark.
+secret = true
+threat = { false, 1, 12 }
+update()
+assert(label.string == "Threat" and time.string == "?", "a question mark when the values are secret")
+assert(frame.art.tint[1] == 0.5 and frame.art.tint[2] == 0.5, "grey text and tint")
+assert(frame.art.fraction == 0, "an empty fill")
+assert(not frame.art.fill.shown, "no fill drawn")
+
+-- A secret value itself, even without the predicate, is the same.
+secret = false
+threat = { false, 1, SECRET_DATA }
+update()
+assert(time.string == "?" and not frame.art.fill.shown, "an unreadable value is secret too")
+
+-- Not on the threat list: nothing to show.
+threat = { nil, nil, nil }
+update()
+assert(not frame.shown, "no bar without threat on the target")
+
+-- No target: nothing to show.
+threat = { false, 0, 10 }
+target = false
+update()
+assert(not frame.shown, "no bar without a target")
+
+-- Threat events and the setting refresh it.
+target = true
+threat = { false, 0, 10 }
+handlers.UNIT_THREAT_SITUATION_UPDATE("player")
+assert(frame.shown and time.string == "10%", "a threat event refreshes the bar")
+handlers.UNIT_THREAT_LIST_UPDATE("target")
+assert(frame.shown, "the target's threat list refreshes it too")
+db.threatBar = false
+settings.threatBar()
+assert(not frame.shown, "switching it off hides it")
+
+print("threatbar: ok")

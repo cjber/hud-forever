@@ -15,8 +15,8 @@ ns.Feature({
 	name = "Range strip",
 	tooltip = "Shows which of your attacks reach your target, from "
 		.. "melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any "
-		.. "attackable target, below the swing timers when visible or near the lower center of the screen. "
-		.. "When the game cannot tell bands apart, the strip lights each one faintly and names none.",
+		.. "attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each "
+		.. "one faintly and names none.",
 	default = true,
 })
 
@@ -65,21 +65,13 @@ local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape, from the game's swing timer bars: segments with a square icon tile at their left (17 high with
--- icons, 15 without), 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 15, 17, 3, 6
+-- The strip's shape: segments with a square icon tile at their left (17 high with icons, 15 without), 3-wide gaps,
+-- and a 20-high band label under them.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP = 20, 15, 17, 3
 -- The clear between a segment's icon tile and its bar.
 local ICON_GAP = 1
--- The swing timer's modern Edit Mode preset width: its Width slider minimum is 213 and the preset stores a raw 213
--- with ConvertValueDiffFromMin, so the preset bar is 213 + 213 = 426 wide.
-local FALLBACK_WIDTH = 426
-local FALLBACK_OFFSET = -150
-local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
--- The game's own swing timer art, stretched by design as the game stretches its timer bars.
-local BACKGROUND_ATLAS, BORDER_ATLAS = "ui-swingtimerbar-background", "ui-swingtimerbar-frame"
-local FILL_ATLAS = "UI-HUD-CoolDownManager-Bar"
 
 local TICK_INTERVAL = 0.2
 
@@ -336,7 +328,7 @@ end
 -- Whether the target is in melee reach: the game's own answer for the main-hand auto attack, the one its Main Hand
 -- swing timer dims by. Nil when the client made no check (no weapon, or no check enabled for the swing), which decides
 -- nothing. The client checks a swing's range only while a check is enabled for it (C_SwingTimer.EnableRangeCheck): the
--- game's own timer enables it for itself, and the strip enables its own while it shows (SwingCheck).
+-- game's own timer enables it for itself, and the strip asks for its own while it shows (UI/RangeCheck.lua).
 ---@return boolean?
 function Model.Melee()
 	if not (C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange and Enum and Enum.PlayerSwingType) then
@@ -501,23 +493,17 @@ ns.Init(function()
 		return
 	end
 
-	local timers = {}
-	if SwingTimerMainHandFrame then
-		timers[#timers + 1] = SwingTimerMainHandFrame
-	end
-	if SwingTimerRangedFrame then
-		timers[#timers + 1] = SwingTimerRangedFrame
-	end
-
-	-- Our own frame can dock below Blizzard's timers. The timers are read and hooked through scripts (WFA-38).
-	local strip = CreateFrame("Frame", nil, UIParent)
+	-- The strip is one row in the HUD block. It reads the game's range answers but no longer docks under or sizes
+	-- itself to the game's timers.
+	local strip = CreateFrame("Frame", nil, ns.HUD.Block)
 	strip:SetFrameStrata("MEDIUM")
 	strip:SetFrameLevel(10)
 	strip:SetHeight(LABEL_HEIGHT + ICON_SEGMENT_HEIGHT)
 	strip:Hide()
+	ns.HUD.Add(KEY, strip, 10)
 
 	-- The game's own font objects, as its swing timers use: they carry the font this locale can render, and its
-	-- shadow, so no glyph comes out missing. The band label is a row under the segments, clear of the timers above.
+	-- shadow, so no glyph comes out missing. The band label is a row under the segments.
 	local label = strip:CreateFontString(nil, "OVERLAY")
 	label:SetFontObject(GameFontNormal)
 	label:SetJustifyH("CENTER")
@@ -529,13 +515,12 @@ ns.Init(function()
 
 	---@class RFRangeSegmentWidget
 	---@field text FontString
-	---@field fill Texture
-	---@field background Texture
-	---@field border Texture
+	---@field bar RFArtBar
+	---@field tile Texture
 	---@field icon Texture
 	---@field dim Texture
-	---@field iconFrame Texture
 	---@field iconFile integer? the segment's icon file, set from its segment when the segments are shown
+	---@field fraction number the fill's covered part, from none to all
 	---@type table<string, RFRangeSegmentWidget>
 	local widgets = {}
 
@@ -547,27 +532,16 @@ ns.Init(function()
 		if widget then
 			return widget
 		end
-		local background = strip:CreateTexture(nil, "BACKGROUND")
-		-- art-ok: the game's swing timer bar background, stretched across a segment as the game stretches its bar
-		background:SetAtlas(BACKGROUND_ATLAS)
-		local fill = strip:CreateTexture(nil, "ARTWORK")
-		-- art-ok: a bar fill stretched across its segment, as the game draws the bar
-		fill:SetAtlas(FILL_ATLAS)
-		fill:Hide()
-		local border = strip:CreateTexture(nil, "OVERLAY")
-		-- art-ok: the game's swing timer bar border, stretched across a segment as the game stretches its bar
-		border:SetAtlas(BORDER_ATLAS)
-		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), black over it while its
-		-- band is not lit, and the game's swing timer frame over both.
+		local bar = ns.Art.Bar(strip)
+		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), the style C black edge
+		-- around it, and black over the icon while its band is not lit.
+		local tile = ns.Art.Tile(strip)
+		tile:Hide()
 		local icon = strip:CreateTexture(nil, "ARTWORK")
 		icon:Hide()
 		local dim = strip:CreateTexture(nil, "ARTWORK")
 		dim:SetColorTexture(0, 0, 0, UNLIT_DIM)
 		dim:Hide()
-		local iconFrame = strip:CreateTexture(nil, "OVERLAY")
-		-- art-ok: the game's swing timer bar frame over a square icon tile, as the segment's own border
-		iconFrame:SetAtlas(BORDER_ATLAS)
-		iconFrame:Hide()
 		local text = strip:CreateFontString(nil, "OVERLAY")
 		text:SetFontObject(GameFontHighlightSmall)
 		text:SetJustifyH("CENTER")
@@ -575,13 +549,12 @@ ns.Init(function()
 		text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 		text:SetWordWrap(false)
 		widget = {
-			background = background,
-			fill = fill,
-			border = border,
+			bar = bar,
+			tile = tile,
 			icon = icon,
 			dim = dim,
-			iconFrame = iconFrame,
 			text = text,
+			fraction = 0,
 		}
 		widgets[key] = widget
 		return widget
@@ -603,9 +576,9 @@ ns.Init(function()
 		return segmentHeight, segmentHeight + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
 	end
 
-	-- Equal segments across the timer's width, along the strip's top, each starting with its segment's icon tile while
-	-- icons are on, with its fill inset 4 x 3 and its name given the bar's height and clipped to its width: never
-	-- wrapping, so a long name ends in an ellipsis inside its own band.
+	-- Equal segments across the block's width, along the strip's top, each starting with its segment's icon tile while
+	-- icons are on, with its name given the bar's height and clipped to its width: never wrapping, so a long name ends
+	-- in an ellipsis inside its own band.
 	local function Layout()
 		local width = strip:GetWidth()
 		if not width or width <= 0 or #shown == 0 then
@@ -621,32 +594,32 @@ ns.Init(function()
 			local tile = iconFile and segmentHeight or 0
 			local barLeft = left + (tile > 0 and tile + ICON_GAP or 0)
 			local barWidth = segmentWidth - (barLeft - left)
-			for _, texture in ipairs({ widget.background, widget.border }) do
-				texture:ClearAllPoints()
-				texture:SetPoint("TOPLEFT", strip, "TOPLEFT", barLeft, 0)
-				texture:SetPoint("BOTTOMRIGHT", strip, "BOTTOMLEFT", barLeft + barWidth, height - segmentHeight)
-			end
-			widget.fill:ClearAllPoints()
-			widget.fill:SetPoint("TOPLEFT", widget.background, "TOPLEFT", SEGMENT_INSET_X, -SEGMENT_INSET_Y)
-			widget.fill:SetPoint("BOTTOMRIGHT", widget.background, "BOTTOMRIGHT", -SEGMENT_INSET_X, SEGMENT_INSET_Y)
+			ns.Art.Place(widget.bar, barLeft, 0, barWidth, segmentHeight, widget.fraction)
 			widget.text:ClearAllPoints()
-			widget.text:SetPoint("TOPLEFT", widget.background, "TOPLEFT", SEGMENT_TEXT_INSET, 0)
-			widget.text:SetPoint("BOTTOMRIGHT", widget.background, "BOTTOMRIGHT", -SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", barLeft + SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint(
+				"BOTTOMRIGHT",
+				strip,
+				"TOPLEFT",
+				barLeft + barWidth - SEGMENT_TEXT_INSET,
+				-segmentHeight
+			)
 			if iconFile then
-				ns.Art.Icon(widget.icon, iconFile, tile)
-				for _, texture in ipairs({ widget.icon, widget.dim, widget.iconFrame }) do
-					texture:ClearAllPoints()
-					texture:SetPoint("TOPLEFT", strip, "TOPLEFT", left, 0)
-				end
-				widget.dim:SetSize(tile, tile)
-				widget.iconFrame:SetSize(tile, tile)
+				widget.tile:ClearAllPoints()
+				widget.tile:SetPoint("TOPLEFT", strip, "TOPLEFT", left, 0)
+				widget.tile:SetSize(tile, tile)
+				widget.tile:Show()
+				ns.Art.Icon(widget.icon, iconFile, tile - 2)
+				widget.icon:ClearAllPoints()
+				widget.icon:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 1, -1)
 				widget.icon:Show()
-				widget.iconFrame:Show()
-				widget.dim:SetShown(not widget.fill:IsShown())
+				widget.dim:ClearAllPoints()
+				widget.dim:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 1, -1)
+				widget.dim:SetSize(tile - 2, tile - 2)
 			else
+				widget.tile:Hide()
 				widget.icon:Hide()
 				widget.dim:Hide()
-				widget.iconFrame:Hide()
 			end
 		end
 	end
@@ -661,20 +634,21 @@ ns.Init(function()
 			local widget = Widget(segment.key)
 			widget.text:SetText(segment.name)
 			widget.iconFile = segment.icon
-			widget.background:Show()
-			widget.border:Show()
+			widget.bar.edge:Show()
+			widget.bar.track:Show()
 			widget.text:SetShown(ns.Active(NAMES_KEY))
 			shown[#shown + 1] = widget
 		end
 		for key, widget in pairs(widgets) do
 			if not visible[key] then
-				widget.fill:Hide()
-				widget.background:Hide()
-				widget.border:Hide()
+				widget.fraction = 0
+				widget.bar.edge:Hide()
+				widget.bar.track:Hide()
+				widget.bar.fill:Hide()
 				widget.text:Hide()
+				widget.tile:Hide()
 				widget.icon:Hide()
 				widget.dim:Hide()
-				widget.iconFrame:Hide()
 			end
 		end
 	end
@@ -716,11 +690,14 @@ ns.Init(function()
 			local lit = not allPossible and HasBand(bands, segment.key)
 			if lit then
 				local colour = segment.colour
-				widget.fill:SetVertexColor(colour[1], colour[2], colour[3], band and 1 or POSSIBLE_ALPHA)
-				widget.fill:Show()
+				local alpha = band and 1 or POSSIBLE_ALPHA
+				widget.fraction = alpha
+				ns.Art.Tint(widget.bar, colour[1], colour[2], colour[3], alpha)
+				ns.Art.Progress(widget.bar, alpha)
 				widget.text:SetTextColor(1, 1, 1)
 			else
-				widget.fill:Hide()
+				widget.fraction = 0
+				ns.Art.Progress(widget.bar, 0)
 				widget.text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 			end
 			-- An unlit segment's icon is darkened, as the mock draws it: black over the tile at 0.6.
@@ -728,120 +705,6 @@ ns.Init(function()
 		end
 	end
 
-	-- Require an anchor and resolved geometry. Zero is also a valid bottom for a placed frame.
-	local function LowestTimer()
-		local lowest, lowestBottom
-		for _, timer in ipairs(timers) do
-			local bottom = timer:IsVisible() and timer:GetNumPoints() > 0 and timer:GetBottom()
-			if bottom and (not lowestBottom or bottom < lowestBottom) then
-				lowest, lowestBottom = timer, bottom
-			end
-		end
-		return lowest
-	end
-
-	-- The swing timer the strip matches in size when none is shown to dock under: hidden, a timer keeps the width
-	-- and scale Edit Mode gave it (#698).
-	local function SizeTimer()
-		for _, timer in ipairs(timers) do
-			if (timer:GetWidth() or 0) > 0 then
-				return timer
-			end
-		end
-	end
-
-	-- The fallback spot as it settles, in UIParent's units: the strip's top, center, half width, height and gap.
-	local spotTop, spotX, spotHalf, spotTall, spotGap, spotScale
-
-	-- Lift the fallback spot 6 above one of the game's cooldown rows when the row is shown under it. Each rect is
-	-- turned into UIParent's units through its frame's effective scale.
-	---@param viewer Frame?
-	---@return boolean moved
-	local function Clear(viewer)
-		if not (viewer and viewer:IsVisible()) then
-			return false
-		end
-		local left, right, top, bottom = viewer:GetLeft(), viewer:GetRight(), viewer:GetTop(), viewer:GetBottom()
-		if not (left and right and top and bottom) then
-			return false
-		end
-		local ratio = viewer:GetEffectiveScale() / spotScale
-		top = top * ratio
-		if
-			left * ratio < spotX + spotHalf
-			and right * ratio > spotX - spotHalf
-			and bottom * ratio < spotTop
-			and top > spotTop - spotTall
-		then
-			spotTop = top + spotGap + spotTall
-			return true
-		end
-		return false
-	end
-
-	-- The fallback spot's offset from the screen's center, in the strip's own units: 150 below it, or, where a shown
-	-- cooldown row of the game's (near the lower center in its default layout) lies under the strip there, 6 above
-	-- that row's top (#702). The strip's height is the one its current options give it.
-	---@param width number
-	---@param scale number
-	---@param parentScale number
-	---@return number
-	local function FallbackOffset(width, scale, parentScale)
-		local centerX, centerY = UIParent:GetCenter()
-		if not (centerX and centerY and parentScale and parentScale > 0) then
-			return FALLBACK_OFFSET
-		end
-		local systems = EditModeManagerFrame and EditModeManagerFrame.registeredSystemFrames
-		local cooldownSystem = Enum.EditModeSystem and Enum.EditModeSystem.CooldownViewer
-		if not (systems and cooldownSystem) then
-			return FALLBACK_OFFSET
-		end
-		local _, height = Geometry()
-		spotTop, spotX, spotHalf = centerY + FALLBACK_OFFSET * scale, centerX, width * scale / 2
-		spotTall, spotGap, spotScale = height * scale, DOCK_GAP * scale, parentScale
-		-- Read the 16001 Edit Mode registrations without calling the manager's Lua methods.
-		-- Each move puts the strip fully above a row, so at most one pass per registered frame is needed.
-		for _ = 1, #systems do
-			local moved = false
-			for _, frame in ipairs(systems) do
-				if frame.system == cooldownSystem then
-					moved = Clear(frame) or moved
-				end
-			end
-			if not moved then
-				break
-			end
-		end
-		return (spotTop - centerY) / scale
-	end
-
-	-- Whether the strip enabled the main-hand swing range check, so it gives back only its own: the game's timer
-	-- enables the same check for itself, and a check it holds is left alone.
-	local ownSwingCheck = false
-
-	-- The client answers the swing range only while a check is enabled for it, and the game's own timer enables it
-	-- only while it shows. While the strip shows with that timer's check off (swing timers hidden), it enables its own;
-	-- the game may switch the check off again when its timer changes, so the strip asks again on every update.
-	local function SwingCheck(wanted)
-		local main = SwingTimerMainHandFrame
-		if not (C_SwingTimer and C_SwingTimer.EnableRangeCheck and Enum and Enum.PlayerSwingType and main) then
-			return
-		end
-		-- The mixin method is not in the client annotations.
-		---@cast main table
-		local native = type(main.IsRangeCheckEnabled) == "function" and main:IsRangeCheckEnabled() or false
-		if wanted and not native then
-			pcall(C_SwingTimer.EnableRangeCheck, Enum.PlayerSwingType.MainHand, true)
-			ownSwingCheck = true
-		elseif not wanted and ownSwingCheck then
-			ownSwingCheck = false
-			if not native then
-				pcall(C_SwingTimer.EnableRangeCheck, Enum.PlayerSwingType.MainHand, false)
-			end
-		end
-	end
-
-	local docked, dockedOffset
 	local ticker
 	local Update
 
@@ -862,9 +725,9 @@ ns.Init(function()
 	end
 
 	local function Hide()
-		SwingCheck(false)
+		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, false)
 		strip:Hide()
-		docked, dockedOffset = nil, nil
+		ns.HUD.Layout()
 		StopTicker()
 	end
 
@@ -972,39 +835,11 @@ ns.Init(function()
 			Hide()
 			return
 		end
-		local timer = LowestTimer()
-		-- Match the docked timer's scale, or at the fallback spot a hidden timer's, else inherit UIParent's.
-		local parentScale = UIParent:GetEffectiveScale()
-		local scaleFrom = timer or SizeTimer()
-		local scale = 1
-		if scaleFrom and parentScale and parentScale > 0 then
-			scale = scaleFrom:GetEffectiveScale() / parentScale
-		end
-		strip:SetScale(scale)
-		if timer then
-			if docked ~= timer then
-				docked, dockedOffset = timer, nil
-				strip:ClearAllPoints()
-				strip:SetPoint("TOPLEFT", timer, "BOTTOMLEFT", 0, -DOCK_GAP)
-				strip:SetPoint("TOPRIGHT", timer, "BOTTOMRIGHT", 0, -DOCK_GAP)
-			end
-		else
-			local width = scaleFrom and scaleFrom:GetWidth() or FALLBACK_WIDTH
-			local offset = FallbackOffset(width, scale, parentScale)
-			if docked ~= UIParent or dockedOffset ~= offset then
-				docked, dockedOffset = UIParent, offset
-				strip:ClearAllPoints()
-				strip:SetPoint("TOP", UIParent, "CENTER", 0, offset)
-			end
-			if strip:GetWidth() ~= width then
-				strip:SetWidth(width)
-			end
-		end
 		if #cachedSegments <= 1 then
 			Hide()
 			return
 		end
-		SwingCheck(true)
+		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, true)
 		local icons, labelOn, namesOn = ns.Active(ICONS_KEY), ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
 		local changed = shownSegments ~= cachedSegments
 			or shownIcons ~= icons
@@ -1017,6 +852,7 @@ ns.Init(function()
 		UpdateBands()
 		Apply(cachedSegments)
 		strip:Show()
+		ns.HUD.Layout()
 		if changed then
 			Layout()
 		end
@@ -1024,14 +860,7 @@ ns.Init(function()
 		-- ticker runs while the strip shows, whatever band it names.
 		StartTicker()
 	end
-
 	strip:SetScript("OnSizeChanged", Layout)
-
-	for _, timer in ipairs(timers) do
-		timer:HookScript("OnShow", Update)
-		timer:HookScript("OnHide", Update)
-		timer:HookScript("OnSizeChanged", Update)
-	end
 
 	Refresh()
 	Update()

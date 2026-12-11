@@ -1,0 +1,270 @@
+-- UI/HUD.lua: one block holds the rows, 5 apart, collapsing hidden ones; its default spot is the game's swing timers'
+-- bottom centre; width and scale are saved; Unlock shows a handle and locking saves the spot; Reset restores it.
+local CHUNK = assert(loadfile("UI/HUD.lua"))
+
+local GAP = 5
+local UIParent = {}
+
+local FontString = {}
+function FontString:SetFontObject(font)
+	self.font = font
+end
+function FontString:SetAllPoints()
+	self.all = true
+end
+function FontString:SetJustifyH(justify)
+	self.justifyH = justify
+end
+function FontString:SetJustifyV(justify)
+	self.justifyV = justify
+end
+function FontString:SetText(value)
+	self.string = value
+end
+
+local Frame = {}
+function Frame:SetFrameStrata(strata)
+	self.strata = strata
+end
+function Frame:SetFrameLevel(level)
+	self.level = level
+end
+function Frame:SetWidth(width)
+	self.width = width
+end
+function Frame:GetWidth()
+	return self.width
+end
+function Frame:SetScale(scale)
+	self.scale = scale
+end
+function Frame:GetScale()
+	return self.scale
+end
+function Frame:SetClampedToScreen(value)
+	self.clamped = value
+end
+function Frame:SetHeight(height)
+	self.height = height
+end
+function Frame:GetHeight()
+	return self.height
+end
+function Frame:SetShown(shown)
+	if self.shown ~= shown then
+		self.shown = shown
+		local script = shown and self.scripts.OnShow or self.scripts.OnHide
+		if script then
+			script(self)
+		end
+	end
+end
+function Frame:Show()
+	self:SetShown(true)
+end
+function Frame:Hide()
+	self:SetShown(false)
+end
+function Frame:IsShown()
+	return self.shown
+end
+function Frame:SetMovable(movable)
+	self.movable = movable
+end
+function Frame:IsMovable()
+	return self.movable
+end
+function Frame:SetPoint(point, relative, relativePoint, x, y)
+	self.point = { point, relative, relativePoint, x, y }
+end
+function Frame:ClearAllPoints()
+	self.point = nil
+end
+function Frame:GetPoint()
+	local point = self.point
+	return point[1], point[2], point[3], point[4], point[5]
+end
+function Frame:SetSize(width, height)
+	self.width, self.height = width, height
+end
+function Frame:EnableMouse(enabled)
+	self.mouse = enabled
+end
+function Frame:RegisterForDrag(button)
+	self.drag = button
+end
+function Frame:SetScript(script, fn)
+	self.scripts[script] = fn
+end
+function Frame:HookScript(script, fn)
+	local old = self.scripts[script]
+	self.scripts[script] = function(...)
+		if old then
+			old(...)
+		end
+		fn(...)
+	end
+end
+function Frame:CreateFontString()
+	local text = setmetatable({ points = {} }, { __index = FontString })
+	self.fontStrings = self.fontStrings or {}
+	table.insert(self.fontStrings, text)
+	return text
+end
+function Frame.StartMoving() end
+function Frame.StopMovingOrSizing() end
+
+local frames = {}
+local function frame()
+	local created = setmetatable({ shown = true, scripts = {} }, { __index = Frame })
+	frames[#frames + 1] = created
+	return created
+end
+
+local features, settings = {}, {}
+local db = { hudUnlock = false, hudWidth = 260, hudScale = 100 }
+local ns = {
+	L = setmetatable({}, {
+		__index = function(_, key)
+			return key
+		end,
+	}),
+	Feature = function(feature)
+		features[feature.key] = feature
+	end,
+	Init = function(fn)
+		fn()
+	end,
+	OnSettingChanged = function(key, fn)
+		settings[key] = fn
+	end,
+	db = db,
+}
+local env = {
+	CreateFrame = frame,
+	UIParent = UIParent,
+	GameFontHighlightSmall = "GameFontHighlightSmall",
+	SwingTimerMainHandFrame = nil,
+	SwingTimerOffHandFrame = nil,
+	SwingTimerRangedFrame = nil,
+}
+env._G = env
+setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
+local HUD = ns.HUD
+
+assert(features.hudUnlock.default == false, "Unlock starts off")
+assert(features.hudWidth.default == 260 and features.hudWidth.kind == "number", "Width defaults to 260")
+assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
+assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
+
+-- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
+assert(HUD.Block.width == 260, "the default width")
+assert(HUD.Block.scale == 1, "the default scale")
+local point = HUD.Block.point
+assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
+
+-- Rows stack from the top, 5 apart, and a hidden row frees its place.
+local a, b, c = frame(), frame(), frame()
+for _, row in ipairs({ a, b, c }) do
+	row:SetHeight(15)
+	row:Hide()
+end
+HUD.Add("a", a, 1)
+HUD.Add("b", b, 2)
+HUD.Add("c", c, 3)
+a:Show()
+c:Show()
+assert(a.point[5] == 0 and c.point[5] == -(15 + GAP), "the visible rows stack 5 apart")
+assert(HUD.Block.height == 15 + GAP + 15, "the block is as tall as its visible rows")
+assert(HUD.Block.shown, "the block shows with a row")
+b:Show()
+assert(b.point[5] == -(15 + GAP) and c.point[5] == -2 * (15 + GAP), "a shown row reflows the rest")
+assert(HUD.Block.height == 3 * 15 + 2 * GAP, "the block grows")
+a:Hide()
+assert(b.point[5] == 0 and c.point[5] == -(15 + GAP), "hiding the first row collapses it")
+b:Hide()
+c:Hide()
+assert(not HUD.Block.shown, "no rows, no block")
+
+-- Width and scale sliders apply at once.
+db.hudWidth = 320
+settings.hudWidth()
+assert(HUD.Block.width == 320, "the width slider resizes the block")
+db.hudScale = 150
+settings.hudScale()
+assert(HUD.Block.scale == 1.5, "the scale slider scales the block")
+
+-- Unlock shows the drag handle; locking saves the spot.
+local handle = frames[2]
+assert(not handle.shown, "the handle is hidden while locked")
+HUD.SetUnlocked(true)
+assert(HUD.Block.movable and handle.shown, "unlocked, the block moves and the handle shows")
+HUD.Block.point = { "CENTER", UIParent, "CENTER", 40, -20 }
+HUD.SetUnlocked(false)
+assert(not HUD.Block.movable and not handle.shown, "locked again")
+assert(
+	db.hudPosition and db.hudPosition.point == "CENTER" and db.hudPosition.x == 40 and db.hudPosition.y == -20,
+	"locking saves the spot"
+)
+
+-- Reset forgets the saved spot and returns to the default one at once.
+HUD.ResetPosition()
+assert(db.hudPosition == nil, "the saved spot is forgotten")
+point = HUD.Block.point
+assert(point[1] == "BOTTOM" and point[3] == "BOTTOM" and point[4] == 0 and point[5] == 400, "back to the default")
+
+-- A saved spot and unlocked state are restored on the next login.
+local secondFrames = {}
+local function secondFrame()
+	local created = setmetatable({ shown = true, scripts = {} }, { __index = Frame })
+	secondFrames[#secondFrames + 1] = created
+	return created
+end
+local secondDb = {
+	hudUnlock = true,
+	hudWidth = 300,
+	hudScale = 80,
+	hudPosition = { point = "TOPLEFT", relativePoint = "TOPLEFT", x = 12, y = -34 },
+}
+local secondNs = {
+	L = ns.L,
+	Feature = function() end,
+	Init = function(fn)
+		fn()
+	end,
+	OnSettingChanged = function() end,
+	db = secondDb,
+}
+local secondEnv = {
+	CreateFrame = secondFrame,
+	UIParent = UIParent,
+	GameFontHighlightSmall = "GameFontHighlightSmall",
+}
+secondEnv._G = secondEnv
+setfenv(CHUNK, setmetatable(secondEnv, { __index = _G }))("HUDForever", secondNs)
+local Second = secondNs.HUD
+assert(Second.Block.width == 300 and Second.Block.scale == 0.8, "the saved width and scale")
+assert(
+	Second.Block.point[1] == "TOPLEFT" and Second.Block.point[4] == 12 and Second.Block.point[5] == -34,
+	"the saved spot"
+)
+assert(Second.Block.movable and secondFrames[2].shown, "the saved unlocked state")
+
+-- The game's own timer frames are read, never written.
+local timer = { shown = false }
+function timer:IsShown()
+	return self.shown
+end
+secondEnv.SwingTimerMainHandFrame = timer
+assert(not secondNs.HUD.GameTimersShown(), "a hidden game timer")
+timer.shown = true
+assert(secondNs.HUD.GameTimersShown(), "a shown game timer")
+timer.shown = false
+secondEnv.SwingTimerRangedFrame = {
+	IsShown = function()
+		return true
+	end,
+}
+assert(secondNs.HUD.GameTimersShown(), "any sibling shown")
+
+print("hud: ok")

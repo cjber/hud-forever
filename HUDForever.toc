@@ -33,6 +33,10 @@ Core\Core.lua
 Core\Report.lua
 Core\ItemInfo.lua
 UI\Art.lua
+UI\HUD.lua
+UI\RangeCheck.lua
+UI\SwingBars.lua
+UI\ThreatBar.lua
 UI\RangeStrip.lua
 UI\PullWarning.lua
 UI\Settings.lua
