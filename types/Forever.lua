@@ -13,10 +13,11 @@ function C_SwingTimer.IsTargetWithinSwingRange(swingType) end
 ---@param enable boolean
 function C_SwingTimer.EnableRangeCheck(swingType, enable) end
 
----@type Frame
-SwingTimerMainHandFrame = nil
----@type Frame
-SwingTimerRangedFrame = nil
+C_Secrets = {}
+---@param unit UnitToken
+---@param mobUnit UnitToken
+---@return boolean
+function C_Secrets.ShouldUnitThreatValuesBeSecret(unit, mobUnit) end
 
 -- Tweaks Forever's account saved variables, read once for the range strip options this addon took over.
 ---@type table<string, any>?

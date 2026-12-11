@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 local KEY = "rangeStrip"
-local ICONS_KEY, LABEL_KEY, NAMES_KEY = "rangeStripIcons", "rangeStripLabel", "rangeStripNames"
+local LABEL_KEY, NAMES_KEY = "rangeStripLabel", "rangeStripNames"
 
 ns.Feature({
 	key = KEY,
@@ -15,18 +15,9 @@ ns.Feature({
 	name = "Range strip",
 	tooltip = "Shows which of your attacks reach your target, from "
 		.. "melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any "
-		.. "attackable target, below the swing timers when visible or near the lower center of the screen. "
-		.. "When the game cannot tell bands apart, the strip lights each one faintly and names none.",
+		.. "attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each "
+		.. "one faintly and names none.",
 	default = true,
-})
-
-ns.Feature({
-	key = ICONS_KEY,
-	category = "HUD Forever",
-	name = "Show icons",
-	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
-	default = true,
-	parent = KEY,
 })
 
 ns.Feature({
@@ -42,13 +33,13 @@ ns.Feature({
 	key = NAMES_KEY,
 	category = "HUD Forever",
 	name = "Show segment names",
-	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
+	tooltip = "Each segment names its attack. Off, with the band label off too, the strip is bars only.",
 	default = true,
 	parent = KEY,
 })
 
--- The band keys that are not a reach of their own. Every spell reach is keyed by the spell that names it.
-local MELEE, DEAD_ZONE, TOO_FAR = "melee", "dead", "far"
+-- The band keys that are not a reach of their own. The ranged segment stands for every reach at once.
+local MELEE, DEAD_ZONE, TOO_FAR, RANGED = "melee", "dead", "far", "ranged"
 local NAMES = {
 	[MELEE] = L["Melee"],
 	[DEAD_ZONE] = L["Dead zone"],
@@ -60,26 +51,14 @@ local COLOURS = {
 	[TOO_FAR] = { 0.55, 0.55, 0.55 },
 }
 local SPELL_R, SPELL_G, SPELL_B = 0.25, 0.75, 0.25
+local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
--- How far an unlit segment's icon tile is darkened: black over it at 0.6, leaving its colour at 40%.
-local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape, from the game's swing timer bars: segments with a square icon tile at their left (17 high with
--- icons, 15 without), 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 15, 17, 3, 6
--- The clear between a segment's icon tile and its bar.
-local ICON_GAP = 1
--- The swing timer's modern Edit Mode preset width: its Width slider minimum is 213 and the preset stores a raw 213
--- with ConvertValueDiffFromMin, so the preset bar is 213 + 213 = 426 wide.
-local FALLBACK_WIDTH = 426
-local FALLBACK_OFFSET = -150
-local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
+-- The strip's shape: equal segments across the width, 3-wide gaps, and a 20-high band label under them.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 36, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
--- The game's own swing timer art, stretched by design as the game stretches its timer bars.
-local BACKGROUND_ATLAS, BORDER_ATLAS = "ui-swingtimerbar-background", "ui-swingtimerbar-frame"
-local FILL_ATLAS = "UI-HUD-CoolDownManager-Bar"
 
 local TICK_INTERVAL = 0.2
 
@@ -145,7 +124,6 @@ local RANGED_REACH = {
 ---@field key string
 ---@field name string
 ---@field colour number[]
----@field icon integer? the segment's own icon file: the equipped weapon for Melee, the spell for a spell reach
 
 ---@class RFRangeStrip
 local Model = {}
@@ -215,34 +193,6 @@ function Model.SpellName(spell)
 		return nil
 	end
 	return ns.Readable(name)
-end
-
--- The spell's own icon, as the client draws it in the spellbook. A spell the client has no icon for has no tile.
----@param spell integer
----@return integer?
-function Model.SpellTexture(spell)
-	if not (C_Spell and C_Spell.GetSpellTexture) then
-		return nil
-	end
-	local ok, texture = pcall(C_Spell.GetSpellTexture, spell)
-	if not ok then
-		return nil
-	end
-	return ns.Readable(texture)
-end
-
--- The icon of the weapon in the player's main-hand slot, which the game's own Attack button shows. An empty slot, or
--- a client that cannot answer, has no tile.
----@return integer?
-function Model.MainHandTexture()
-	if type(GetInventoryItemTexture) ~= "function" then
-		return nil
-	end
-	local ok, texture = pcall(GetInventoryItemTexture, "player", INVSLOT_MAINHAND)
-	if not ok then
-		return nil
-	end
-	return ns.Readable(texture)
 end
 
 -- The spell's current range from the client: a minimum out to a maximum, or nil when the client gives no range
@@ -336,7 +286,7 @@ end
 -- Whether the target is in melee reach: the game's own answer for the main-hand auto attack, the one its Main Hand
 -- swing timer dims by. Nil when the client made no check (no weapon, or no check enabled for the swing), which decides
 -- nothing. The client checks a swing's range only while a check is enabled for it (C_SwingTimer.EnableRangeCheck): the
--- game's own timer enables it for itself, and the strip enables its own while it shows (SwingCheck).
+-- game's own timer enables it for itself, and the strip asks for its own while it shows (UI/RangeCheck.lua).
 ---@return boolean?
 function Model.Melee()
 	if not (C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange and Enum and Enum.PlayerSwingType) then
@@ -501,23 +451,17 @@ ns.Init(function()
 		return
 	end
 
-	local timers = {}
-	if SwingTimerMainHandFrame then
-		timers[#timers + 1] = SwingTimerMainHandFrame
-	end
-	if SwingTimerRangedFrame then
-		timers[#timers + 1] = SwingTimerRangedFrame
-	end
-
-	-- Our own frame can dock below Blizzard's timers. The timers are read and hooked through scripts (WFA-38).
-	local strip = CreateFrame("Frame", nil, UIParent)
+	-- The strip is one row in the HUD block. It reads the game's range answers but no longer docks under or sizes
+	-- itself to the game's timers.
+	local strip = CreateFrame("Frame", nil, ns.HUD.Block)
 	strip:SetFrameStrata("MEDIUM")
 	strip:SetFrameLevel(10)
-	strip:SetHeight(LABEL_HEIGHT + ICON_SEGMENT_HEIGHT)
+	strip:SetHeight(LABEL_HEIGHT + SEGMENT_HEIGHT)
 	strip:Hide()
+	ns.HUD.Add(KEY, strip, 10)
 
 	-- The game's own font objects, as its swing timers use: they carry the font this locale can render, and its
-	-- shadow, so no glyph comes out missing. The band label is a row under the segments, clear of the timers above.
+	-- shadow, so no glyph comes out missing. The band label is a row under the segments.
 	local label = strip:CreateFontString(nil, "OVERLAY")
 	label:SetFontObject(GameFontNormal)
 	label:SetJustifyH("CENTER")
@@ -529,17 +473,13 @@ ns.Init(function()
 
 	---@class RFRangeSegmentWidget
 	---@field text FontString
-	---@field fill Texture
-	---@field background Texture
-	---@field border Texture
-	---@field icon Texture
-	---@field dim Texture
-	---@field iconFrame Texture
-	---@field iconFile integer? the segment's icon file, set from its segment when the segments are shown
+	---@field bar RFArtBar
+	---@field name string the text set last, so a tick that keeps the same reach writes nothing
+	---@field fraction number the fill's covered part, from none to all
 	---@type table<string, RFRangeSegmentWidget>
 	local widgets = {}
 
-	-- A segment's own art and name, made once per band and reused as the class's shown reaches change.
+	-- A segment's own art and name, made once per segment and reused as the class's shown reaches change.
 	---@param key string
 	---@return RFRangeSegmentWidget
 	local function Widget(key)
@@ -547,44 +487,30 @@ ns.Init(function()
 		if widget then
 			return widget
 		end
-		local background = strip:CreateTexture(nil, "BACKGROUND")
-		-- art-ok: the game's swing timer bar background, stretched across a segment as the game stretches its bar
-		background:SetAtlas(BACKGROUND_ATLAS)
-		local fill = strip:CreateTexture(nil, "ARTWORK")
-		-- art-ok: a bar fill stretched across its segment, as the game draws the bar
-		fill:SetAtlas(FILL_ATLAS)
-		fill:Hide()
-		local border = strip:CreateTexture(nil, "OVERLAY")
-		-- art-ok: the game's swing timer bar border, stretched across a segment as the game stretches its bar
-		border:SetAtlas(BORDER_ATLAS)
-		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), black over it while its
-		-- band is not lit, and the game's swing timer frame over both.
-		local icon = strip:CreateTexture(nil, "ARTWORK")
-		icon:Hide()
-		local dim = strip:CreateTexture(nil, "ARTWORK")
-		dim:SetColorTexture(0, 0, 0, UNLIT_DIM)
-		dim:Hide()
-		local iconFrame = strip:CreateTexture(nil, "OVERLAY")
-		-- art-ok: the game's swing timer bar frame over a square icon tile, as the segment's own border
-		iconFrame:SetAtlas(BORDER_ATLAS)
-		iconFrame:Hide()
 		local text = strip:CreateFontString(nil, "OVERLAY")
-		text:SetFontObject(GameFontHighlightSmall)
+		text:SetFontObject(GameFontHighlight)
 		text:SetJustifyH("CENTER")
 		text:SetJustifyV("MIDDLE")
 		text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 		text:SetWordWrap(false)
 		widget = {
-			background = background,
-			fill = fill,
-			border = border,
-			icon = icon,
-			dim = dim,
-			iconFrame = iconFrame,
+			bar = ns.Art.Bar(strip),
 			text = text,
+			name = "",
+			fraction = 0,
 		}
 		widgets[key] = widget
 		return widget
+	end
+
+	-- Set a segment's name only when it changed, so a tick that keeps the same reach writes nothing.
+	---@param widget RFRangeSegmentWidget
+	---@param name string
+	local function Name(widget, name)
+		if widget.name ~= name then
+			widget.name = name
+			widget.text:SetText(name)
+		end
 	end
 
 	-- The segment widgets in shown order, from near to far.
@@ -594,64 +520,74 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: segments 17 high with icons and 15 without, and a 20-high band label under them only
-	-- while the label option is on.
+	-- The strip's two rows: equal segments, and a 20-high band label under them only while the label option is on.
 	---@return number segmentHeight
 	---@return number height
 	local function Geometry()
-		local segmentHeight = ns.Active(ICONS_KEY) and ICON_SEGMENT_HEIGHT or SEGMENT_HEIGHT
-		return segmentHeight, segmentHeight + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
+		return SEGMENT_HEIGHT, SEGMENT_HEIGHT + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
 	end
 
-	-- Equal segments across the timer's width, along the strip's top, each starting with its segment's icon tile while
-	-- icons are on, with its fill inset 4 x 3 and its name given the bar's height and clipped to its width: never
-	-- wrapping, so a long name ends in an ellipsis inside its own band.
+	-- Equal segments across the block's width, along the strip's top, each bar starting at its segment's left, with its
+	-- name given the bar's height and clipped to its width: never wrapping, so a long name ends in an ellipsis inside
+	-- its own band.
 	local function Layout()
 		local width = strip:GetWidth()
 		if not width or width <= 0 or #shown == 0 then
 			return
 		end
 		local segmentHeight, height = Geometry()
-		local icons = ns.Active(ICONS_KEY)
 		strip:SetHeight(height)
+		local margin = ns.Art.Margin(segmentHeight)
 		local segmentWidth = (width - (#shown - 1) * SEGMENT_GAP) / #shown
 		for index, widget in ipairs(shown) do
 			local left = (index - 1) * (segmentWidth + SEGMENT_GAP)
-			local iconFile = icons and widget.iconFile or nil
-			local tile = iconFile and segmentHeight or 0
-			local barLeft = left + (tile > 0 and tile + ICON_GAP or 0)
-			local barWidth = segmentWidth - (barLeft - left)
-			for _, texture in ipairs({ widget.background, widget.border }) do
-				texture:ClearAllPoints()
-				texture:SetPoint("TOPLEFT", strip, "TOPLEFT", barLeft, 0)
-				texture:SetPoint("BOTTOMRIGHT", strip, "BOTTOMLEFT", barLeft + barWidth, height - segmentHeight)
-			end
-			widget.fill:ClearAllPoints()
-			widget.fill:SetPoint("TOPLEFT", widget.background, "TOPLEFT", SEGMENT_INSET_X, -SEGMENT_INSET_Y)
-			widget.fill:SetPoint("BOTTOMRIGHT", widget.background, "BOTTOMRIGHT", -SEGMENT_INSET_X, SEGMENT_INSET_Y)
+			ns.Art.Place(widget.bar, left, 0, segmentWidth, segmentHeight, widget.fraction)
+			-- The name takes the whole visible rim, SEGMENT_TEXT_INSET clear at each end.
 			widget.text:ClearAllPoints()
-			widget.text:SetPoint("TOPLEFT", widget.background, "TOPLEFT", SEGMENT_TEXT_INSET, 0)
-			widget.text:SetPoint("BOTTOMRIGHT", widget.background, "BOTTOMRIGHT", -SEGMENT_TEXT_INSET, 0)
-			if iconFile then
-				ns.Art.Icon(widget.icon, iconFile, tile)
-				for _, texture in ipairs({ widget.icon, widget.dim, widget.iconFrame }) do
-					texture:ClearAllPoints()
-					texture:SetPoint("TOPLEFT", strip, "TOPLEFT", left, 0)
-				end
-				widget.dim:SetSize(tile, tile)
-				widget.iconFrame:SetSize(tile, tile)
-				widget.icon:Show()
-				widget.iconFrame:Show()
-				widget.dim:SetShown(not widget.fill:IsShown())
-			else
-				widget.icon:Hide()
-				widget.dim:Hide()
-				widget.iconFrame:Hide()
-			end
+			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin + SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint(
+				"BOTTOMRIGHT",
+				strip,
+				"TOPLEFT",
+				left + segmentWidth - margin - SEGMENT_TEXT_INSET,
+				-segmentHeight
+			)
 		end
 	end
 
-	-- One segment per shown band, and every other segment's art and name hidden.
+	-- The ranges this strip knows, by the key of the band they name, and the longest reach's name.
+	---@type table<string, string>
+	local reachNames = {}
+	local longestReach
+
+	-- The name of the reach the target is in: the first reach the solver allows, from near to far, or the longest
+	-- reach while no reach band is possible.
+	---@return string?
+	local function RangedName()
+		for _, possible in ipairs(bands) do
+			if reachNames[possible] then
+				return reachNames[possible]
+			end
+		end
+		return longestReach
+	end
+
+	-- Whether a segment may be the band the target stands in. The ranged segment stands for every reach.
+	---@param segment RFRangeSegment
+	---@return boolean
+	local function Possible(segment)
+		if segment.key == RANGED then
+			for _, possible in ipairs(bands) do
+				if reachNames[possible] then
+					return true
+				end
+			end
+			return false
+		end
+		return HasBand(bands, segment.key)
+	end
+
+	-- One widget per segment, and every other segment's art and name hidden.
 	---@param segments RFRangeSegment[]
 	local function ShowSegments(segments)
 		shown = {}
@@ -659,22 +595,17 @@ ns.Init(function()
 		for _, segment in ipairs(segments) do
 			visible[segment.key] = true
 			local widget = Widget(segment.key)
-			widget.text:SetText(segment.name)
-			widget.iconFile = segment.icon
-			widget.background:Show()
-			widget.border:Show()
+			Name(widget, segment.name)
+			widget.bar.bg:Show()
 			widget.text:SetShown(ns.Active(NAMES_KEY))
 			shown[#shown + 1] = widget
 		end
 		for key, widget in pairs(widgets) do
 			if not visible[key] then
-				widget.fill:Hide()
-				widget.background:Hide()
-				widget.border:Hide()
+				widget.fraction = 0
+				widget.bar.bg:Hide()
+				widget.bar.fill:Hide()
 				widget.text:Hide()
-				widget.icon:Hide()
-				widget.dim:Hide()
-				widget.iconFrame:Hide()
 			end
 		end
 	end
@@ -690,7 +621,12 @@ ns.Init(function()
 			for _, segment in ipairs(segments) do
 				if segment.key == band then
 					bandName, bandColour = segment.name, segment.colour
+					break
 				end
+			end
+			if not bandName then
+				bandName = reachNames[band]
+				bandColour = bandName and SPELL_COLOUR or nil
 			end
 		end
 		if bandName and bandColour and ns.Active(LABEL_KEY) then
@@ -700,148 +636,37 @@ ns.Init(function()
 		else
 			label:Hide()
 		end
-		-- Too far has no segment. Suppress highlights only if every visible segment is possible.
-		local allPossible = #bands >= #segments
+		-- More than one band possible lights each possible segment faintly. Too far has no segment.
+		local allPossible = #bands > 1
 		if allPossible then
 			for _, segment in ipairs(segments) do
-				if not HasBand(bands, segment.key) then
+				if not Possible(segment) then
 					allPossible = false
 					break
 				end
 			end
 		end
-		local icons = ns.Active(ICONS_KEY)
+		-- With no segment singled out, no reach band is lit and the ranged segment names the longest reach.
+		local rangedName = allPossible and longestReach or RangedName()
 		for _, segment in ipairs(segments) do
 			local widget = Widget(segment.key)
-			local lit = not allPossible and HasBand(bands, segment.key)
+			Name(widget, segment.key == RANGED and rangedName or segment.name)
+			local lit = not allPossible and Possible(segment)
 			if lit then
 				local colour = segment.colour
-				widget.fill:SetVertexColor(colour[1], colour[2], colour[3], band and 1 or POSSIBLE_ALPHA)
-				widget.fill:Show()
+				local alpha = band and 1 or POSSIBLE_ALPHA
+				widget.fraction = alpha
+				ns.Art.Tint(widget.bar, colour[1], colour[2], colour[3], alpha)
+				ns.Art.Progress(widget.bar, alpha)
 				widget.text:SetTextColor(1, 1, 1)
 			else
-				widget.fill:Hide()
+				widget.fraction = 0
+				ns.Art.Progress(widget.bar, 0)
 				widget.text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 			end
-			-- An unlit segment's icon is darkened, as the mock draws it: black over the tile at 0.6.
-			widget.dim:SetShown(widget.iconFile ~= nil and icons and not lit)
 		end
 	end
 
-	-- Require an anchor and resolved geometry. Zero is also a valid bottom for a placed frame.
-	local function LowestTimer()
-		local lowest, lowestBottom
-		for _, timer in ipairs(timers) do
-			local bottom = timer:IsVisible() and timer:GetNumPoints() > 0 and timer:GetBottom()
-			if bottom and (not lowestBottom or bottom < lowestBottom) then
-				lowest, lowestBottom = timer, bottom
-			end
-		end
-		return lowest
-	end
-
-	-- The swing timer the strip matches in size when none is shown to dock under: hidden, a timer keeps the width
-	-- and scale Edit Mode gave it (#698).
-	local function SizeTimer()
-		for _, timer in ipairs(timers) do
-			if (timer:GetWidth() or 0) > 0 then
-				return timer
-			end
-		end
-	end
-
-	-- The fallback spot as it settles, in UIParent's units: the strip's top, center, half width, height and gap.
-	local spotTop, spotX, spotHalf, spotTall, spotGap, spotScale
-
-	-- Lift the fallback spot 6 above one of the game's cooldown rows when the row is shown under it. Each rect is
-	-- turned into UIParent's units through its frame's effective scale.
-	---@param viewer Frame?
-	---@return boolean moved
-	local function Clear(viewer)
-		if not (viewer and viewer:IsVisible()) then
-			return false
-		end
-		local left, right, top, bottom = viewer:GetLeft(), viewer:GetRight(), viewer:GetTop(), viewer:GetBottom()
-		if not (left and right and top and bottom) then
-			return false
-		end
-		local ratio = viewer:GetEffectiveScale() / spotScale
-		top = top * ratio
-		if
-			left * ratio < spotX + spotHalf
-			and right * ratio > spotX - spotHalf
-			and bottom * ratio < spotTop
-			and top > spotTop - spotTall
-		then
-			spotTop = top + spotGap + spotTall
-			return true
-		end
-		return false
-	end
-
-	-- The fallback spot's offset from the screen's center, in the strip's own units: 150 below it, or, where a shown
-	-- cooldown row of the game's (near the lower center in its default layout) lies under the strip there, 6 above
-	-- that row's top (#702). The strip's height is the one its current options give it.
-	---@param width number
-	---@param scale number
-	---@param parentScale number
-	---@return number
-	local function FallbackOffset(width, scale, parentScale)
-		local centerX, centerY = UIParent:GetCenter()
-		if not (centerX and centerY and parentScale and parentScale > 0) then
-			return FALLBACK_OFFSET
-		end
-		local systems = EditModeManagerFrame and EditModeManagerFrame.registeredSystemFrames
-		local cooldownSystem = Enum.EditModeSystem and Enum.EditModeSystem.CooldownViewer
-		if not (systems and cooldownSystem) then
-			return FALLBACK_OFFSET
-		end
-		local _, height = Geometry()
-		spotTop, spotX, spotHalf = centerY + FALLBACK_OFFSET * scale, centerX, width * scale / 2
-		spotTall, spotGap, spotScale = height * scale, DOCK_GAP * scale, parentScale
-		-- Read the 16001 Edit Mode registrations without calling the manager's Lua methods.
-		-- Each move puts the strip fully above a row, so at most one pass per registered frame is needed.
-		for _ = 1, #systems do
-			local moved = false
-			for _, frame in ipairs(systems) do
-				if frame.system == cooldownSystem then
-					moved = Clear(frame) or moved
-				end
-			end
-			if not moved then
-				break
-			end
-		end
-		return (spotTop - centerY) / scale
-	end
-
-	-- Whether the strip enabled the main-hand swing range check, so it gives back only its own: the game's timer
-	-- enables the same check for itself, and a check it holds is left alone.
-	local ownSwingCheck = false
-
-	-- The client answers the swing range only while a check is enabled for it, and the game's own timer enables it
-	-- only while it shows. While the strip shows with that timer's check off (swing timers hidden), it enables its own;
-	-- the game may switch the check off again when its timer changes, so the strip asks again on every update.
-	local function SwingCheck(wanted)
-		local main = SwingTimerMainHandFrame
-		if not (C_SwingTimer and C_SwingTimer.EnableRangeCheck and Enum and Enum.PlayerSwingType and main) then
-			return
-		end
-		-- The mixin method is not in the client annotations.
-		---@cast main table
-		local native = type(main.IsRangeCheckEnabled) == "function" and main:IsRangeCheckEnabled() or false
-		if wanted and not native then
-			pcall(C_SwingTimer.EnableRangeCheck, Enum.PlayerSwingType.MainHand, true)
-			ownSwingCheck = true
-		elseif not wanted and ownSwingCheck then
-			ownSwingCheck = false
-			if not native then
-				pcall(C_SwingTimer.EnableRangeCheck, Enum.PlayerSwingType.MainHand, false)
-			end
-		end
-	end
-
-	local docked, dockedOffset
 	local ticker
 	local Update
 
@@ -862,15 +687,15 @@ ns.Init(function()
 	end
 
 	local function Hide()
-		SwingCheck(false)
+		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, false)
 		strip:Hide()
-		docked, dockedOffset = nil, nil
+		ns.HUD.Layout()
 		StopTicker()
 	end
 
-	-- The class's known reaches and their segments, rebuilt when a spell is learned, a talent moves it or the
-	-- ranged weapon changes. Segment names and icons are read only then, not on every tick: the tick refreshes
-	-- each reach's range answer and re-derives the band from the cached segments.
+	-- The class's known reaches and the three segments that stand for them, rebuilt when a spell is learned, a
+	-- talent moves a reach or the ranged weapon changes. Reach names are read only then, not on every tick: the tick
+	-- refreshes each reach's range answer and re-derives the band from the cached reaches.
 	---@type RFRangeReach[]
 	local cachedReaches = {}
 	---@type RFRangeSegment[]
@@ -878,18 +703,11 @@ ns.Init(function()
 	-- The segments and shape options last laid out, so a tick with none of them changed only re-lights the band.
 	---@type RFRangeSegment[]?
 	local shownSegments
-	local shownIcons, shownLabel, shownNames
-	local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
+	local shownLabel, shownNames
 	-- The client can answer a known spell's name late, before its data has loaded: a build that missed one is read
-	-- again on the next update, so the reach joins the strip without waiting for the next spell event. An icon may
-	-- be missing for good (Model.SpellTexture allows it), so a missing icon waits for the client's data-loaded events.
-	local incomplete, iconMissing = false, false
-	local OnDataLoaded ---@type fun()
-	-- One callback for the weapon wait, so repeated builds while the icon is missing queue it once.
-	local function WeaponLoaded()
-		OnDataLoaded()
-	end
-	-- Whether two segment lists show the same keys, names and icons in the same order.
+	-- again on the next update, so the reach joins the strip without waiting for the next spell event.
+	local incomplete = false
+	-- Whether two segment lists show the same keys and names in the same order.
 	---@param a RFRangeSegment[]
 	---@param b RFRangeSegment[]
 	---@return boolean
@@ -899,7 +717,7 @@ ns.Init(function()
 		end
 		for index, segment in ipairs(a) do
 			local other = b[index]
-			if segment.key ~= other.key or segment.name ~= other.name or segment.icon ~= other.icon then
+			if segment.key ~= other.key or segment.name ~= other.name then
 				return false
 			end
 		end
@@ -907,47 +725,38 @@ ns.Init(function()
 	end
 	local function Refresh()
 		local previous = cachedSegments
-		cachedReaches, cachedSegments = {}, {}
-		incomplete, iconMissing = false, false
+		cachedReaches, cachedSegments, reachNames, longestReach = {}, {}, {}, nil
+		incomplete = false
 		local gap = false
 		for _, reach in ipairs(Model.Reaches(class, Model.Known, Model.EquippedRanged())) do
 			local name = Model.SpellName(reach.spell)
-			local icon = name and Model.SpellTexture(reach.spell)
 			incomplete = incomplete or not name
-			iconMissing = iconMissing or (name ~= nil and not icon)
 			if name then
 				cachedReaches[#cachedReaches + 1] = reach
+				reachNames[reach.key] = name
+				longestReach = name
 				gap = gap or reach.min > 0
-				cachedSegments[#cachedSegments + 1] = {
-					key = reach.key,
-					name = name,
-					colour = SPELL_COLOUR,
-					icon = icon,
-				}
 			end
 		end
-		-- Melee first, then Dead zone when a shown reach has a minimum range, then the reaches near to far.
-		local mainHand = Model.MainHandTexture()
-		-- A weapon whose icon has not loaded yet is awaited through the shared item wait.
-		if mainHand == nil and type(GetInventoryItemID) == "function" then
-			local weapon = GetInventoryItemID("player", INVSLOT_MAINHAND)
-			if weapon then
-				iconMissing = true
-				ns.AwaitItem(weapon, WeaponLoaded)
-			end
-		end
-		table.insert(cachedSegments, 1, {
+		-- Melee first, then Dead zone when a shown reach has a minimum range, then one segment for every reach.
+		cachedSegments[1] = {
 			key = MELEE,
 			name = NAMES[MELEE],
 			colour = COLOURS[MELEE],
-			icon = mainHand,
-		})
+		}
 		if gap then
-			table.insert(cachedSegments, 2, {
+			cachedSegments[2] = {
 				key = DEAD_ZONE,
 				name = NAMES[DEAD_ZONE],
 				colour = COLOURS[DEAD_ZONE],
-			})
+			}
+		end
+		if longestReach then
+			cachedSegments[#cachedSegments + 1] = {
+				key = RANGED,
+				name = longestReach,
+				colour = SPELL_COLOUR,
+			}
 		end
 		-- An unchanged list keeps its table, so a rebuild that read nothing new (a name still loading) does not lay
 		-- the strip out again.
@@ -972,51 +781,22 @@ ns.Init(function()
 			Hide()
 			return
 		end
-		local timer = LowestTimer()
-		-- Match the docked timer's scale, or at the fallback spot a hidden timer's, else inherit UIParent's.
-		local parentScale = UIParent:GetEffectiveScale()
-		local scaleFrom = timer or SizeTimer()
-		local scale = 1
-		if scaleFrom and parentScale and parentScale > 0 then
-			scale = scaleFrom:GetEffectiveScale() / parentScale
-		end
-		strip:SetScale(scale)
-		if timer then
-			if docked ~= timer then
-				docked, dockedOffset = timer, nil
-				strip:ClearAllPoints()
-				strip:SetPoint("TOPLEFT", timer, "BOTTOMLEFT", 0, -DOCK_GAP)
-				strip:SetPoint("TOPRIGHT", timer, "BOTTOMRIGHT", 0, -DOCK_GAP)
-			end
-		else
-			local width = scaleFrom and scaleFrom:GetWidth() or FALLBACK_WIDTH
-			local offset = FallbackOffset(width, scale, parentScale)
-			if docked ~= UIParent or dockedOffset ~= offset then
-				docked, dockedOffset = UIParent, offset
-				strip:ClearAllPoints()
-				strip:SetPoint("TOP", UIParent, "CENTER", 0, offset)
-			end
-			if strip:GetWidth() ~= width then
-				strip:SetWidth(width)
-			end
-		end
+		-- Melee alone tells nothing the swing bars do not: a class with no reach shows no strip.
 		if #cachedSegments <= 1 then
 			Hide()
 			return
 		end
-		SwingCheck(true)
-		local icons, labelOn, namesOn = ns.Active(ICONS_KEY), ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
-		local changed = shownSegments ~= cachedSegments
-			or shownIcons ~= icons
-			or shownLabel ~= labelOn
-			or shownNames ~= namesOn
+		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, true)
+		local labelOn, namesOn = ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
+		local changed = shownSegments ~= cachedSegments or shownLabel ~= labelOn or shownNames ~= namesOn
 		if changed then
-			shownSegments, shownIcons, shownLabel, shownNames = cachedSegments, icons, labelOn, namesOn
+			shownSegments, shownLabel, shownNames = cachedSegments, labelOn, namesOn
 			ShowSegments(cachedSegments)
 		end
 		UpdateBands()
 		Apply(cachedSegments)
 		strip:Show()
+		ns.HUD.Layout()
 		if changed then
 			Layout()
 		end
@@ -1024,19 +804,11 @@ ns.Init(function()
 		-- ticker runs while the strip shows, whatever band it names.
 		StartTicker()
 	end
-
 	strip:SetScript("OnSizeChanged", Layout)
-
-	for _, timer in ipairs(timers) do
-		timer:HookScript("OnShow", Update)
-		timer:HookScript("OnHide", Update)
-		timer:HookScript("OnSizeChanged", Update)
-	end
 
 	Refresh()
 	Update()
 	ns.OnSettingChanged(KEY, Update)
-	ns.OnSettingChanged(ICONS_KEY, Update)
 	ns.OnSettingChanged(LABEL_KEY, Update)
 	ns.OnSettingChanged(NAMES_KEY, Update)
 	ns.On("PLAYER_TARGET_CHANGED", Update)
@@ -1054,12 +826,4 @@ ns.Init(function()
 	-- PLAYER_TALENT_UPDATE is not an event on every client this addon runs on: registering one the client lacks
 	-- raises, so try it and keep the rest when it does not exist.
 	pcall(ns.On, "PLAYER_TALENT_UPDATE", ReachesChanged)
-	-- A spell's data loading late brings its icon; the event does not exist on every client either. The weapon's icon
-	-- arrives through the shared item wait. Only a build still missing an icon reads it again.
-	function OnDataLoaded()
-		if iconMissing then
-			ReachesChanged()
-		end
-	end
-	pcall(ns.On, "SPELL_DATA_LOAD_RESULT", OnDataLoaded)
 end)

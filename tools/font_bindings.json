@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "e97754c8a984089727799a69ca132cf8aafd2c21850f9aa185bac7c63e00e81f",
-      "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
+      "sha256": "6e255a869ab6b60983f0da6fdaebac9590765898974f5b9335c35d7f86e21675",
+      "review": "Read NAMES, Widget, ShowSegments, Apply, RangedName, Refresh, UpdateBands, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlight). Refresh puts Melee, optionally Dead zone and one ranged segment in the segments; ShowSegments displays their names and Apply repeats the selected band name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout places each bar and name rect and changes no font or text. Client spell names and settings phrases are excluded.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -22,14 +22,70 @@
           "phrase": "Too far"
         },
         {
-          "font": "GameFontHighlightSmall",
+          "font": "GameFontHighlight",
           "widget": "ShowSegments widget.text",
           "phrase": "Melee"
         },
         {
-          "font": "GameFontHighlightSmall",
+          "font": "GameFontHighlight",
           "widget": "ShowSegments widget.text",
           "phrase": "Dead zone"
+        }
+      ]
+    },
+    {
+      "source": "UI/HUD.lua",
+      "sha256": "886b436c15d5d3502048ea276510e6e661a2ff69d46244029bb9c83d14b85011",
+      "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "handleText",
+          "phrase": "Drag to move"
+        }
+      ]
+    },
+    {
+      "source": "UI/SwingBars.lua",
+      "sha256": "8b2f860f73d402be2f456068bcf381e5f30f5f3b67b83af1bf4e3e9daceebc54",
+      "review": "Read MakeBar, Paint, Colour, Draw, Animate, AnimateShown, Swing, ShowBars, Restart, Rescale and event callers. Each bar label explicitly SetFontObject(GameFontHighlight) and SetText receives the L phrase for Main Hand, Off Hand or Ranged; the time FontString is the same font and shows only formatted numbers. Paint and the per-frame Animate change text colour and time, never the font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlight",
+          "widget": "bar label",
+          "phrase": "Main Hand"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "bar label",
+          "phrase": "Off Hand"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "bar label",
+          "phrase": "Ranged"
+        }
+      ]
+    },
+    {
+      "source": "UI/ThreatBar.lua",
+      "sha256": "ba7eacff8b1983d9bfae61d6e35ac154abcb9a79e3623d2f26d5369dc3e98739",
+      "review": "Read the frame's two FontStrings, Step, Paint, Ease, Colour, Update and event callers. Both label and time explicitly SetFontObject(GameFontHighlight). Update sets the label to the L phrase Threat or Tanking and the time to the L phrase ? or a formatted percentage; Colour changes colour, never the font, and the easing only moves the fill.",
+      "bindings": [
+        {
+          "font": "GameFontHighlight",
+          "widget": "threat label/time",
+          "phrase": "Threat"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "threat label/time",
+          "phrase": "Tanking"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "threat label/time",
+          "phrase": "?"
         }
       ]
     }

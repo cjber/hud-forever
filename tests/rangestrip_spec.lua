@@ -3,6 +3,7 @@
 -- reach has a minimum range, and a ticker while the strip shows. The file is compiled once, and a Load only gives it
 -- a fresh environment.
 local CHUNK = assert(loadfile("UI/RangeStrip.lua"))
+local ART_CHUNK = assert(loadfile("UI/Art.lua"))
 
 -- C_Spell's name and range answers for the spells these checks use, in yards, before any talent. A check moves one
 -- to prove the strip follows the client rather than a table of fixed distances.
@@ -25,19 +26,6 @@ local SPELL_RANGES = {
 	[8042] = { 0, 20 },
 	[20271] = { 0, 10 },
 }
-
--- The client's own icon for the spells these checks use, as SpellMisc's SpellIconFileDataID names it. A spell with
--- no icon here is one the client has no tile for.
-local SPELL_ICONS = {
-	[75] = 132369,
-	[116] = 135846,
-	[133] = 135812,
-	[2136] = 135807,
-}
-
--- The main-hand weapon's icon, the file the game's own Attack button draws: a different one from any spell icon, so
--- a test can tell the weapon's tile from a spell's.
-local SWORD, AXE = 135274, 132394
 
 -- The widget stubs' methods, shared by every Load: a widget records its own points and shown state, while the
 -- strip keeps the lists of textures and names made for it.
@@ -68,11 +56,20 @@ end
 function Texture.SetVertexColor(self, r, g, b, a)
 	self.colour = { r, g, b, a }
 end
-function Texture.SetColorTexture(self, r, g, b, a)
-	self.colour = { r, g, b, a }
-end
 function Texture.SetSize(self, width, height)
 	self.width, self.height = width, height
+end
+function Texture.SetWidth(self, width)
+	self.width = width
+end
+function Texture.SetHeight(self, height)
+	self.height = height
+end
+function Texture.SetTexCoord(self, left, right, top, bottom)
+	self.texcoord = { left, right, top, bottom }
+end
+function Texture.AddMaskTexture(self, mask)
+	self.mask = mask
 end
 
 local FontString = setmetatable({}, { __index = Widget })
@@ -123,6 +120,11 @@ function Strip.CreateTexture(self)
 	table.insert(self.textures, texture)
 	return texture
 end
+function Strip.CreateMaskTexture(self)
+	local mask = setmetatable({ points = {} }, { __index = Texture })
+	table.insert(self.masks, mask)
+	return mask
+end
 function Strip.CreateFontString(self)
 	local text = setmetatable({ shown = false, string = "", wordWrap = true, points = {}, strip = self }, {
 		__index = FontString,
@@ -131,23 +133,8 @@ function Strip.CreateFontString(self)
 	return text
 end
 
--- The game's swing timer frames, which the strip only reads and hooks.
+-- The game's swing timer frames, which the strip only reads.
 local Timer = {}
-function Timer.IsVisible(self)
-	return self.shown
-end
-function Timer.GetNumPoints(self)
-	return self.numPoints
-end
-function Timer.GetBottom(self)
-	return self.bottom
-end
-function Timer.GetEffectiveScale(self)
-	return self.scale
-end
-function Timer.GetWidth(self)
-	return self.width
-end
 function Timer.HookScript(self, script, fn)
 	self.scripts[script] = fn
 end
@@ -156,32 +143,11 @@ function Timer.IsRangeCheckEnabled(self)
 	return self.rangeCheck == true
 end
 
--- The game's cooldown viewer rows, which the strip only reads to keep clear of them.
-local COOLDOWN_SYSTEM = 20
-local Viewer = {}
-function Viewer.IsVisible(self)
-	return self.shown
-end
-function Viewer.GetEffectiveScale(self)
-	return self.scale
-end
-function Viewer.GetLeft(self)
-	return self.left
-end
-function Viewer.GetRight(self)
-	return self.right
-end
-function Viewer.GetTop(self)
-	return self.top
-end
-function Viewer.GetBottom(self)
-	return self.bottom
-end
-
 local function Load(class, knownSpells)
 	-- Segment names default on, as the saved settings do; older cases predate the option.
 	local features, initializers, handlers, db = {}, {}, {}, { rangeStripNames = true }
 	local settingChanged = {}
+	local hudRows, wants = {}, {}
 
 	local tickers = {}
 	local interactCalls = 0
@@ -201,15 +167,15 @@ local function Load(class, knownSpells)
 		ranges[spell] = { range[1], range[2] }
 	end
 	local item, itemClass, itemSubclass
-	local mainHandTexture = SWORD
 
 	local strip = setmetatable({
 		shown = false,
 		scripts = {},
 		scale = 1,
-		width = 240,
+		width = 480,
 		points = {},
 		textures = {},
+		masks = {},
 		fontStrings = {},
 		textOrder = 0,
 	}, { __index = Strip })
@@ -220,17 +186,6 @@ local function Load(class, knownSpells)
 	local ranged = setmetatable(
 		{ bottom = 200, shown = true, scale = 1, width = 240, numPoints = 1, scripts = {} },
 		{ __index = Timer }
-	)
-
-	-- The game's Essential cooldowns row, hidden until a case shows it under the fallback spot.
-	local essential = setmetatable(
-		{ system = COOLDOWN_SYSTEM, shown = false, scale = 1, left = 400, right = 600, top = 245, bottom = 200 },
-		{ __index = Viewer }
-	)
-
-	local utility = setmetatable(
-		{ system = COOLDOWN_SYSTEM, shown = false, scale = 1, left = 400, right = 600, top = 285, bottom = 255 },
-		{ __index = Viewer }
 	)
 
 	-- The follow distance check (index 4, 28 yards): no answer unless a check sets one.
@@ -269,11 +224,17 @@ local function Load(class, knownSpells)
 		Readable = function(value)
 			return value
 		end,
-		-- UI/Art.lua is checked by tests/art_spec.lua: here a spell icon's file and square size are all that's read.
-		Art = {
-			Icon = function(texture, file, size)
-				texture.file = file
-				texture.width, texture.height = size, size
+		HUD = {
+			Block = {},
+			Layout = function() end,
+			Add = function(key, frame, order)
+				hudRows[#hudRows + 1] = { key = key, frame = frame, order = order }
+			end,
+		},
+		RangeCheck = {
+			Want = function(holder, swingType, wanted)
+				wants[#wants + 1] = { holder = holder, swingType = swingType, wanted = wanted }
+				swingChecks[swingType] = wanted
 			end,
 		},
 		core = {
@@ -293,7 +254,6 @@ local function Load(class, knownSpells)
 		CheckInteractDistance = interactCheck,
 		Enum = {
 			PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
-			EditModeSystem = { CooldownViewer = COOLDOWN_SYSTEM },
 		},
 		C_SwingTimer = {
 			EnableRangeCheck = function(swingType, enable)
@@ -320,9 +280,6 @@ local function Load(class, knownSpells)
 			GetSpellName = function(spell)
 				return SPELL_NAMES[spell]
 			end,
-			GetSpellTexture = function(spell)
-				return SPELL_ICONS[spell]
-			end,
 			GetSpellInfo = function(spell)
 				local range = ranges[spell]
 				if range then
@@ -337,12 +294,6 @@ local function Load(class, knownSpells)
 		GetInventoryItemID = function()
 			return item
 		end,
-		-- The main-hand slot's texture, which the game's Attack button draws: nil while the slot is empty.
-		GetInventoryItemTexture = function(unit, slot)
-			assert(unit == "player" and slot == 16, "Melee reads the player's main-hand slot")
-			return mainHandTexture
-		end,
-		INVSLOT_MAINHAND = 16,
 		INVSLOT_RANGED = 18,
 		C_Item = {
 			GetItemInfoInstant = function(id)
@@ -365,7 +316,7 @@ local function Load(class, knownSpells)
 		SwingTimerMainHandFrame = mainHand,
 		SwingTimerRangedFrame = ranged,
 		GameFontNormal = "GameFontNormal",
-		GameFontHighlightSmall = "GameFontHighlightSmall",
+		GameFontHighlight = "GameFontHighlight",
 		UIParent = {
 			GetEffectiveScale = function()
 				return uiScale
@@ -374,16 +325,19 @@ local function Load(class, knownSpells)
 				return 500, 400
 			end,
 		},
-		EditModeManagerFrame = { registeredSystemFrames = { utility, essential } },
 		CreateFrame = function()
 			return strip
 		end,
 	}, { __index = _G })
+	setfenv(ART_CHUNK, env)("HUDForever", ns)
 	setfenv(CHUNK, env)("HUDForever", ns)
 
 	return {
 		model = ns.RangeStrip,
+		art = ns.Art,
 		features = features,
+		hudRows = hudRows,
+		wants = wants,
 		initializers = initializers,
 		handlers = handlers,
 		db = db,
@@ -396,8 +350,6 @@ local function Load(class, knownSpells)
 		fontStrings = strip.fontStrings,
 		mainHand = mainHand,
 		ranged = ranged,
-		essential = essential,
-		utility = utility,
 		enableCalls = enableCalls,
 		tickers = tickers,
 		interactCalls = function()
@@ -430,9 +382,6 @@ local function Load(class, knownSpells)
 		end,
 		setRanged = function(id, subclass, classID)
 			item, itemClass, itemSubclass = id, classID or 2, subclass
-		end,
-		setMainHand = function(texture)
-			mainHandTexture = texture
 		end,
 		setUIScale = function(value)
 			uiScale = value
@@ -475,24 +424,19 @@ local function joined(list)
 	return table.concat(list, " | ")
 end
 
--- The strip's shape: its width, the gap between segments, and an icon tile's own size and clear before the bar.
-local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 17, 1
--- The segments without icons are 15 high, and the band label row under them is 20.
-local PLAIN_SEGMENT, LABEL = 15, 20
+-- The strip's default width and the gap between segments.
+local WIDTH, SEGMENT_GAP = 480, 3
+-- The segments are 36 high and the band label row under them is 20.
+local SEGMENT_HEIGHT, LABEL = 36, 20
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
--- The nth shown segment's art, in the order the strip made it: background, fill, border, icon, its dimming and
--- the icon's frame.
+-- The nth shown segment's art, in the order the strip made it: the bar's frame and fill.
 local function art(harness, index)
-	local first = (index - 1) * 6 + 1
+	local first = (index - 1) * 2 + 1
 	return {
-		background = harness.textures[first],
+		bg = harness.textures[first],
 		fill = harness.textures[first + 1],
-		border = harness.textures[first + 2],
-		icon = harness.textures[first + 3],
-		dim = harness.textures[first + 4],
-		iconFrame = harness.textures[first + 5],
 	}
 end
 
@@ -500,22 +444,25 @@ end
 -- reach and Raptor Strike a known melee spell.
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
+-- The bar frame's transparent margin. A name keeps SEGMENT_TEXT_INSET clear of the visible rim at each end.
+local MARGIN = hunter.art.Margin(SEGMENT_HEIGHT)
+local TEXT_INSET = 3
+local TEXT_WIDTH = SEGMENT_WIDTH - 2 * MARGIN - 2 * TEXT_INSET
 
 -- The feature is on by default and lives on the HUD Forever page, for every class.
 local feature = hunter.features.rangeStrip
 assert(feature.default == true and feature.category == "HUD Forever", "on by default on the HUD Forever page")
 assert(feature.name == "Range strip", "named for every class")
 
--- Three options under it, all on by default: each segment's own icon, the band's name under the strip, and each
--- segment's name.
-local icons, label = hunter.features.rangeStripIcons, hunter.features.rangeStripLabel
+-- Two options under it, both on by default: the band's name under the strip, and each segment's name.
+local label = hunter.features.rangeStripLabel
 local names = hunter.features.rangeStripNames
 assert(names and names.parent == "rangeStrip" and names.default == true, "segment names on by default, under the strip")
-assert(icons and icons.parent == "rangeStrip" and icons.default == true, "icons on by default, under the strip")
 assert(
 	label and label.parent == "rangeStrip" and label.default == true,
 	"the band label on by default, under the strip"
 )
+assert(hunter.features.rangeStripIcons == nil, "the strip has no icons option")
 
 -- Every class that fights at range has a reach of its own, from its reach spells or a shot in the ranged slot.
 local CLASS_REACHES = {
@@ -555,18 +502,6 @@ assert(M.EquippedRanged() == nil, "an empty slot")
 local autoMin, autoMax = M.SpellRange(75)
 assert(autoMin == 8 and autoMax == 35, "the client's Auto Shot range")
 assert(M.SpellRange(999999) == nil, "no range for an unknown spell")
-
--- SpellTexture reads the client's icon for the segment it heads, and answers nothing for a spell it has no icon
--- for, so that segment keeps its whole width.
-assert(M.SpellTexture(75) == SPELL_ICONS[75], "Auto Shot's own icon")
-assert(M.SpellTexture(999999) == nil, "no icon for a spell the client does not know")
-
--- MainHandTexture reads the weapon in the main-hand slot, which heads Melee as the game's Attack button draws it.
--- An empty slot has no tile.
-assert(M.MainHandTexture() == SWORD, "the main-hand weapon's icon heads Melee")
-hunter.setMainHand(nil)
-assert(M.MainHandTexture() == nil, "an empty main hand has no icon")
-hunter.setMainHand(SWORD)
 
 -- Melee reach is the game's own main-hand swing range, as its Main Hand timer reads it: true, false, or nil when the
 -- client made no check. Raptor Strike and Attack answer true at every distance (#574) and decide nothing.
@@ -941,8 +876,19 @@ for _, set in ipairs(reachSets) do
 	end
 end
 
+local function wanted(harness, value)
+	for _, call in ipairs(harness.wants) do
+		if call.holder == "rangeStrip" and call.swingType == 0 and call.wanted == value then
+			return true
+		end
+	end
+	return false
+end
+
 -- A hunter's strip: Melee, the Dead zone its Auto Shot minimum leaves, then Auto Shot.
 hunter.initializers[1]()
+assert(hunter.hudRows[1] and hunter.hudRows[1].key == "rangeStrip", "the strip is one row of the HUD block")
+assert(hunter.hudRows[1].order == 10, "the strip sorts after the swing bars")
 for _, event in ipairs({
 	"PLAYER_TARGET_CHANGED",
 	"PLAYER_EQUIPMENT_CHANGED",
@@ -953,79 +899,47 @@ for _, event in ipairs({
 }) do
 	assert(hunter.handlers[event], event .. " is handled")
 end
+assert(not hunter.mainHand.scripts.OnShow, "the strip no longer hooks the game's timers for docking")
 assert(not hunter.strip.shown, "nothing shows until the saved settings are read")
-assert(hunter.mainHand.scripts.OnShow and hunter.mainHand.scripts.OnHide and hunter.mainHand.scripts.OnSizeChanged)
-assert(hunter.ranged.scripts.OnShow and hunter.ranged.scripts.OnHide and hunter.ranged.scripts.OnSizeChanged)
 
 -- On by default here, and a saved profile keeps its own value.
 assert(hunter.features.rangeStrip.default == true, "the range strip starts on")
 hunter.db.rangeStrip = true
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true, true
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true
 hunter.setSwing(true)
 hunter.changed()
-assert(hunter.strip.shown, "on, the strip shows")
--- The game stacks its timers, so the strip docks under the lowest one: the Ranged timer, whose bottom is lower.
-assert(hunter.strip.points[1][2] == hunter.ranged, "docked under the timer lowest on screen")
-assert(hunter.strip.points[1][3] == "BOTTOMLEFT" and hunter.strip.points[1][5] == -6, "6 below the timer")
-assert(hunter.strip.points[2][3] == "BOTTOMRIGHT", "the strip takes the timer's width")
+assert(hunter.strip.shown, "on, the strip shows as a HUD row")
 assert(joined(segments(hunter)) == "Melee | Dead zone | Auto Shot", "hunter's three segments")
 assert(hunter.fontStrings[1].string == "Melee", "the band label")
--- The band label is its own row under the segments, so it stays clear of the timers above.
 assert(
 	hunter.fontStrings[1].points[1][1] == "BOTTOMLEFT" and hunter.fontStrings[1].points[1][2] == hunter.strip,
 	"the band label sits under the segments"
 )
--- Segment art is made in segment order: Melee, Dead zone, Auto Shot, six textures each.
-assert(art(hunter, 1).fill.shown and not art(hunter, 2).fill.shown and not art(hunter, 3).fill.shown, "only Melee lit")
-assert(
-	#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2,
-	"a ticker runs while the strip shows, Melee included"
-)
-assert(hunter.interactCalls() == 0, "no 8-yard check while a reach answers")
+-- Segment art is made in segment order: Melee, Dead zone, Auto Shot, one bar's frame and fill each.
+local melee, dead, shot = art(hunter, 1), art(hunter, 2), art(hunter, 3)
+assert(melee.fill.shown and not dead.fill.shown and not shot.fill.shown, "only Melee lit")
+assert(melee.bg.atlas == "common-stat-bar-BG", "the client's stat bar frame across the segment")
+assert(melee.fill.atlas == "common-stat-bar-white", "the client's stat bar fill")
+assert(#hunter.textures == 6, "two textures per segment, with no icons")
+assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
--- Icons on: a spell segment leads with its spell's icon, a square tile of the segment's height, and its bar
--- starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and Dead zone has
--- no attack, so it keeps its whole width.
-assert(hunter.strip.height == LABEL + TILE, "the label row under the 17-high segments")
-local meleeArt, deadArt, shotArt = art(hunter, 1), art(hunter, 2), art(hunter, 3)
-assert(meleeArt.icon.shown and meleeArt.icon.file == SWORD, "Melee leads with the main-hand weapon's icon")
-assert(
-	meleeArt.icon.width == TILE and meleeArt.icon.height == TILE and meleeArt.icon.points[1][4] == 0,
-	"a square tile at the segment's left"
-)
-assert(meleeArt.background.points[1][4] == TILE + ICON_GAP, "Melee's bar starts after its tile")
-assert(shotArt.icon.shown and shotArt.icon.file == SPELL_ICONS[75], "Auto Shot leads with its own icon")
-assert(
-	not deadArt.icon.shown and deadArt.background.points[1][4] == SEGMENT_WIDTH + SEGMENT_GAP,
-	"Dead zone keeps its width"
-)
-assert(not meleeArt.dim.shown and shotArt.dim.shown, "only the unlit segment's icon is dimmed")
-assert(
-	shotArt.background.points[2][4] - shotArt.background.points[1][4] == SEGMENT_WIDTH - TILE - ICON_GAP,
-	"the bar takes the rest of the segment"
-)
--- The segments sit at the strip's top, one tile high; the name is given the bar's height and both anchors, so the
--- glyphs centre on the bar.
-assert(
-	meleeArt.background.points[1][5] == 0 and meleeArt.background.points[2][5] == LABEL,
-	"the segments take the strip's top, above the label row"
-)
+-- Every bar starts at its segment's left and takes the whole segment. The name keeps 3 clear inside the visible rim.
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 36-high segments")
+assert(melee.bg.points[1][4] == 0, "Melee's bar starts at the strip's left")
+assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Dead zone starts after the gap")
+assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Auto Shot starts after it")
+assert(math.abs(melee.bg.width - SEGMENT_WIDTH) < 1e-9, "Melee takes its whole segment")
+assert(math.abs(shot.bg.width - SEGMENT_WIDTH) < 1e-9, "Auto Shot takes its whole segment")
+assert(melee.bg.points[1][5] == 0, "the segments take the strip's top")
 local meleeName = hunter.fontStrings[2]
+assert(math.abs(meleeName.points[1][4] - (MARGIN + TEXT_INSET)) < 1e-9, "the name starts 3 inside the visible rim")
 assert(
-	meleeName.points[1][1] == "TOPLEFT"
-		and meleeName.points[1][2] == meleeArt.background
-		and meleeName.points[1][4] == 3
-		and meleeName.points[2][1] == "BOTTOMRIGHT"
-		and meleeName.points[2][2] == meleeArt.background
-		and meleeName.points[2][4] == -3,
-	"the name spans its bar's height, 3 clear on either side"
+	math.abs(meleeName.points[2][4] - (SEGMENT_WIDTH - MARGIN - TEXT_INSET)) < 1e-9,
+	"the name ends 3 inside the visible rim"
 )
+assert(math.abs(meleeName.points[2][4] - meleeName.points[1][4] - TEXT_WIDTH) < 1e-9, "the name gets the visible rim")
+assert(meleeName.fontObject == "GameFontHighlight", "the name uses the game's highlight font")
 assert(meleeName.justifyV == "MIDDLE", "the name is centred vertically on the bar")
-
--- The other shown timer is lowest now, and the strip follows it.
-hunter.mainHand.bottom, hunter.ranged.bottom = 100, 400
-hunter.changed()
-assert(hunter.strip.points[1][2] == hunter.mainHand, "the lower timer takes the strip")
 
 -- Auto Shot reaches: its band is named by the spell while the ticker keeps running.
 hunter.setSwing(false)
@@ -1047,7 +961,6 @@ hunter.setAnswer(75, false)
 hunter.setInteract(true)
 hunter.changed()
 assert(hunter.fontStrings[1].string == "Dead zone" and art(hunter, 2).fill.shown, "a target inside 8 yards")
--- Beyond the interact check the target may still be in the dead zone or Too far. Only the dead zone has a fill.
 hunter.setInteract(false)
 hunter.changed()
 assert(not hunter.fontStrings[1].shown, "no label when the interact check says only that it is not inside 10 yards")
@@ -1057,123 +970,32 @@ hunter.setInteract(nil)
 hunter.changed()
 assert(not hunter.fontStrings[1].shown, "no label when the 8-yard check answered nothing")
 
--- No attackable target hides the strip and stops the ticker.
+-- The strip asks the shared range check for its own while it shows, and gives it back when it hides.
+assert(wanted(hunter, true), "the strip wants the main-hand check while it shows")
+
+-- No attackable target hides the strip, stops the ticker and gives the check back.
 hunter.setTarget(false)
 hunter.changed()
 assert(not hunter.strip.shown and hunter.tickers[1].cancelled, "no strip and no ticker without a target")
+assert(
+	hunter.wants[#hunter.wants].holder == "rangeStrip" and hunter.wants[#hunter.wants].wanted == false,
+	"hiding gives the check back"
+)
 
--- An attackable target still gets a strip when the timers have never been placed.
+-- The band label off: no label and no 20-unit row, so the segments fill the strip.
 hunter.setTarget(true)
-hunter.mainHand.shown, hunter.ranged.shown = false, false
-hunter.mainHand.numPoints, hunter.ranged.numPoints = 0, 0
-hunter.mainHand.bottom, hunter.ranged.bottom = 0, nil
-hunter.changed()
-assert(hunter.strip.shown, "the strip shows with hidden swing timers")
-assert(hunter.strip.points[1][2] == hunter.uiParent, "hidden, unplaced timers use the screen fallback")
-assert(hunter.strip.points[1][3] == "CENTER" and #hunter.strip.points == 1, "a single screen-relative anchor")
-assert(hunter.strip:GetWidth() == 240, "the fallback takes a hidden timer's width (#698)")
--- With no timer reporting a width, the fallback is the Edit Mode preset bar's real width (#12).
-hunter.mainHand.width, hunter.ranged.width = 0, 0
-hunter.changed()
-assert(hunter.strip:GetWidth() == 426, "the fallback takes the preset bar's width")
-hunter.mainHand.width, hunter.ranged.width = 240, 240
-hunter.changed()
-local fallbackAnchor = hunter.strip.points[1]
-hunter.mainHand.width = 280
-hunter.mainHand.scripts.OnSizeChanged()
-assert(hunter.strip:GetWidth() == 280, "the fallback tracks hidden timer resizes")
-assert(hunter.strip.points[1] == fallbackAnchor, "a width-only resize keeps the fallback anchor")
-hunter.mainHand.width = 240
-hunter.mainHand.scripts.OnSizeChanged()
-
--- The fallback spot keeps clear of a cooldown row below it (#702): the strip's 37-high body (17 segments and the
--- 20-high label) would reach down to 213 from its top at 400 - 150 = 250, over a row whose top is at 245, so it sits
--- 6 above that row instead, its top at 245 + 6 + 37 = 288.
-hunter.essential.shown = true
-hunter.changed()
-assert(hunter.strip.points[1][3] == "CENTER" and hunter.strip.points[1][5] == 288 - 400, "the strip clears the row")
-hunter.utility.shown = true
-hunter.changed()
-assert(hunter.strip.points[1][5] == 328 - 400, "a second pass clears the row above the first")
-hunter.utility.shown = false
-
--- In the row's own scale its top is half as high on screen, under the strip's bottom: the default spot stands.
-hunter.essential.scale = 0.5
-hunter.changed()
-assert(hunter.strip.points[1][5] == -150, "a row below the strip leaves the fallback spot")
--- A row off to the side leaves it as well.
-hunter.essential.scale, hunter.essential.left, hunter.essential.right = 1, 700, 900
-hunter.changed()
-assert(hunter.strip.points[1][5] == -150, "a row beside the strip leaves the fallback spot")
-hunter.essential.left, hunter.essential.right, hunter.essential.shown = 400, 600, false
-hunter.changed()
-assert(hunter.strip.points[1][5] == -150, "a hidden row leaves the fallback spot")
-
--- A shown timer without a resolved position cannot displace the fallback.
-hunter.mainHand.shown = true
-hunter.changed()
-assert(hunter.strip.points[1][2] == hunter.uiParent, "a shown but unplaced timer also uses the fallback")
-
--- A point without resolved geometry still uses the fallback.
-hunter.mainHand.numPoints, hunter.mainHand.bottom = 1, nil
-hunter.changed()
-assert(hunter.strip.points[1][2] == hunter.uiParent, "an unresolved timer uses the fallback")
-
--- A placed timer at zero wins over a lower, hidden timer.
-hunter.mainHand.bottom = 0
-hunter.ranged.numPoints, hunter.ranged.bottom = 1, -20
-hunter.changed()
-assert(hunter.strip.points[1][2] == hunter.mainHand, "the shown, placed timer is the anchor")
-hunter.mainHand.shown = false
-hunter.changed()
-assert(hunter.strip.points[1][2] == hunter.uiParent, "hiding the last placed timer restores the fallback")
-
--- With a timer again the strip takes its timer's scale and starts a fresh ticker.
-hunter.ranged.shown = true
-hunter.ranged.scale = 0.7
-hunter.setUIScale(0.5)
 hunter.setSwing(true)
 hunter.changed()
-assert(hunter.strip.shown and math.abs(hunter.strip.scale - 1.4) < 1e-9, "the strip takes its timer's scale")
-assert(#hunter.tickers == 2 and not hunter.tickers[2].cancelled, "shown again, a new ticker starts")
-hunter.ranged.shown = false
-hunter.ranged.scripts.OnHide()
-assert(
-	hunter.strip.points[1][2] == hunter.uiParent and math.abs(hunter.strip.scale - hunter.mainHand.scale / 0.5) < 1e-9,
-	"the fallback keeps a hidden timer's scale (#698)"
-)
-hunter.ranged.shown = true
-hunter.ranged.scripts.OnShow()
-assert(hunter.strip:GetWidth() == 240, "docking restores the timer width")
-
--- The band label off: no label and no 20-unit row, so the segments fill the strip and it still docks 6 below the
--- timer, while the tiles keep their height.
 hunter.db.rangeStripLabel = false
 hunter.changed("rangeStripLabel")
 assert(not hunter.fontStrings[1].shown, "no band label")
-assert(hunter.strip.height == TILE, "the label row is gone")
-assert(art(hunter, 1).background.points[1][5] == 0, "the segments take the strip's top")
-assert(hunter.strip.points[1][5] == -6, "still 6 below the timer")
+assert(hunter.strip.height == SEGMENT_HEIGHT, "the label row is gone")
+assert(math.abs(art(hunter, 1).bg.width - SEGMENT_WIDTH) < 1e-9, "the bar still takes its whole segment")
 hunter.db.rangeStripLabel = true
 hunter.changed("rangeStripLabel")
-assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + TILE, "the label row comes back")
+assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row comes back")
 
--- Icons off: 15-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
--- strip out at once.
-hunter.db.rangeStripIcons = false
-hunter.changed("rangeStripIcons")
-assert(not art(hunter, 1).icon.shown and not art(hunter, 3).icon.shown, "no tiles with icons off")
-assert(hunter.strip.height == LABEL + PLAIN_SEGMENT, "15-high segments without icons")
-assert(
-	art(hunter, 1).background.points[1][4] == 0
-		and art(hunter, 3).background.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),
-	"each bar takes its whole segment"
-)
-hunter.db.rangeStripIcons = true
-hunter.changed("rangeStripIcons")
-assert(art(hunter, 1).icon.shown and art(hunter, 1).background.points[1][4] == TILE + ICON_GAP, "the tiles come back")
-
--- Bars only (#699): icons, band label and segment names all off leave no text and no tiles, at once.
+-- Bars only (#699): the band label and segment names off leave no text, at once.
 local function anyText()
 	for _, text in ipairs(hunter.fontStrings) do
 		if text.shown then
@@ -1183,162 +1005,135 @@ local function anyText()
 	return false
 end
 assert(anyText(), "names and label show by default")
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = false, false, false
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = false, false
 hunter.changed("rangeStripNames")
 assert(not anyText(), "bars only: no segment names and no band label")
-assert(not art(hunter, 1).icon.shown and art(hunter, 1).background.shown, "bars only: segments without tiles")
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true, true
+assert(art(hunter, 1).bg.shown and art(hunter, 1).fill.shown, "bars only: the segments still draw")
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true
 hunter.changed("rangeStripNames")
-assert(anyText() and art(hunter, 1).icon.shown, "names, label and tiles come back")
+assert(anyText(), "names and label come back")
 
--- A new main-hand weapon: PLAYER_EQUIPMENT_CHANGED re-reads the slot and lays the strip out again, so Melee's tile
--- carries the new weapon at once. An empty slot leaves Melee without a tile, taking its whole width as any segment
--- with no icon does.
-hunter.setMainHand(AXE)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(art(hunter, 1).icon.shown and art(hunter, 1).icon.file == AXE, "the swapped weapon's icon heads Melee")
-assert(art(hunter, 1).background.points[1][4] == TILE + ICON_GAP, "Melee's bar still starts after its tile")
-hunter.setMainHand(nil)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(not art(hunter, 1).icon.shown, "unarmed, Melee has no tile")
-assert(art(hunter, 1).background.points[1][4] == 0, "unarmed, Melee's bar takes its whole segment")
-assert(art(hunter, 3).icon.shown, "Auto Shot keeps its own tile")
-hunter.setMainHand(SWORD)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(art(hunter, 1).icon.file == SWORD, "the weapon is back")
-
+-- A class with nothing beyond Melee shows no strip.
 hunter.setKnown(75, false)
 hunter.handlers.SPELLS_CHANGED()
 assert(not hunter.strip.shown, "no strip with nothing beyond Melee")
-assert(hunter.tickers[2].cancelled, "hiding the strip stops the ticker")
 
--- The mage's reaches, near to far, and no gap: the game's own bands name the nearest reach.
+-- The mage's three reaches share one ranged segment: Melee, then the reach the target is in.
 local mage = Load("MAGE", { [2136] = true, [116] = true, [133] = true })
 mage.initializers[1]()
 mage.db.rangeStrip = true
-mage.db.rangeStripIcons, mage.db.rangeStripLabel = true, true
--- Within 20 yards every reach answers true, as the client does.
+mage.db.rangeStripLabel, mage.db.rangeStripNames = true, true
+mage.setSwing(false)
 mage.setAnswer(2136, true)
 mage.setAnswer(116, true)
 mage.setAnswer(133, true)
 mage.changed()
-assert(joined(segments(mage)) == "Melee | Fire Blast | Frostbolt | Fireball", "the mage's reaches near to far")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the mage has Melee and one ranged segment")
 assert(mage.fontStrings[1].string == "Fire Blast", "the nearest reach names the band")
+assert(not art(mage, 1).fill.shown and art(mage, 2).fill.colour[4] == 1, "only the ranged segment is fully lit")
 
-mage.setSwing(nil)
+-- Several reaches possible: only Melee is ruled out, so the ranged segment stays faint and no band is named.
+mage.setAnswer(2136, "none")
+mage.setInteract(false)
 mage.handlers.PLAYER_TARGET_CHANGED()
-for index = 1, 2 do
-	local segment = art(mage, index)
-	assert(segment.fill.shown and segment.fill.colour[4] == 0.35, "possible range has a faint fill")
-	assert(not segment.dim.shown, "possible range has a bright icon")
-	assert(mage.fontStrings[index + 1].colour[1] == 1, "possible range has bright text")
-end
-assert(not art(mage, 3).fill.shown and not art(mage, 4).fill.shown, "only possible ranges have fills")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the nearest possible reach names the ranged segment")
 assert(not mage.fontStrings[1].shown, "ambiguous range has no band label")
--- When every segment is possible, the strip has no highlight or label.
+assert(not art(mage, 1).fill.shown, "melee is not possible")
+assert(art(mage, 2).fill.shown and art(mage, 2).fill.colour[4] == 0.35, "the possible ranged band is faint")
+assert(mage.fontStrings[3].colour[1] == 1, "the possible ranged name is bright")
+
+-- No answers: every band is possible, so no segment is singled out and the ranged segment names the longest reach.
+mage.setSwing(nil)
 mage.setInteract(nil)
 mage.setFollow(nil)
 for _, spell in ipairs({ 2136, 116, 133 }) do
 	mage.setAnswer(spell, "none")
 end
 mage.handlers.PLAYER_TARGET_CHANGED()
-mage.strip.scripts.OnSizeChanged()
-for index = 1, 4 do
-	local segment = art(mage, index)
-	assert(not segment.fill.shown and segment.dim.shown, "all possible ranges stay unlit")
-	assert(mage.fontStrings[index + 1].colour[1] == 0.5, "unlit ranges have grey text")
-end
 assert(not mage.fontStrings[1].shown, "no answers leave the label hidden")
+assert(not art(mage, 1).fill.shown and not art(mage, 2).fill.shown, "every segment is possible, so none is lit")
+assert(joined(segments(mage)) == "Melee | Fireball", "no lit reach names the longest reach")
+
+-- All three reach the target and melee is ruled out: one confirmed reach, fully lit and named.
 for _, spell in ipairs({ 2136, 116, 133 }) do
 	mage.setAnswer(spell, true)
 end
 mage.setSwing(false)
 mage.handlers.PLAYER_TARGET_CHANGED()
-assert(not art(mage, 1).fill.shown and art(mage, 1).dim.shown, "melee is ruled out")
+assert(not art(mage, 1).fill.shown, "melee is ruled out")
 assert(art(mage, 2).fill.colour[4] == 1, "the confirmed band is fully lit again")
 assert(mage.fontStrings[1].shown and mage.fontStrings[1].string == "Fire Blast", "the confirmed band is named")
 
--- Improved Fire Blast (+15 yards) moves Fire Blast past Frostbolt, level with Fireball: the two are one segment,
--- and CHARACTER_POINTS_CHANGED rebuilds the strip from the client's ranges and lays the narrower row out again.
+-- Improved Fire Blast (+15 yards) moves Fire Blast past Frostbolt, level with Fireball: the reaches reorder and merge
+-- and CHARACTER_POINTS_CHANGED rebuilds the strip without adding a segment.
 mage.setRange(2136, 0, 35)
--- Between 30 and 35 yards: Frostbolt falls short, the talented Fire Blast and Fireball reach.
 mage.setAnswer(116, false)
 mage.handlers.CHARACTER_POINTS_CHANGED()
-assert(joined(segments(mage)) == "Melee | Frostbolt | Fire Blast", "a talent reorders and merges the mage strip")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "a talent keeps one ranged segment")
 assert(mage.fontStrings[1].string == "Fire Blast", "the talented reach still names the band")
-assert(
-	mage.fontStrings[2].points[1][4] == 3 and mage.fontStrings[2].points[2][4] == -3,
-	"the narrower row is laid out again, each name 3 clear inside its bar"
-)
 
 -- A spell the client has not loaded yet answers no name: the strip leaves that reach out, then reads it again on the
 -- next update, so it comes back without waiting for another spell or talent event.
 local fireBlast = SPELL_NAMES[2136]
 SPELL_NAMES[2136] = nil
 mage.handlers.SPELLS_CHANGED()
-assert(not joined(segments(mage)):find("Fire Blast", 1, true), "an unloaded spell has no segment yet")
+assert(joined(segments(mage)) == "Melee | Frostbolt", "an unloaded spell leaves the longest loaded reach")
 SPELL_NAMES[2136] = fireBlast
 mage.handlers.PLAYER_TARGET_CHANGED()
-assert(joined(segments(mage)):find("Fire Blast", 1, true), "the next update reads the loaded spell again")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the next update reads the loaded spell again")
 
--- A warrior with a target, out of combat and with the game's swing timers hidden, in every band. The client answers
--- the swing range only for a swing type with a check enabled; the game's own timer enables it only while it shows, so
--- the strip asks for its own while it shows and gives it back when it hides.
-local warrior = Load("WARRIOR", { [100] = true, [20252] = true })
-SPELL_NAMES[100], SPELL_NAMES[20252] = "Charge", "Intercept"
-SPELL_ICONS[100], SPELL_ICONS[20252] = 132184, 132307
+-- A rogue with an empty ranged slot has no reaches: Melee alone tells nothing, so no strip.
+local rogue = Load("ROGUE", {})
+rogue.initializers[1]()
+rogue.db.rangeStrip = true
+rogue.db.rangeStripLabel, rogue.db.rangeStripNames = true, true
+rogue.setSwing(true)
+rogue.changed()
+assert(not rogue.strip.shown, "a rogue with no reaches shows no strip")
+
+-- A warrior with Charge and a bow: Melee, Dead zone and one ranged segment named by the reach the target is in.
+local warrior = Load("WARRIOR", { [100] = true, [2480] = true })
+SPELL_NAMES[100], SPELL_NAMES[2480] = "Charge", "Shoot Bow"
+warrior.setRanged(2504, 2, 2)
 warrior.initializers[1]()
 warrior.db.rangeStrip = true
-warrior.db.rangeStripIcons, warrior.db.rangeStripLabel = true, true
-warrior.mainHand.shown, warrior.ranged.shown = false, false
--- Charge and Intercept share one range: Melee | Dead zone | Charge.
+warrior.db.rangeStripLabel, warrior.db.rangeStripNames = true, true
 warrior.setSwing(true)
 warrior.changed()
 assert(warrior.strip.shown, "out of combat, the strip shows with an attackable target")
-assert(warrior.enableCalls[1] == true, "the strip enables the main-hand swing range check itself")
+assert(wanted(warrior, true), "the strip wants the main-hand check while it shows")
+assert(
+	joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow",
+	"in melee the ranged segment names the longest reach"
+)
 assert(warrior.fontStrings[1].string == "Melee", "in melee reach the swing answers")
 local function bandOf(h)
 	h.changed()
 	return h.fontStrings[1].shown and h.fontStrings[1].string or nil
 end
--- Melee false, Charge in range: its band.
 warrior.setSwing(false)
 warrior.setAnswer(100, true)
-assert(bandOf(warrior) == "Charge", "8 to 25 yards: Charge reaches")
--- Melee false, Charge out, interact true: inside the minimum range.
+warrior.setAnswer(2480, true)
+assert(bandOf(warrior) == "Charge", "20 yards: Charge reaches")
+assert(joined(segments(warrior)) == "Melee | Dead zone | Charge", "20 yards: the ranged segment names Charge")
 warrior.setAnswer(100, false)
+assert(bandOf(warrior) == "Shoot Bow", "28 yards: only the shot reaches")
+assert(joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow", "28 yards: the ranged segment names Shoot Bow")
+warrior.setAnswer(2480, false)
 warrior.setInteract(true)
 assert(bandOf(warrior) == "Dead zone", "5 to 8 yards: the dead zone")
--- Melee false, Charge out, interact false: Charge's minimum or beyond its maximum, and the game cannot say which.
+assert(joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow", "no reach is in, so the longest reach is named")
 warrior.setInteract(false)
-assert(bandOf(warrior) == nil, "past 25 yards or inside 8 behind a large target: the strip cannot tell")
--- The follow check says past 28 yards: beyond Charge's 25, a real answer for Too far.
+assert(bandOf(warrior) == nil, "past 30 yards or inside 8 behind a large target: the strip cannot tell")
 warrior.setFollow(false)
-assert(bandOf(warrior) == "Too far", "past 28 yards: Too far, so the player sees Charge cannot reach")
+assert(bandOf(warrior) == "Too far", "past 30 yards: Too far, so the player sees neither reach")
 warrior.setFollow(nil)
--- No Charge answer at all (the client gave none): nothing is named from it.
 warrior.setAnswer(100, "none")
+warrior.setAnswer(2480, "none")
 warrior.setInteract(true)
-assert(bandOf(warrior) == nil, "no answer for Charge: no band")
--- Hiding gives the check back, once.
+assert(bandOf(warrior) == nil, "no answer for either reach: no band")
 warrior.setTarget(false)
 warrior.changed()
-assert(not warrior.strip.shown and warrior.enableCalls[#warrior.enableCalls] == false, "the check is given back")
-local calls = #warrior.enableCalls
-warrior.changed()
-assert(#warrior.enableCalls == calls, "hidden, nothing more is toggled")
-
--- The game's own timer checking the range already: the strip leaves it alone, and never turns it off.
-local checked = Load("WARRIOR", { [100] = true })
-checked.initializers[1]()
-checked.db.rangeStrip = true
-checked.mainHand.rangeCheck = true
-checked.setSwing(false)
-checked.setAnswer(100, true)
-checked.changed()
-assert(checked.strip.shown and #checked.enableCalls == 0, "the game's own check is left as it is")
-checked.setTarget(false)
-checked.changed()
-assert(#checked.enableCalls == 0, "and is not turned off when the strip hides")
+assert(not warrior.strip.shown and warrior.wants[#warrior.wants].wanted == false, "the check is given back")
 
 print("rangestrip: ok")
