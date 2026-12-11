@@ -3,6 +3,8 @@
 -- of the shared UI/RangeCheck.lua.
 local SECRET = assert(loadfile("Core/Secret.lua"))
 local CHUNK = assert(loadfile("UI/SwingBars.lua"))
+-- A speed the client keeps secret, as in some instanced fights.
+local SECRET_SPEED = {}
 
 local Widget = {}
 function Widget:Show()
@@ -213,8 +215,8 @@ local function Load(class, speeds)
 	}
 	env._G = env
 	local secretEnv = setmetatable({
-		canaccessvalue = function()
-			return true
+		canaccessvalue = function(value)
+			return value ~= SECRET_SPEED
 		end,
 	}, { __index = env })
 	setfenv(SECRET, secretEnv)("HUDForever", ns)
@@ -319,6 +321,19 @@ warrior.setSpeed(1, 1.8)
 warrior.handlers.WEAPON_SLOT_CHANGED()
 assert(math.abs(tonumber(main.fontStrings[2].string) - 1.8) < 0.05, "the swap restarts at the new speed")
 assert(main.art.fraction < 0.001, "from the start")
+
+-- A secret speed is no answer: the bars stay up and a running swing keeps its time.
+warrior.setNow(101)
+warrior.setSpeed(1, SECRET_SPEED)
+warrior.setSpeed(2, SECRET_SPEED)
+warrior.handlers.UNIT_ATTACK_SPEED("player")
+warrior.handlers.WEAPON_SLOT_CHANGED()
+warrior.setNow(101.5)
+warrior.tickers[1].fn()
+assert(main.shown and off.shown, "a secret speed keeps the bars")
+assert(math.abs(tonumber(main.fontStrings[2].string) - 1.3) < 0.05, "no rescale or restart on a secret speed")
+warrior.setSpeed(1, 1.8)
+warrior.setSpeed(2, 1.5)
 
 -- Out of range: a grey fill and red text. Nil is no answer, never out of range.
 warrior.setRange(0, false)

@@ -92,20 +92,21 @@ preview:Hide()
 local HUD = {}
 ns.HUD = HUD
 HUD.Block = block
-HUD.DEFAULT_WIDTH = DEFAULT_WIDTH
-HUD.DEFAULT_SCALE = DEFAULT_SCALE
-HUD.DEFAULT_Y = DEFAULT_Y
 
 ---@type RFHudRow[]
 local rows = {}
 
+-- A frame's anchor offsets are in its own scaled units, so the spot is kept in UIParent units and divided by the
+-- block's scale when applied: a scale change grows the block in place instead of moving it.
 local function ApplyPosition()
 	block:ClearAllPoints()
+	local scale = block:GetScale() or 1
 	local saved = ns.db and ns.db.hudPosition
 	if type(saved) == "table" and type(saved.point) == "string" then
-		block:SetPoint(saved.point, UIParent, saved.relativePoint or saved.point, saved.x or 0, saved.y or 0)
+		local x, y = (saved.x or 0) / scale, (saved.y or 0) / scale
+		block:SetPoint(saved.point, UIParent, saved.relativePoint or saved.point, x, y)
 	else
-		block:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, DEFAULT_Y)
+		block:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, DEFAULT_Y / scale)
 	end
 end
 
@@ -115,11 +116,12 @@ local function SavePosition()
 	end
 	local point, _, relativePoint, x, y = block:GetPoint(1)
 	if type(point) == "string" then
+		local scale = block:GetScale() or 1
 		ns.db.hudPosition = {
 			point = point,
 			relativePoint = relativePoint,
-			x = x,
-			y = y,
+			x = (x or 0) * scale,
+			y = (y or 0) * scale,
 		}
 	end
 end
@@ -231,9 +233,9 @@ handle:SetScript("OnDragStop", function()
 end)
 
 ns.Init(function()
-	ApplyPosition()
 	block:SetWidth((ns.db and ns.db.hudWidth) or DEFAULT_WIDTH)
 	block:SetScale(((ns.db and ns.db.hudScale) or DEFAULT_SCALE) / 100)
+	ApplyPosition()
 	HUD.SetUnlocked(ns.db and ns.db.hudUnlock == true)
 	HUD.Layout()
 	ns.OnSettingChanged("hudUnlock", function(value)
@@ -245,6 +247,7 @@ ns.Init(function()
 	end)
 	ns.OnSettingChanged("hudScale", function()
 		block:SetScale((ns.db.hudScale or DEFAULT_SCALE) / 100)
+		ApplyPosition()
 		HUD.Layout()
 	end)
 end)

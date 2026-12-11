@@ -65,6 +65,7 @@ ns.Feature({
 ---@field endTime number?
 ---@field speed number?
 ---@field shown boolean
+---@field hasWeapon boolean?
 ---@field out boolean
 ---@field fraction number
 
@@ -73,14 +74,27 @@ local bars = {}
 ---@type table<integer, RFSwingBar>
 local byType = {}
 
--- The equipped speed of each swing type, each read through ns.Readable because UnitAttackSpeed can be secret.
+-- A speed the client keeps secret. It is kept apart from nil, which is no weapon in that slot (UnitAttackSpeed's off
+-- hand and ranged speeds are nil without the weapon), so an unreadable speed never clears or hides a bar.
+local UNKNOWN = -1
+
+---@param value any
+---@return number?
+local function Read(value)
+	if ns.IsSecret(value) then
+		return UNKNOWN
+	end
+	return ns.Readable(value)
+end
+
+-- The equipped speed of each swing type, UNKNOWN where the client keeps it secret.
 ---@return number?, number?, number?
 local function Speeds()
 	if type(UnitAttackSpeed) ~= "function" then
 		return nil, nil, nil
 	end
 	local main, off, ranged = UnitAttackSpeed("player")
-	return ns.Readable(main), ns.Readable(off), ns.Readable(ranged)
+	return Read(main), Read(off), Read(ranged)
 end
 
 ---@param swingType integer
@@ -192,7 +206,8 @@ local function ShowBars(main, off, ranged)
 	local changed = false
 	for _, bar in ipairs(bars) do
 		local speed = SpeedOf(bar.swingType, main, off, ranged)
-		local hasWeapon = bar.swingType == MAIN_HAND or HasWeapon(speed)
+		local hasWeapon = bar.swingType == MAIN_HAND or HasWeapon(speed) or (speed == UNKNOWN and bar.hasWeapon)
+		bar.hasWeapon = hasWeapon
 		local wasShown = bar.frame:IsShown()
 		bar.shown = ns.Active(bar.key) and UnitAffectingCombat("player") and hasWeapon
 		ns.RangeCheck.Want("swing" .. bar.swingType, bar.swingType, bar.shown)
@@ -218,11 +233,14 @@ local function ShowBars(main, off, ranged)
 	end
 end
 
--- The running swing's remaining time, rescaled by the new equipped speed over the old one. Nil or zero speed leaves
+-- The running swing's remaining time, rescaled by the new equipped speed over the old one. An unreadable speed leaves
 -- the running bar as it is; a removed weapon clears it.
 ---@param bar RFSwingBar
 ---@param speed number?
 local function Rescale(bar, speed)
+	if speed == UNKNOWN then
+		return
+	end
 	local old = bar.speed
 	if not HasWeapon(speed) then
 		bar.speed = speed
@@ -243,6 +261,9 @@ end
 ---@param bar RFSwingBar
 ---@param speed number?
 local function Restart(bar, speed)
+	if speed == UNKNOWN then
+		return
+	end
 	bar.speed = speed
 	if bar.duration and HasWeapon(speed) then
 		bar.duration = speed
@@ -260,7 +281,10 @@ local function Swing(duration, swingType)
 		return
 	end
 	local main, off, ranged = Speeds()
-	bar.speed = SpeedOf(swingType, main, off, ranged) or bar.speed
+	local speed = SpeedOf(swingType, main, off, ranged)
+	if HasWeapon(speed) then
+		bar.speed = speed
+	end
 	bar.duration = duration
 	bar.endTime = GetTime() + duration
 	Paint(bar)
@@ -281,15 +305,12 @@ end
 function Update()
 	local main, off, ranged = Speeds()
 	for _, bar in ipairs(bars) do
-		local speed = SpeedOf(bar.swingType, main, off, ranged)
-		if bar.duration then
-			-- A tick reaches zero and the bar clears until the next swing, as the game's timer does
-			-- (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241).
-			if Remaining(bar) <= 0 then
-				Clear(bar)
-			end
+		-- A tick reaches zero and the bar clears until the next swing, as the game's timer does
+		-- (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241). The speed a bar rescales from changes only on the
+		-- speed and weapon events, never on a tick.
+		if bar.duration and Remaining(bar) <= 0 then
+			Clear(bar)
 		end
-		bar.speed = speed
 	end
 	ShowBars(main, off, ranged)
 end

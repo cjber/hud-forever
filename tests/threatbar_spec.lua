@@ -240,6 +240,11 @@ threat = { false, 1, SECRET_DATA }
 update()
 assert(time.string == "?" and not frame.art.fill.shown, "an unreadable value is secret too")
 
+-- A secret status still shows the bar, with a question mark, rather than hiding it.
+threat = { SECRET_DATA, SECRET_DATA, SECRET_DATA }
+update()
+assert(frame.shown and time.string == "?", "a secret status shows the question mark")
+
 -- Not on the threat list: nothing to show.
 threat = { nil, nil, nil }
 update()

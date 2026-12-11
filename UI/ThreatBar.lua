@@ -77,15 +77,17 @@ local function Update()
 		return
 	end
 	local isTanking, status, scaled = UnitDetailedThreatSituation("player", "target")
+	local statusSecret = ns.IsSecret(status)
 	isTanking, status, scaled = ns.Readable(isTanking), ns.Readable(status), ns.Readable(scaled)
-	-- No status is not on the target's threat list; the bar has nothing to show.
-	if status == nil then
+	-- A readable nil status is not on the target's threat list; the bar has nothing to show. A secret status still
+	-- shows the bar, with a question mark.
+	if status == nil and not statusSecret then
 		Hide()
 		return
 	end
 	frame:Show()
 	ns.HUD.Layout()
-	if ValuesSecret() or type(scaled) ~= "number" then
+	if statusSecret or ValuesSecret() or type(scaled) ~= "number" then
 		label:SetText(L["Threat"])
 		time:SetText(L["?"])
 		Colour(GREY_R, GREY_G, GREY_B)

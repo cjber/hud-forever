@@ -13,13 +13,6 @@ function C_SwingTimer.IsTargetWithinSwingRange(swingType) end
 ---@param enable boolean
 function C_SwingTimer.EnableRangeCheck(swingType, enable) end
 
----@type Frame
-SwingTimerMainHandFrame = nil
----@type Frame
-SwingTimerOffHandFrame = nil
----@type Frame
-SwingTimerRangedFrame = nil
-
 C_Secrets = {}
 ---@param unit UnitToken
 ---@param mobUnit UnitToken

@@ -115,10 +115,13 @@ ns.Init(function()
 		L["Hide the game's swing timers in Edit Mode"],
 		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."]
 	)
-	timers:AddShownPredicate(function()
-		local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
-		return bars and ns.HUD.GameTimersShown()
-	end)
+	-- Under the gamepad interface no closure of ours goes to the row build (see Tooltip), so the prompt always shows.
+	if not InputUtil.IsGamepadUIEnabled() then
+		timers:AddShownPredicate(function()
+			local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
+			return bars and ns.HUD.GameTimersShown()
+		end)
+	end
 	Settings.RegisterInitializer(category, timers)
 	Settings.RegisterAddOnCategory(category)
 

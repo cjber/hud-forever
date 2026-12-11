@@ -223,13 +223,16 @@ assert(HUD.Block.movable and handle.shown, "unlocked, the block moves and the ha
 assert(HUD.Block.shown and preview.shown and HUD.Block.height == 55, "unlocked with no rows, the preview shows")
 HUD.Block.point = { "LEFT", UIParent, "LEFT", 7, 8 }
 handle.scripts.OnDragStop(handle)
-assert(db.hudPosition and db.hudPosition.point == "LEFT" and db.hudPosition.x == 7, "a drag saves the spot")
+assert(db.hudPosition and db.hudPosition.point == "LEFT" and db.hudPosition.x == 7 * 1.5, "a drag saves the spot")
 HUD.Block.point = { "CENTER", UIParent, "CENTER", 40, -20 }
 HUD.SetUnlocked(false)
 assert(not HUD.Block.movable and not handle.shown, "locked again")
 assert(not HUD.Block.shown and not preview.shown, "locked with no rows, no block")
 assert(
-	db.hudPosition and db.hudPosition.point == "CENTER" and db.hudPosition.x == 40 and db.hudPosition.y == -20,
+	db.hudPosition
+		and db.hudPosition.point == "CENTER"
+		and db.hudPosition.x == 40 * 1.5
+		and db.hudPosition.y == -20 * 1.5,
 	"locking saves the spot"
 )
 
@@ -237,7 +240,10 @@ assert(
 HUD.ResetPosition()
 assert(db.hudPosition == nil, "the saved spot is forgotten")
 point = HUD.Block.point
-assert(point[1] == "BOTTOM" and point[3] == "BOTTOM" and point[4] == 0 and point[5] == 400, "back to the default")
+assert(
+	point[1] == "BOTTOM" and point[3] == "BOTTOM" and point[4] == 0 and point[5] == 400 / 1.5,
+	"back to the default, 400 up in UIParent units"
+)
 
 -- A saved spot and unlocked state are restored on the next login.
 local secondFrames = {}
@@ -271,8 +277,8 @@ setfenv(CHUNK, setmetatable(secondEnv, { __index = _G }))("HUDForever", secondNs
 local Second = secondNs.HUD
 assert(Second.Block.width == 300 and Second.Block.scale == 0.8, "the saved width and scale")
 assert(
-	Second.Block.point[1] == "TOPLEFT" and Second.Block.point[4] == 12 and Second.Block.point[5] == -34,
-	"the saved spot"
+	Second.Block.point[1] == "TOPLEFT" and Second.Block.point[4] == 12 / 0.8 and Second.Block.point[5] == -34 / 0.8,
+	"the saved spot, in UIParent units divided by the block's scale"
 )
 assert(Second.Block.movable and secondFrames[2].shown, "the saved unlocked state")
 

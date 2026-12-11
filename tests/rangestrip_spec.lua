@@ -144,51 +144,14 @@ function Strip.CreateFontString(self)
 	return text
 end
 
--- The game's swing timer frames, which the strip only reads and hooks.
+-- The game's swing timer frames, which the strip only reads.
 local Timer = {}
-function Timer.IsVisible(self)
-	return self.shown
-end
-function Timer.GetNumPoints(self)
-	return self.numPoints
-end
-function Timer.GetBottom(self)
-	return self.bottom
-end
-function Timer.GetEffectiveScale(self)
-	return self.scale
-end
-function Timer.GetWidth(self)
-	return self.width
-end
 function Timer.HookScript(self, script, fn)
 	self.scripts[script] = fn
 end
 -- The game's own timer knows whether it asked the client for its swing range check (SwingTimerMixin).
 function Timer.IsRangeCheckEnabled(self)
 	return self.rangeCheck == true
-end
-
--- The game's cooldown viewer rows, which the strip only reads to keep clear of them.
-local COOLDOWN_SYSTEM = 20
-local Viewer = {}
-function Viewer.IsVisible(self)
-	return self.shown
-end
-function Viewer.GetEffectiveScale(self)
-	return self.scale
-end
-function Viewer.GetLeft(self)
-	return self.left
-end
-function Viewer.GetRight(self)
-	return self.right
-end
-function Viewer.GetTop(self)
-	return self.top
-end
-function Viewer.GetBottom(self)
-	return self.bottom
 end
 
 local function Load(class, knownSpells)
@@ -234,17 +197,6 @@ local function Load(class, knownSpells)
 	local ranged = setmetatable(
 		{ bottom = 200, shown = true, scale = 1, width = 240, numPoints = 1, scripts = {} },
 		{ __index = Timer }
-	)
-
-	-- The game's Essential cooldowns row, hidden until a case shows it under the fallback spot.
-	local essential = setmetatable(
-		{ system = COOLDOWN_SYSTEM, shown = false, scale = 1, left = 400, right = 600, top = 245, bottom = 200 },
-		{ __index = Viewer }
-	)
-
-	local utility = setmetatable(
-		{ system = COOLDOWN_SYSTEM, shown = false, scale = 1, left = 400, right = 600, top = 285, bottom = 255 },
-		{ __index = Viewer }
 	)
 
 	-- The follow distance check (index 4, 28 yards): no answer unless a check sets one.
@@ -313,7 +265,6 @@ local function Load(class, knownSpells)
 		CheckInteractDistance = interactCheck,
 		Enum = {
 			PlayerSwingType = { MainHand = 0, OffHand = 1, Ranged = 2 },
-			EditModeSystem = { CooldownViewer = COOLDOWN_SYSTEM },
 		},
 		C_SwingTimer = {
 			EnableRangeCheck = function(swingType, enable)
@@ -394,7 +345,6 @@ local function Load(class, knownSpells)
 				return 500, 400
 			end,
 		},
-		EditModeManagerFrame = { registeredSystemFrames = { utility, essential } },
 		CreateFrame = function()
 			return strip
 		end,
@@ -419,8 +369,6 @@ local function Load(class, knownSpells)
 		fontStrings = strip.fontStrings,
 		mainHand = mainHand,
 		ranged = ranged,
-		essential = essential,
-		utility = utility,
 		enableCalls = enableCalls,
 		tickers = tickers,
 		interactCalls = function()

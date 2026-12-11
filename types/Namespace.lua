@@ -46,9 +46,6 @@
 
 ---@class RFHUD
 ---@field Block Frame
----@field DEFAULT_WIDTH number
----@field DEFAULT_SCALE number
----@field DEFAULT_Y number
 ---@field Layout fun()
 ---@field Add fun(key: string, frame: Frame, order: number)
 ---@field Row fun(key: string): Frame?
@@ -76,6 +73,7 @@
 ---@field Credits ForeverCreditsData the player credits Data/Credits.lua generates for the shared Thanks page
 ---@field ImportTweaks fun(db: RFDatabase, source: table?)
 ---@field Readable fun(value: any): any
+---@field IsSecret fun(value: any): boolean
 ---@field AwaitItem fun(itemID: integer?, callback: function)
 ---@field Print fun(message: string)
 ---@field ReportLines fun(): string[]
