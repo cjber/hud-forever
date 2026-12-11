@@ -1,0 +1,37 @@
+{
+  "policy": "Only explicit reviewed phrase-to-widget FontObject contracts are checked. Review producer source, callers, template inheritance and later font changes before refreshing sha256. Translated text never selects a font. Dynamic game data, tooltips, menus, chat and unlisted or uncertain consumers have no coverage claim.",
+  "producers": [
+    {
+      "source": "UI/RangeStrip.lua",
+      "sha256": "1b49854f48da3f96576ead7b00333c37b922d137d7b3b028b7530003693d25da",
+      "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
+      "bindings": [
+        {
+          "font": "GameFontNormal",
+          "widget": "Apply band label",
+          "phrase": "Melee"
+        },
+        {
+          "font": "GameFontNormal",
+          "widget": "Apply band label",
+          "phrase": "Dead zone"
+        },
+        {
+          "font": "GameFontNormal",
+          "widget": "Apply band label",
+          "phrase": "Too far"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "ShowSegments widget.text",
+          "phrase": "Melee"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "ShowSegments widget.text",
+          "phrase": "Dead zone"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+tools/.cache/
+tools/.venv/
+.venv/
+__pycache__/
+.ruff_cache/
+*.pyc
+*.zip
+.release/
+.release-notes.md
+.sloppatrol/runs/
+.types/
+.claude/
+# Bugpatrol: local data and screenshots of the real app
+.bugpatrol/runs/
+
+# Sloppatrol: local run data
+.sloppatrol/runs/
+
+# Speedpatrol: local run data
+.speedpatrol/runs/
+
+# The ForeverCore checkout the specs and typecheck read, as CI does.
+forever-core/
+# The embedded ForeverCore copy the release and package steps write; never committed (WFA-2).
+Libs/

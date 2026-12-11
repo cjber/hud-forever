@@ -1,0 +1,37 @@
+## Interface: 16001
+## Title: Range Forever
+## Notes: Shows which of your attacks reach your target, from melee out to your longest reach.
+## Author: cjber
+## Version: @project-version@
+## Category: Interface Enhancements
+## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
+## X-Forever-Icon: Interface\Icons\Ability_Hunter_SniperShot
+## OptionalDeps: ForeverCore
+## AddonCompartmentFunc: RangeForever_OnAddonCompartmentClick
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/cjber/range-forever
+## X-Donate: https://github.com/sponsors/cjber
+## X-Forever-Core: v1.18.8
+## SavedVariables: RangeForeverDB
+## X-Forever-Core-Embed: 1
+
+Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\esMX.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Locales\ptBR.lua
+Locales\ruRU.lua
+Locales\zhCN.lua
+Locales\zhTW.lua
+Core\ForeverRequire.lua
+Core\Require.lua
+Data\Credits.lua
+Core\Secret.lua
+Core\Core.lua
+Core\Report.lua
+Core\ItemInfo.lua
+UI\Art.lua
+UI\RangeStrip.lua
+UI\Settings.lua
