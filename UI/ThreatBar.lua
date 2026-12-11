@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 local KEY = "threatBar"
-local BAR_HEIGHT = 29
+local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
 local TEXT_INSET = 6
 local GREEN_R, GREEN_G, GREEN_B = 0.25, 0.75, 0.25
 local ORANGE_R, ORANGE_G, ORANGE_B = 1, 0.5, 0

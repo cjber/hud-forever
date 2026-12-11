@@ -17,10 +17,12 @@ local L = ns.L
 -- Shared/ManagedFrameSystem.xml:15). The block's bottom starts at the lowest of the three, 400, so it grows up into
 -- the same band above the action bars.
 local DEFAULT_Y = 400
-local DEFAULT_WIDTH = 320
+local DEFAULT_WIDTH = 400
 local DEFAULT_SCALE = 100
-local MIN_WIDTH, MAX_WIDTH = 200, 480
+local MIN_WIDTH, MAX_WIDTH = 240, 600
 local GAP = 5
+-- Every HUD bar's frame height, shared by the swing bars, the threat bar and the unlocked preview.
+local BAR_HEIGHT = 36
 
 ns.Feature({
 	key = "hudUnlock",
@@ -34,7 +36,7 @@ ns.Feature({
 	key = "hudWidth",
 	category = "HUD Forever",
 	name = "Width",
-	tooltip = "The HUD block's width, from 200 to 480.",
+	tooltip = "The HUD block's width, from 240 to 600.",
 	default = DEFAULT_WIDTH,
 	kind = "number",
 	min = MIN_WIDTH,
@@ -77,7 +79,7 @@ handle:Hide()
 
 -- While unlocked with no row to show (out of combat, no target), the block keeps three bars' room on a dark track so
 -- the player has something to drag.
-local PREVIEW_HEIGHT = 3 * 29 + 2 * GAP
+local PREVIEW_HEIGHT = 3 * BAR_HEIGHT + 2 * GAP
 local preview = block:CreateTexture(nil, "BACKGROUND")
 preview:SetAllPoints()
 preview:SetColorTexture(0.12, 0.12, 0.12, 0.8)
@@ -92,6 +94,7 @@ preview:Hide()
 local HUD = {}
 ns.HUD = HUD
 HUD.Block = block
+HUD.BAR_HEIGHT = BAR_HEIGHT
 
 ---@type RFHudRow[]
 local rows = {}

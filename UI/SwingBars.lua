@@ -13,7 +13,7 @@ local L = ns.L
 -- haste or slow change rescales the time left by new speed over old. A bar whose swing cannot reach the target goes
 -- grey with red text; a nil range answer means no check was made, never out of range.
 
-local BAR_HEIGHT = 29
+local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
 local TEXT_INSET = 6
 local IN_RANGE_R, IN_RANGE_G, IN_RANGE_B = 1, 1, 1
 local OUT_R, OUT_G, OUT_B = 1, 0.3, 0.3

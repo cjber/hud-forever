@@ -51,7 +51,7 @@ L["Shows a drag handle so you can move the HUD. Locking saves where you put it."
 L["Shows which of your attacks reach your target, from melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each one faintly and names none."] = "Indique lesquelles de vos attaques atteignent votre cible, du corps à corps à votre portée la plus longue, avec une zone morte là où une portée minimale laisse un vide. Elle s'affiche avec toute cible attaquable, comme une ligne du bloc du HUD. Si le jeu ne peut pas distinguer les bandes, elles s'allument faiblement et aucune n'est nommée." -- mt
 L["Tanking"] = "Tank" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "L'échelle du bloc du HUD, de 50 à 200 pour cent." -- mt
-L["The HUD block's width, from 200 to 480."] = "La largeur du bloc du HUD, de 200 à 480." -- mt
+L["The HUD block's width, from 240 to 600."] = "La largeur du bloc du HUD, de 240 à 600." -- mt
 L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "Les minuteurs de coup du jeu sont encore actifs : réglez le Minuteur de coup sur Masqué dans le mode d'édition." -- mt
 L["Threat"] = "Menace" -- mt
 L["Threat bar"] = "Barre de menace" -- mt

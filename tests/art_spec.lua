@@ -94,6 +94,11 @@ Art.Place(bar, 0, 0, 100, 24)
 assert(math.abs(bar.inset - 24 * 6 / 29) < 1e-9 and math.abs(bar.fill.height - 24 * 15 / 29) < 1e-9)
 assert(math.abs(bar.fill.width - (100 - 2 * bar.inset)) < 1e-9, "the fill starts across the whole frame")
 
+-- The frame's atlas paints a 22-high visible rim inside its 29-high frame, so the transparent margin is 3.5 at the
+-- native height and scales with any bar.
+assert(math.abs(Art.Margin(29) - 3.5) < 1e-9, "the native frame's transparent margin")
+assert(math.abs(Art.Margin(36) - 36 * 3.5 / 29) < 1e-9, "the margin scales with the bar's height")
+
 Art.Tint(bar, 0.45, 0.8, 0.45, 0.35)
 assert(bar.fill.vertex[1] == 0.45 and bar.fill.vertex[4] == 0.35, "the fill takes the bar's tint and alpha")
 

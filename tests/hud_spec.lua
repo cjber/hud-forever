@@ -141,7 +141,7 @@ local function frame()
 end
 
 local features, settings = {}, {}
-local db = { hudUnlock = false, hudWidth = 320, hudScale = 100 }
+local db = { hudUnlock = false, hudWidth = 400, hudScale = 100 }
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -172,13 +172,14 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local HUD = ns.HUD
 
 assert(features.hudUnlock.default == false, "Unlock starts off")
-assert(features.hudWidth.default == 320 and features.hudWidth.kind == "number", "Width defaults to 320")
-assert(features.hudWidth.min == 200 and features.hudWidth.max == 480, "the width slider runs 200 to 480")
+assert(features.hudWidth.default == 400 and features.hudWidth.kind == "number", "Width defaults to 400")
+assert(features.hudWidth.min == 240 and features.hudWidth.max == 600, "the width slider runs 240 to 600")
 assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
 assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
 
 -- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
-assert(HUD.Block.width == 320, "the default width")
+assert(HUD.Block.width == 400, "the default width")
+assert(HUD.BAR_HEIGHT == 36, "one 36-high bar shared by the swing bars, the threat bar and the preview")
 assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
@@ -222,7 +223,7 @@ assert(not handle.shown, "the handle is hidden while locked")
 HUD.SetUnlocked(true)
 assert(HUD.Block.movable and handle.shown, "unlocked, the block moves and the handle shows")
 assert(
-	HUD.Block.shown and preview.shown and HUD.Block.height == 3 * 29 + 2 * GAP,
+	HUD.Block.shown and preview.shown and HUD.Block.height == 3 * HUD.BAR_HEIGHT + 2 * GAP,
 	"unlocked with no rows, the preview shows"
 )
 HUD.Block.point = { "LEFT", UIParent, "LEFT", 7, 8 }

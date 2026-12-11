@@ -106,6 +106,7 @@ local ns = {
 	end,
 	HUD = {
 		Block = {},
+		BAR_HEIGHT = 36,
 		Layout = function() end,
 		Add = function(key, element, order)
 			row = { key = key, frame = element, order = order }

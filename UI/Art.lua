@@ -26,8 +26,18 @@ end
 local Art = {}
 ns.Art = Art
 
--- The client's native stat bar: a 29-high frame with its fill 6 inside each end and 15 high.
+-- The client's native stat bar: a 29-high frame with its fill 6 inside each end and 15 high. The frame's atlas
+-- paints a visible rim 22 high, measured from a real capture, leaving a transparent 3.5-unit margin on every side.
 local FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET = 29, 15, 6
+local RIM_HEIGHT = 22
+
+-- The transparent margin the frame's atlas leaves around its visible rim at a bar `height` high: 3.5 at the native
+-- 29. Art that lines up with the visible bar, rather than the frame, uses this.
+---@param height number
+---@return number
+function Art.Margin(height)
+	return height * (FRAME_HEIGHT - RIM_HEIGHT) / 2 / FRAME_HEIGHT
+end
 
 -- A file icon, square as every one is, `size` across and whole: a texture that drew an atlas before keeps that
 -- atlas's crop until it is reset.

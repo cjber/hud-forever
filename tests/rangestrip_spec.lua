@@ -345,7 +345,7 @@ local function Load(class, knownSpells)
 		SwingTimerMainHandFrame = mainHand,
 		SwingTimerRangedFrame = ranged,
 		GameFontNormal = "GameFontNormal",
-		GameFontHighlightSmall = "GameFontHighlightSmall",
+		GameFontHighlight = "GameFontHighlight",
 		UIParent = {
 			GetEffectiveScale = function()
 				return uiScale
@@ -363,6 +363,7 @@ local function Load(class, knownSpells)
 
 	return {
 		model = ns.RangeStrip,
+		art = ns.Art,
 		features = features,
 		hudRows = hudRows,
 		wants = wants,
@@ -455,10 +456,10 @@ local function joined(list)
 	return table.concat(list, " | ")
 end
 
--- The strip's shape: its width, the gap between segments, and an icon tile's own size and clear before the bar.
-local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 24, 1
--- The segments without icons are as high as those with them, and the band label row under them is 20.
-local PLAIN_SEGMENT, LABEL = 24, 20
+-- The strip's shape: its width, the gap between segments, and the clear between an icon tile and its bar.
+local WIDTH, SEGMENT_GAP, ICON_GAP = 240, 3, 1
+-- The segments are 32 high, with or without icons, and the band label row under them is 20.
+local SEGMENT_HEIGHT, LABEL = 32, 20
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
@@ -479,6 +480,9 @@ end
 -- reach and Raptor Strike a known melee spell.
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
+-- The bar frame's transparent margin, and the icon tile that matches the bar's visible rim exactly.
+local MARGIN = hunter.art.Margin(SEGMENT_HEIGHT)
+local TILE = SEGMENT_HEIGHT - 2 * MARGIN
 
 -- The feature is on by default and lives on the HUD Forever page, for every class.
 local feature = hunter.features.rangeStrip
@@ -966,28 +970,33 @@ assert(melee.bg.atlas == "common-stat-bar-BG", "the client's stat bar frame acro
 assert(melee.fill.atlas == "common-stat-bar-white", "the client's stat bar fill")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
--- Icons on: a spell segment leads with its spell's icon, a square tile of the segment's height, and its bar
--- starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and Dead zone has
--- no attack, so it keeps its whole width.
-assert(hunter.strip.height == LABEL + TILE, "the label row under the 24-high segments")
+-- Icons on: a spell segment leads with its spell's icon, a square tile exactly the bar's visible height, and its
+-- bar's visible rim starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and
+-- Dead zone has no attack, so it keeps its whole width.
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 32-high segments")
 assert(melee.icon.shown and melee.icon.file == SWORD, "Melee leads with the main-hand weapon's icon")
 assert(
-	melee.tile.shown and melee.tile.width == TILE and melee.tile.height == TILE,
-	"a square tile at the segment's left"
+	melee.tile.shown and melee.tile.width == SEGMENT_HEIGHT - 2 * MARGIN and melee.tile.height == TILE,
+	"a square tile exactly the bar's visible height"
+)
+assert(
+	melee.tile.points[1][4] == MARGIN and melee.tile.points[1][5] == -MARGIN,
+	"the tile sits clear of the frame's margin"
 )
 assert(
 	melee.icon.width == TILE and melee.icon.height == TILE and melee.icon.points[1][4] == 0,
 	"the icon is whole inside its border"
 )
 assert(melee.tile.file == "Interface\\Common\\WhiteIconFrame", "the border is the client's square icon frame")
-assert(melee.bg.points[1][4] == TILE + ICON_GAP, "Melee's bar starts after its tile")
+assert(melee.bg.points[1][4] == TILE + ICON_GAP, "Melee's bar starts its visible rim after its tile")
 assert(shot.icon.shown and shot.icon.file == SPELL_ICONS[75], "Auto Shot leads with its own icon")
 assert(not dead.tile.shown and dead.bg.points[1][4] == SEGMENT_WIDTH + SEGMENT_GAP, "Dead zone keeps its width")
 assert(not melee.dim.shown and shot.dim.shown, "only the unlit segment's icon is dimmed")
-assert(shot.bg.width == SEGMENT_WIDTH - TILE - ICON_GAP, "the bar takes the rest of the segment")
+assert(math.abs(shot.bg.width - (SEGMENT_WIDTH - TILE - ICON_GAP)) < 1e-9, "the bar takes the rest of the segment")
 assert(melee.bg.points[1][5] == 0, "the segments take the strip's top")
 local meleeName = hunter.fontStrings[2]
 assert(meleeName.points[1][4] == melee.bg.points[1][4] + 3, "the name starts 3 inside its bar")
+assert(meleeName.fontObject == "GameFontHighlight", "the name uses the game's highlight font")
 assert(meleeName.justifyV == "MIDDLE", "the name is centred vertically on the bar")
 
 -- Auto Shot reaches: its band is named by the spell while the ticker keeps running.
@@ -1038,17 +1047,21 @@ hunter.changed()
 hunter.db.rangeStripLabel = false
 hunter.changed("rangeStripLabel")
 assert(not hunter.fontStrings[1].shown, "no band label")
-assert(hunter.strip.height == TILE, "the label row is gone")
+assert(hunter.strip.height == SEGMENT_HEIGHT, "the label row is gone")
+assert(
+	art(hunter, 1).tile.height == SEGMENT_HEIGHT - 2 * MARGIN and art(hunter, 1).tile.points[1][5] == -MARGIN,
+	"without the label row the tile still matches the visible bar"
+)
 hunter.db.rangeStripLabel = true
 hunter.changed("rangeStripLabel")
-assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + TILE, "the label row comes back")
+assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row comes back")
 
--- Icons off: 15-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
+-- Icons off: 32-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
 -- strip out at once.
 hunter.db.rangeStripIcons = false
 hunter.changed("rangeStripIcons")
 assert(not art(hunter, 1).icon.shown and not art(hunter, 3).icon.shown, "no tiles with icons off")
-assert(hunter.strip.height == LABEL + PLAIN_SEGMENT, "15-high segments without icons")
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "32-high segments without icons")
 assert(
 	art(hunter, 1).bg.points[1][4] == 0 and art(hunter, 3).bg.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),
 	"each bar takes its whole segment"

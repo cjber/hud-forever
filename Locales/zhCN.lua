@@ -51,7 +51,7 @@ L["Shows a drag handle so you can move the HUD. Locking saves where you put it."
 L["Shows which of your attacks reach your target, from melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each one faintly and names none."] = "显示你的哪些攻击能触及目标，从近战到最远射程，并在最小射程留下空隙的地方显示盲区。只要有可攻击的目标就会显示，作为 HUD 区块中的一行。当游戏无法区分各区间时，会淡淡地亮起每一段而不显示名称。" -- mt
 L["Tanking"] = "正在坦克" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "HUD 区块的缩放，从 50 到 200%。" -- mt
-L["The HUD block's width, from 200 to 480."] = "HUD 区块的宽度，从 200 到 480。" -- mt
+L["The HUD block's width, from 240 to 600."] = "HUD 区块的宽度，从 240 到 600。" -- mt
 L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "游戏的挥击计时器仍处于开启状态：请在编辑模式中将挥击计时器设为隐藏。" -- mt
 L["Threat"] = "威胁" -- mt
 L["Threat bar"] = "威胁条" -- mt

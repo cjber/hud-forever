@@ -141,6 +141,7 @@ local function Load(class, speeds)
 		},
 		HUD = {
 			Block = {},
+			BAR_HEIGHT = 36,
 			Layout = function() end,
 			Add = function(key, row, order)
 				rows[#rows + 1] = { key = key, frame = row, order = order }
@@ -260,7 +261,7 @@ assert(orderOf(warrior, "swingRanged") == 3, "then ranged")
 local main = warrior.bar("swingMainHand")
 local off = warrior.bar("swingOffHand")
 local ranged = warrior.bar("swingRanged")
-assert(main.height == 29, "a bar is 29 high")
+assert(main.height == 36, "a bar is 36 high")
 assert(main.fontStrings[1].string == "Main Hand", "the label sits left")
 assert(main.fontStrings[1].justifyH == "LEFT", "left aligned")
 assert(main.fontStrings[2].justifyH == "RIGHT", "the time sits right")

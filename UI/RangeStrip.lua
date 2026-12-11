@@ -65,10 +65,10 @@ local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: segments with a square icon tile at their left, 3-wide gaps, and a 20-high band label under
--- them.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 24, 3
--- The clear between a segment's icon tile and its bar.
+-- The strip's shape: segments with a square icon tile at their left, as tall as the bar's visible rim, 3-wide gaps,
+-- and a 20-high band label under them.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 32, 3
+-- The clear between a segment's icon tile and its bar's visible rim.
 local ICON_GAP = 1
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
@@ -543,7 +543,7 @@ ns.Init(function()
 		dim:SetColorTexture(0, 0, 0, UNLIT_DIM)
 		dim:Hide()
 		local text = strip:CreateFontString(nil, "OVERLAY")
-		text:SetFontObject(GameFontHighlightSmall)
+		text:SetFontObject(GameFontHighlight)
 		text:SetJustifyH("CENTER")
 		text:SetJustifyV("MIDDLE")
 		text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
@@ -576,7 +576,8 @@ ns.Init(function()
 
 	-- Equal segments across the block's width, along the strip's top, each starting with its segment's icon tile while
 	-- icons are on, with its name given the bar's height and clipped to its width: never wrapping, so a long name ends
-	-- in an ellipsis inside its own band.
+	-- in an ellipsis inside its own band. The tile is exactly the bar's visible rim, clear of the frame's transparent
+	-- margin, and the bar sits so its rim starts ICON_GAP after the tile.
 	local function Layout()
 		local width = strip:GetWidth()
 		if not width or width <= 0 or #shown == 0 then
@@ -589,8 +590,12 @@ ns.Init(function()
 		for index, widget in ipairs(shown) do
 			local left = (index - 1) * (segmentWidth + SEGMENT_GAP)
 			local iconFile = icons and widget.iconFile or nil
-			local tile = iconFile and segmentHeight or 0
-			local barLeft = left + (tile > 0 and tile + ICON_GAP or 0)
+			local margin = ns.Art.Margin(segmentHeight)
+			local tile = iconFile and (segmentHeight - 2 * margin) or 0
+			-- The tile's left is margin in, so its right is left + margin + tile; the bar frame starts that far
+			-- plus ICON_GAP, less margin, which is its own transparent edge. Its visible rim then starts ICON_GAP
+			-- after the tile.
+			local barLeft = iconFile and (left + tile + ICON_GAP) or left
 			local barWidth = segmentWidth - (barLeft - left)
 			ns.Art.Place(widget.bar, barLeft, 0, barWidth, segmentHeight, widget.fraction)
 			widget.text:ClearAllPoints()
@@ -604,7 +609,7 @@ ns.Init(function()
 			)
 			if iconFile then
 				widget.tile:ClearAllPoints()
-				widget.tile:SetPoint("TOPLEFT", strip, "TOPLEFT", left, 0)
+				widget.tile:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin, -margin)
 				widget.tile:SetSize(tile, tile)
 				widget.tile:Show()
 				ns.Art.Icon(widget.icon, iconFile, tile)
