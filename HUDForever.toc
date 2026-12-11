@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: HUD Forever
-## Notes: A combat HUD showing which attacks reach your target, your threat on it, and a pull warning.
+## Notes: A combat HUD showing which attacks reach your target and a warning before you pull it off the tank.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Interface Enhancements
