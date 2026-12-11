@@ -1,12 +1,12 @@
-Range Forever shows which of your attacks reach your target, from melee out to your longest reach, on a strip that follows the swing timers.
+HUD Forever is a combat HUD: a strip of the attacks that reach your target, an optional threat bar, and a pull warning.
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
 
-![The range strip under the swing timers, with Melee, Dead zone and Auto Shot lit.](https://raw.githubusercontent.com/cjber/range-forever/main/docs/screenshots/rangestrip.png)
+![The range strip under the swing timers, with Melee, Dead zone and Auto Shot lit.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
 
 The strip names the band your target stands in and lights the attack that reaches it.
 
-![The range strip for every class, from melee to each class's longest reach.](https://raw.githubusercontent.com/cjber/range-forever/main/docs/screenshots/rangestrip-classes.png)
+![The range strip for every class, from melee to each class's longest reach.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
 
 Each class gets its own reaches, so the strip follows the attacks you have learned.
 
@@ -19,19 +19,21 @@ These images are captures from the game client.
 - **Show icons.** Each segment starts with its attack's icon: your weapon for Melee, the spell for the ranged reaches.
 - **Show band label.** The band's name in its colour under the strip.
 - **Show segment names.** Each segment names its attack. With icons and the band label off too, the strip is bars only.
-- **Settings that carry over.** If you used the range strip in Tweaks Forever, its three options are copied on first login. The strip itself stays on, since that is what you installed Range Forever for.
+- **Threat bar.** Off by default. Shows your threat on your target as a percentage of what it takes to pull it, on a bar under the range strip, and hides when the client keeps the value secret.
+- **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It yields to Omen and ThreatClassic2 when either is loaded.
+- **Settings that carry over.** If you used the range strip or Pull warning in Tweaks Forever, those options are copied on first login. The strip itself stays on, since that is what you installed HUD Forever for.
 
 ## Usage
 
-Open the settings with `/rangef` or `/rangeforever`, then **Options → AddOns → Range Forever**. The strip is on by default.
+Open the settings with `/hud` or `/hudforever`, then **Options → AddOns → HUD Forever**. The strip and Pull warning are on by default, and the threat bar is off.
 
-- `/rangef report` shows a report to copy into a bug report.
-- `/rangef issue` opens a filled-in GitHub issue.
-- `/rangef help` lists these commands.
+- `/hud report` shows a report to copy into a bug report.
+- `/hud issue` opens a filled-in GitHub issue.
+- `/hud help` lists these commands.
 
-For a bug report, paste `/rangef report`.
+For a bug report, paste `/hud report`.
 
-Translated into German, Spanish (EU and MX), French, Korean, Portuguese (Brazil), Russian and Chinese (Simplified and Traditional). [Suggest a translation](https://github.com/cjber/range-forever/issues/new?template=translation.yml).
+Translated into German, Spanish (EU and MX), French, Korean, Portuguese (Brazil), Russian and Chinese (Simplified and Traditional). [Suggest a translation](https://github.com/cjber/hud-forever/issues/new?template=translation.yml).
 
 <!-- forever-family:start -->
 
@@ -62,6 +64,6 @@ Thanks to everyone who reports a bug or asks for a feature.
 
 <!-- forever-credits:end -->
 
-Source code and issues: [github.com/cjber/range-forever](https://github.com/cjber/range-forever). Licence: GPL-3.0-or-later.
+Source code and issues: [github.com/cjber/hud-forever](https://github.com/cjber/hud-forever). Licence: GPL-3.0-or-later.
 
 Built with AI assistance.

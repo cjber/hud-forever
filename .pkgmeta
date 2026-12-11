@@ -1,4 +1,4 @@
-package-as: RangeForever
+package-as: HUDForever
 
 manual-changelog:
   filename: .release-notes.md

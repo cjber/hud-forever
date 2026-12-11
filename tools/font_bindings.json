@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "1b49854f48da3f96576ead7b00333c37b922d137d7b3b028b7530003693d25da",
-      "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
+      "sha256": "2f3035cd7439afe962670e46738cdb2d51d020b30c64122ae791818534741bcc",
+      "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlightSmall); the threat bar's value text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -30,6 +30,11 @@
           "font": "GameFontHighlightSmall",
           "widget": "ShowSegments widget.text",
           "phrase": "Dead zone"
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "ShowThreat threatText",
+          "phrase": "Threat %d%%"
         }
       ]
     }

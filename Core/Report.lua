@@ -5,7 +5,7 @@ if ns.broken then
 	return
 end
 
--- Range Forever's own lines in /rangef report: settings that differ from today's defaults. Feature keys rather than
+-- HUD Forever's own lines in /hud report: settings that differ from today's defaults. Feature keys rather than
 -- their names, so the report reads the same in every locale.
 
 ---@param value any
@@ -19,7 +19,7 @@ local function Show(value)
 	return tostring(value)
 end
 
--- The report's Range Forever lines.
+-- The report's HUD Forever lines.
 ---@return string[]
 function ns.ReportLines()
 	local changed = {}

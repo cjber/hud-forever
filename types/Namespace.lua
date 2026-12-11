@@ -5,6 +5,8 @@
 ---@field rangeStripIcons? boolean
 ---@field rangeStripLabel? boolean
 ---@field rangeStripNames? boolean
+---@field threatBar? boolean
+---@field pullWarning? boolean
 ---@field importedFromTweaks? boolean
 ---@field errors? ForeverCaughtError[]
 ---@field log? ForeverDebugLogStore
@@ -17,6 +19,11 @@
 ---@field tooltip? string
 ---@field default boolean
 ---@field parent? string
+---@field conflicts? RFConflict[]
+
+---@class RFConflict
+---@field addon string
+---@field title? string
 
 ---@class RFArt
 ---@field Icon fun(texture: Texture, file: string|integer, size: number)
@@ -41,10 +48,22 @@
 ---@field ReportLines fun(): string[]
 ---@field Feature fun(feature: RFFeature)
 ---@field Active fun(key: string): boolean
+---@field ConflictOf fun(key: string): string?
+---@field RefreshConflicts fun()
 ---@field SettingVariable fun(key: string): string
 ---@field OnSettingChanged fun(key: string, fn: function)
 ---@field On fun(event: WowEvent, fn: function)
+---@field OnUnit fun(event: WowEvent, unit: string, fn: function)
+---@field Alert fun(message: string)
 ---@field Init fun(fn: fun())
 
 ---@type RFDatabase
-RangeForeverDB = nil
+HUDForeverDB = nil
+
+---@alias RFTooltip string|fun(): string?
+
+---@class RaidWarningUtil
+---@field AddMessage fun(message: string, chatType: table)
+
+---@type RaidWarningUtil
+RaidWarningUtil = nil

@@ -8,7 +8,7 @@ local function Namespace(sim)
 			ns = entry.ns
 		end
 	end
-	return assert(ns, "Range Forever loaded")
+	return assert(ns, "HUD Forever loaded")
 end
 
 scenario("the strip and its three options keep their defaults", function(sim)
@@ -19,6 +19,8 @@ scenario("the strip and its three options keep their defaults", function(sim)
 	assert(ns.db.rangeStripIcons == true, "Show icons is on")
 	assert(ns.db.rangeStripLabel == true, "Show band label is on")
 	assert(ns.db.rangeStripNames == true, "Show segment names is on")
+	assert(ns.db.threatBar == false, "the threat bar is off")
+	assert(ns.db.pullWarning == true, "Pull warning is on")
 	assert(ns.Active("rangeStrip"), "the strip is active")
 
 	ns.db.rangeStripIcons, ns.db.rangeStripLabel, ns.db.rangeStripNames = false, false, false

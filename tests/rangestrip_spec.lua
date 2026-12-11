@@ -74,6 +74,10 @@ end
 function Texture.SetSize(self, width, height)
 	self.width, self.height = width, height
 end
+function Texture.SetWidth(self, width)
+	self.width = width
+end
+function Widget.SetAllPoints() end
 
 local FontString = setmetatable({}, { __index = Widget })
 function FontString.SetFontObject(self, object)
@@ -213,6 +217,17 @@ local function Load(class, knownSpells)
 		fontStrings = {},
 		textOrder = 0,
 	}, { __index = Strip })
+	-- The threat bar's own frame, made by the strip's second CreateFrame call.
+	local threat = setmetatable({
+		shown = false,
+		scripts = {},
+		scale = 1,
+		width = 240,
+		points = {},
+		textures = {},
+		fontStrings = {},
+		textOrder = 0,
+	}, { __index = Strip })
 	local mainHand = setmetatable(
 		{ bottom = 300, shown = true, scale = 1, width = 240, numPoints = 1, scripts = {} },
 		{ __index = Timer }
@@ -260,6 +275,9 @@ local function Load(class, knownSpells)
 		On = function(event, fn)
 			handlers[event] = fn
 		end,
+		OnUnit = function(event, _unit, fn)
+			handlers[event] = fn
+		end,
 		Active = function(key)
 			return db[key]
 		end,
@@ -283,6 +301,7 @@ local function Load(class, knownSpells)
 		},
 	}
 
+	local created = 0
 	local env = setmetatable({
 		UnitClassBase = function()
 			return class
@@ -376,10 +395,11 @@ local function Load(class, knownSpells)
 		},
 		EditModeManagerFrame = { registeredSystemFrames = { utility, essential } },
 		CreateFrame = function()
-			return strip
+			created = created + 1
+			return created == 1 and strip or threat
 		end,
 	}, { __index = _G })
-	setfenv(CHUNK, env)("TweaksForever", ns)
+	setfenv(CHUNK, env)("HUDForever", ns)
 
 	return {
 		model = ns.RangeStrip,
@@ -391,6 +411,7 @@ local function Load(class, knownSpells)
 			settingChanged[key or "rangeStrip"]()
 		end,
 		strip = strip,
+		threat = threat,
 		uiParent = env.UIParent,
 		textures = strip.textures,
 		fontStrings = strip.fontStrings,
@@ -476,9 +497,9 @@ local function joined(list)
 end
 
 -- The strip's shape: its width, the gap between segments, and an icon tile's own size and clear before the bar.
-local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 17, 1
--- The segments without icons are 15 high, and the band label row under them is 20.
-local PLAIN_SEGMENT, LABEL = 15, 20
+local WIDTH, SEGMENT_GAP, TILE, ICON_GAP = 240, 3, 32, 1
+-- The segments without icons are 30 high, and the band label row under them is 20.
+local PLAIN_SEGMENT, LABEL = 30, 20
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
@@ -501,9 +522,9 @@ end
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
 
--- The feature is on by default and lives on the Range Forever page, for every class.
+-- The feature is on by default and lives on the HUD Forever page, for every class.
 local feature = hunter.features.rangeStrip
-assert(feature.default == true and feature.category == "Range Forever", "on by default on the Range Forever page")
+assert(feature.default == true and feature.category == "HUD Forever", "on by default on the HUD Forever page")
 assert(feature.name == "Range strip", "named for every class")
 
 -- Three options under it, all on by default: each segment's own icon, the band's name under the strip, and each
@@ -515,6 +536,11 @@ assert(icons and icons.parent == "rangeStrip" and icons.default == true, "icons 
 assert(
 	label and label.parent == "rangeStrip" and label.default == true,
 	"the band label on by default, under the strip"
+)
+local threat = hunter.features.threatBar
+assert(
+	threat and threat.default == false and threat.category == "HUD Forever",
+	"the threat bar is off by default on the HUD Forever page"
 )
 
 -- Every class that fights at range has a reach of its own, from its reach spells or a shot in the ranged slot.
@@ -986,7 +1012,7 @@ assert(hunter.interactCalls() == 0, "no 8-yard check while a reach answers")
 -- Icons on: a spell segment leads with its spell's icon, a square tile of the segment's height, and its bar
 -- starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and Dead zone has
 -- no attack, so it keeps its whole width.
-assert(hunter.strip.height == LABEL + TILE, "the label row under the 17-high segments")
+assert(hunter.strip.height == LABEL + TILE, "the label row under the 32-high segments")
 local meleeArt, deadArt, shotArt = art(hunter, 1), art(hunter, 2), art(hunter, 3)
 assert(meleeArt.icon.shown and meleeArt.icon.file == SWORD, "Melee leads with the main-hand weapon's icon")
 assert(
@@ -1072,6 +1098,12 @@ assert(hunter.strip.shown, "the strip shows with hidden swing timers")
 assert(hunter.strip.points[1][2] == hunter.uiParent, "hidden, unplaced timers use the screen fallback")
 assert(hunter.strip.points[1][3] == "CENTER" and #hunter.strip.points == 1, "a single screen-relative anchor")
 assert(hunter.strip:GetWidth() == 240, "the fallback takes a hidden timer's width (#698)")
+-- With no timer reporting a width, the fallback is the Edit Mode preset bar's real width (#12).
+hunter.mainHand.width, hunter.ranged.width = 0, 0
+hunter.changed()
+assert(hunter.strip:GetWidth() == 426, "the fallback takes the preset bar's width")
+hunter.mainHand.width, hunter.ranged.width = 240, 240
+hunter.changed()
 local fallbackAnchor = hunter.strip.points[1]
 hunter.mainHand.width = 280
 hunter.mainHand.scripts.OnSizeChanged()
@@ -1080,15 +1112,15 @@ assert(hunter.strip.points[1] == fallbackAnchor, "a width-only resize keeps the 
 hunter.mainHand.width = 240
 hunter.mainHand.scripts.OnSizeChanged()
 
--- The fallback spot keeps clear of a cooldown row below it (#702): the strip's 37-high body (17 segments and the
--- 20-high label) would reach down to 213 from its top at 400 - 150 = 250, over a row whose top is at 245, so it sits
--- 6 above that row instead, its top at 245 + 6 + 37 = 288.
+-- The fallback spot keeps clear of a cooldown row below it (#702): the strip's 52-high body (32 segments and the
+-- 20-high label) would reach down to 198 from its top at 400 - 150 = 250, over a row whose top is at 245, so it sits
+-- 6 above that row instead, its top at 245 + 6 + 52 = 303.
 hunter.essential.shown = true
 hunter.changed()
-assert(hunter.strip.points[1][3] == "CENTER" and hunter.strip.points[1][5] == 288 - 400, "the strip clears the row")
+assert(hunter.strip.points[1][3] == "CENTER" and hunter.strip.points[1][5] == 303 - 400, "the strip clears the row")
 hunter.utility.shown = true
 hunter.changed()
-assert(hunter.strip.points[1][5] == 328 - 400, "a second pass clears the row above the first")
+assert(hunter.strip.points[1][5] == 343 - 400, "a second pass clears the row above the first")
 hunter.utility.shown = false
 
 -- In the row's own scale its top is half as high on screen, under the strip's bottom: the default spot stands.
@@ -1152,12 +1184,12 @@ hunter.db.rangeStripLabel = true
 hunter.changed("rangeStripLabel")
 assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + TILE, "the label row comes back")
 
--- Icons off: 15-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
+-- Icons off: 30-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
 -- strip out at once.
 hunter.db.rangeStripIcons = false
 hunter.changed("rangeStripIcons")
 assert(not art(hunter, 1).icon.shown and not art(hunter, 3).icon.shown, "no tiles with icons off")
-assert(hunter.strip.height == LABEL + PLAIN_SEGMENT, "15-high segments without icons")
+assert(hunter.strip.height == LABEL + PLAIN_SEGMENT, "30-high segments without icons")
 assert(
 	art(hunter, 1).background.points[1][4] == 0
 		and art(hunter, 3).background.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),

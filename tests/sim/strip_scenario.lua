@@ -8,7 +8,7 @@ local function Namespace(sim)
 			ns = entry.ns
 		end
 	end
-	return assert(ns, "Range Forever loaded")
+	return assert(ns, "HUD Forever loaded")
 end
 
 scenario("a hunter's reach bands come from the client's answers", function(sim)

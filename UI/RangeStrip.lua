@@ -8,10 +8,11 @@ local L = ns.L
 
 local KEY = "rangeStrip"
 local ICONS_KEY, LABEL_KEY, NAMES_KEY = "rangeStripIcons", "rangeStripLabel", "rangeStripNames"
+local THREAT_KEY = "threatBar"
 
 ns.Feature({
 	key = KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Range strip",
 	tooltip = "Shows which of your attacks reach your target, from "
 		.. "melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any "
@@ -22,7 +23,7 @@ ns.Feature({
 
 ns.Feature({
 	key = ICONS_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show icons",
 	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
 	default = true,
@@ -31,7 +32,7 @@ ns.Feature({
 
 ns.Feature({
 	key = LABEL_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show band label",
 	tooltip = "The band's name in its colour under the strip.",
 	default = true,
@@ -40,11 +41,21 @@ ns.Feature({
 
 ns.Feature({
 	key = NAMES_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show segment names",
 	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
 	default = true,
 	parent = KEY,
+})
+
+ns.Feature({
+	key = "threatBar",
+	category = "HUD Forever",
+	name = "Threat bar",
+	tooltip = "Shows your threat on your target as a percentage of what it takes to pull it, on a bar under the range "
+		.. "strip. It shows with an attackable target you are on the threat list of, and hides when the client keeps "
+		.. "the value secret.",
+	default = false,
 })
 
 -- The band keys that are not a reach of their own. Every spell reach is keyed by the spell that names it.
@@ -65,12 +76,16 @@ local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape, from the game's swing timer bars: segments with a square icon tile at their left (17 high with
--- icons, 15 without), 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 15, 17, 3, 6
+-- The strip's shape, from the game's swing timer bars: segments with a square icon tile at their left (32 high with
+-- icons, 30 without), 3-wide gaps, a 20-high band label under them, and 6 between the timer and the strip below it.
+-- The Edit Mode Height slider's minimum is 15 and its modern preset stores a raw 15 with ConvertValueDiffFromMin, so
+-- the preset bar is 15 + 15 = 30 high; the icon tile keeps its extra 2.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 30, 32, 3, 6
 -- The clear between a segment's icon tile and its bar.
 local ICON_GAP = 1
-local FALLBACK_WIDTH = 213 -- The swing timer's modern Edit Mode preset width.
+-- The swing timer's modern Edit Mode preset width: its Width slider minimum is 213 and the preset stores a raw 213
+-- with ConvertValueDiffFromMin, so the preset bar is 213 + 213 = 426 wide.
+local FALLBACK_WIDTH = 426
 local FALLBACK_OFFSET = -150
 local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
@@ -146,6 +161,10 @@ local RANGED_REACH = {
 ---@field icon integer? the segment's own icon file: the equipped weapon for Melee, the spell for a spell reach
 
 ---@class RFRangeStrip
+---@field Threat fun(): integer?
+---@field ThreatPercent fun(value: number): integer
+---@field StripFrame? Frame
+---@field ThreatFrame? Frame
 local Model = {}
 ns.RangeStrip = Model
 
@@ -375,6 +394,43 @@ function Model.Interact()
 	return ns.Readable(within)
 end
 
+-- The bar's percentage from the client's scaled percentage: 100 is level with whoever holds the mob, so a value past
+-- 100 is still full and a negative one is empty. The client can answer more precision than a bar needs, so it is
+-- rounded to the nearest whole percent.
+---@param value number
+---@return integer
+function Model.ThreatPercent(value)
+	if value ~= value then
+		return 0
+	end
+	if value < 0 then
+		value = 0
+	elseif value > 100 then
+		value = 100
+	end
+	return math.floor(value + 0.5)
+end
+
+-- The player's threat on the current target from UnitDetailedThreatSituation's third answer, scaledPercentage: the
+-- percentage of what it takes to pull the target, rounded for the bar. Nil when the target is not on a threat list
+-- with the player, or when the client keeps the answer secret, and then the bar hides.
+---@return integer?
+function Model.Threat()
+	if type(UnitDetailedThreatSituation) ~= "function" then
+		return nil
+	end
+	local ok, _, status, scaled = pcall(UnitDetailedThreatSituation, "player", "target")
+	if not ok then
+		return nil
+	end
+	status = ns.Readable(status)
+	scaled = ns.Readable(scaled)
+	if status == nil or type(scaled) ~= "number" then
+		return nil
+	end
+	return Model.ThreatPercent(scaled)
+end
+
 -- The band a target at `distance` yards stands in: Melee inside melee reach; otherwise the nearest reach that
 -- reaches it (smallest maximum range); otherwise the dead zone, inside a shown reach's minimum range; otherwise Too
 -- far.
@@ -514,6 +570,35 @@ ns.Init(function()
 	strip:SetHeight(LABEL_HEIGHT + ICON_SEGMENT_HEIGHT)
 	strip:Hide()
 
+	-- The threat bar, in the strip's own art and just under it. Its own frame so it can show while the strip has no
+	-- segments to draw (a melee-only class), and it takes the strip's width, scale and position.
+	local threat = CreateFrame("Frame", nil, UIParent)
+	threat:SetFrameStrata("MEDIUM")
+	threat:SetFrameLevel(11)
+	threat:SetHeight(SEGMENT_HEIGHT)
+	threat:Hide()
+	local threatBackground = threat:CreateTexture(nil, "BACKGROUND")
+	-- art-ok: the game's swing timer bar background, stretched across the bar as the game stretches its bar
+	threatBackground:SetAtlas(BACKGROUND_ATLAS)
+	threatBackground:SetAllPoints(threat)
+	local threatFill = threat:CreateTexture(nil, "ARTWORK")
+	-- art-ok: a bar fill stretched across the bar, as the game draws its bar
+	threatFill:SetAtlas(FILL_ATLAS)
+	threatFill:SetVertexColor(0.95, 0.75, 0.2, 1)
+	threatFill:Hide()
+	local threatBorder = threat:CreateTexture(nil, "OVERLAY")
+	-- art-ok: the game's swing timer bar border, stretched across the bar as the game stretches its bar
+	threatBorder:SetAtlas(BORDER_ATLAS)
+	threatBorder:SetAllPoints(threat)
+	local threatText = threat:CreateFontString(nil, "OVERLAY")
+	threatText:SetFontObject(GameFontHighlightSmall)
+	threatText:SetJustifyH("CENTER")
+	threatText:SetJustifyV("MIDDLE")
+	threatText:SetPoint("CENTER", threat, "CENTER", 0, 0)
+	threatText:SetTextColor(1, 1, 1)
+	Model.StripFrame = strip
+	Model.ThreatFrame = threat
+
 	-- The game's own font objects, as its swing timers use: they carry the font this locale can render, and its
 	-- shadow, so no glyph comes out missing. The band label is a row under the segments, clear of the timers above.
 	local label = strip:CreateFontString(nil, "OVERLAY")
@@ -592,7 +677,7 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: segments 17 high with icons and 15 without, and a 20-high band label under them only
+	-- The strip's two rows: segments 32 high with icons and 30 without, and a 20-high band label under them only
 	-- while the label option is on.
 	---@return number segmentHeight
 	---@return number height
@@ -841,6 +926,7 @@ ns.Init(function()
 
 	local docked, dockedOffset
 	local ticker
+	local lastThreat
 	local Update
 
 	local function StopTicker()
@@ -859,9 +945,38 @@ ns.Init(function()
 		end)
 	end
 
-	local function Hide()
+	-- Fill the bar to `percent` of its width and name the value over it. The bar's width comes from the strip it
+	-- follows, so it is read again on every update and on a resize.
+	---@param percent integer
+	local function ShowThreat(percent)
+		lastThreat = percent
+		local inner = (threat:GetWidth() or 0) - 2 * SEGMENT_INSET_X
+		threatText:SetText(L["Threat %d%%"]:format(percent))
+		if inner <= 0 then
+			threatFill:Hide()
+			return
+		end
+		threatFill:ClearAllPoints()
+		threatFill:SetPoint("TOPLEFT", threat, "TOPLEFT", SEGMENT_INSET_X, -SEGMENT_INSET_Y)
+		threatFill:SetPoint("BOTTOMLEFT", threat, "BOTTOMLEFT", SEGMENT_INSET_X, SEGMENT_INSET_Y)
+		threatFill:SetWidth(math.max(1, inner * percent / 100))
+		threatFill:Show()
+	end
+	threat:SetScript("OnSizeChanged", function()
+		if lastThreat then
+			ShowThreat(lastThreat)
+		end
+	end)
+
+	local function HideStrip()
 		SwingCheck(false)
 		strip:Hide()
+	end
+
+	local function Hide()
+		HideStrip()
+		threat:Hide()
+		lastThreat = nil
 		docked, dockedOffset = nil, nil
 		StopTicker()
 	end
@@ -966,7 +1081,10 @@ ns.Init(function()
 		if incomplete then
 			Refresh()
 		end
-		if not ns.Active(KEY) or not ns.Readable(UnitCanAttack("player", "target")) then
+		local attackable = ns.Readable(UnitCanAttack("player", "target")) == true
+		local stripWanted = attackable and ns.Active(KEY)
+		local percent = attackable and ns.Active(THREAT_KEY) and Model.Threat() or nil
+		if not stripWanted and not percent then
 			Hide()
 			return
 		end
@@ -998,29 +1116,50 @@ ns.Init(function()
 				strip:SetWidth(width)
 			end
 		end
-		if #cachedSegments <= 1 then
-			Hide()
-			return
+		local stripShown = stripWanted and #cachedSegments > 1
+		if percent then
+			threat:SetScale(scale)
+			threat:ClearAllPoints()
+			if stripShown then
+				threat:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 0, -DOCK_GAP)
+				threat:SetPoint("TOPRIGHT", strip, "BOTTOMRIGHT", 0, -DOCK_GAP)
+			else
+				threat:SetPoint("TOPLEFT", strip, "TOPLEFT", 0, 0)
+				threat:SetPoint("TOPRIGHT", strip, "TOPRIGHT", 0, 0)
+			end
+			ShowThreat(percent)
+			threat:Show()
+		else
+			threat:Hide()
+			lastThreat = nil
 		end
-		SwingCheck(true)
-		local icons, labelOn, namesOn = ns.Active(ICONS_KEY), ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
-		local changed = shownSegments ~= cachedSegments
-			or shownIcons ~= icons
-			or shownLabel ~= labelOn
-			or shownNames ~= namesOn
-		if changed then
-			shownSegments, shownIcons, shownLabel, shownNames = cachedSegments, icons, labelOn, namesOn
-			ShowSegments(cachedSegments)
-		end
-		UpdateBands()
-		Apply(cachedSegments)
-		strip:Show()
-		if changed then
-			Layout()
+		if not stripShown then
+			HideStrip()
+		else
+			SwingCheck(true)
+			local icons, labelOn, namesOn = ns.Active(ICONS_KEY), ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
+			local changed = shownSegments ~= cachedSegments
+				or shownIcons ~= icons
+				or shownLabel ~= labelOn
+				or shownNames ~= namesOn
+			if changed then
+				shownSegments, shownIcons, shownLabel, shownNames = cachedSegments, icons, labelOn, namesOn
+				ShowSegments(cachedSegments)
+			end
+			UpdateBands()
+			Apply(cachedSegments)
+			strip:Show()
+			if changed then
+				Layout()
+			end
 		end
 		-- No event says when melee reach changes now, and walking between two spell bands fires none either, so the
-		-- ticker runs while the strip shows, whatever band it names.
-		StartTicker()
+		-- ticker runs while the strip or the threat bar shows.
+		if stripShown or percent then
+			StartTicker()
+		else
+			StopTicker()
+		end
 	end
 
 	strip:SetScript("OnSizeChanged", Layout)
@@ -1037,7 +1176,10 @@ ns.Init(function()
 	ns.OnSettingChanged(ICONS_KEY, Update)
 	ns.OnSettingChanged(LABEL_KEY, Update)
 	ns.OnSettingChanged(NAMES_KEY, Update)
+	ns.OnSettingChanged(THREAT_KEY, Update)
 	ns.On("PLAYER_TARGET_CHANGED", Update)
+	ns.OnUnit("UNIT_THREAT_SITUATION_UPDATE", "player", Update)
+	ns.OnUnit("UNIT_THREAT_LIST_UPDATE", "target", Update)
 	-- A learned spell, a talent point, a level or the ranged slot moves a range or adds a reach. The segments are
 	-- rebuilt from the client's current ranges, and only a changed list lays the strip out again.
 	local function ReachesChanged()

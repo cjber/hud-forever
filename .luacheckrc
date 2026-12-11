@@ -3,11 +3,11 @@ max_line_length = 120
 exclude_files = { "forever-core/**", "tools/.cache/**", ".release/**", ".types/**", "types/**", ".claude/**", ".bugpatrol/runs/**", ".speedpatrol/runs/**", ".sloppatrol/runs/**" }
 ignore = { "212/_.*" } -- unused args prefixed with _
 globals = {
-	"SLASH_RANGEFOREVER1",
-	"SLASH_RANGEFOREVER2",
+	"SLASH_HUDFOREVER1",
+	"SLASH_HUDFOREVER2",
 	"SlashCmdList",
-	"RangeForever_OnAddonCompartmentClick",
-	"RangeForeverDB",
+	"HUDForever_OnAddonCompartmentClick",
+	"HUDForeverDB",
 }
 read_globals = {
 	"canaccessvalue",
@@ -17,6 +17,7 @@ read_globals = {
 	"C_SwingTimer",
 	"C_Texture",
 	"C_Timer",
+	"ChatTypeInfo",
 	"CheckInteractDistance",
 	"CreateFrame",
 	"CreateSecureDelegate",
@@ -32,8 +33,10 @@ read_globals = {
 	"InputUtil",
 	"INVSLOT_MAINHAND",
 	"INVSLOT_RANGED",
+	"IsInGroup",
 	"IsLoggedIn",
 	"IsPlayerSpell",
+	"RaidWarningUtil",
 	"Settings",
 	"strtrim",
 	"SwingTimerMainHandFrame",
@@ -42,7 +45,10 @@ read_globals = {
 	"UIErrorsFrame",
 	"UnitCanAttack",
 	"UnitClassBase",
+	"UnitDetailedThreatSituation",
 	"UnitGUID",
+	"UnitName",
+	"UnitThreatSituation",
 	"UIParent",
 	"unpack",
 }

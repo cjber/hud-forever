@@ -56,7 +56,7 @@ if [ "$run_luals" = 0 ]; then
     exit 0
 fi
 # A fresh output path prevents a crashed checker from reusing an earlier green report.
-report=$(mktemp -d "${TMPDIR:-/tmp}/range-forever-typecheck.XXXXXX")
+report=$(mktemp -d "${TMPDIR:-/tmp}/hud-forever-typecheck.XXXXXX")
 trap 'rm -rf "$report"' EXIT HUP INT TERM
 status=0
 lua-language-server --check . --checklevel=Information --check_format=json \
