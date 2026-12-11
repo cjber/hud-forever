@@ -2,6 +2,7 @@
 -- the first login with this addon, an absent Tweaks Forever is a no-op, and a later Tweaks Forever change is never
 -- copied over the player's own setting. The strip itself is never copied and stays on.
 local CHUNK = assert(loadfile("Core/Core.lua"))
+local callbacks = {}
 
 local function Load(source, saved)
 	local frames = {}
@@ -32,6 +33,11 @@ local function Load(source, saved)
 			frames[#frames + 1] = frame
 			return frame
 		end,
+		Settings = {
+			SetOnValueChangedCallback = function(variable, callback)
+				callbacks[variable] = callback
+			end,
+		},
 		HUDForeverDB = saved,
 		TweaksForeverDB = source,
 		print = function() end,
@@ -89,5 +95,15 @@ assert(again.rangeStripIcons == false, "a later Tweaks Forever change does not o
 assert(again.rangeStripLabel == true, "a later Tweaks Forever change does not overwrite the player's label")
 assert(again.rangeStripNames == false, "a later Tweaks Forever change does not overwrite the player's names")
 assert(again.pullWarning == false, "a later Tweaks Forever change does not overwrite the player's Pull warning")
+
+-- A setting callback gets the new value, not the setting the game passes first.
+local _, core = Load(nil)
+local got
+core.Feature({ key = "hudUnlock", default = false })
+core.OnSettingChanged("hudUnlock", function(value)
+	got = value
+end)
+callbacks[core.SettingVariable("hudUnlock")]({ variable = "setting" }, true)
+assert(got == true, "OnSettingChanged hands the callback the value")
 
 print("import: ok")
