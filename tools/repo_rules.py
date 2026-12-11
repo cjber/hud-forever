@@ -2,7 +2,7 @@
 """Check the rules this repository holds that no linter covers. CI runs it in the `project-rules` job.
 
 - `setting-callback-outside-core`: `Settings.SetOnValueChangedCallback` is called only from Core/Core.lua's
-  `ns.OnSettingChanged(key, fn)`. A feature file that restates the `"RangeForever_" .. key` variable by hand registers
+  `ns.OnSettingChanged(key, fn)`. A feature file that restates the `"HUDForever_" .. key` variable by hand registers
   a callback that never fires when the key is misspelt. Specs and annotations stub the API.
 - `item-info-outside-core`: only Core/ItemInfo.lua, of the Lua and XML files, listens for `GET_ITEM_INFO_RECEIVED`
   or `ITEM_DATA_LOAD_RESULT`. Both fire for every item any addon asks about, in bursts, so a feature names the items
@@ -39,8 +39,8 @@ CHAT_REPLIES = {
     "UI/Settings.lua": (
         "the slash command's help",
         (
-            'L["/rangef report - show a report to copy into a bug report"]',
-            'L["/rangef issue - report a bug or request a feature with a ready-made GitHub issue link"]',
+            'L["/hud report - show a report to copy into a bug report"]',
+            'L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"]',
         ),
     ),
 }

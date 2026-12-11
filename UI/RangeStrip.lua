@@ -11,7 +11,7 @@ local ICONS_KEY, LABEL_KEY, NAMES_KEY = "rangeStripIcons", "rangeStripLabel", "r
 
 ns.Feature({
 	key = KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Range strip",
 	tooltip = "Shows which of your attacks reach your target, from "
 		.. "melee out to your longest reach, with a dead zone where a minimum range leaves a gap. It shows with any "
@@ -22,7 +22,7 @@ ns.Feature({
 
 ns.Feature({
 	key = ICONS_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show icons",
 	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
 	default = true,
@@ -31,7 +31,7 @@ ns.Feature({
 
 ns.Feature({
 	key = LABEL_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show band label",
 	tooltip = "The band's name in its colour under the strip.",
 	default = true,
@@ -40,7 +40,7 @@ ns.Feature({
 
 ns.Feature({
 	key = NAMES_KEY,
-	category = "Range Forever",
+	category = "HUD Forever",
 	name = "Show segment names",
 	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
 	default = true,
@@ -70,7 +70,9 @@ local POSSIBLE_ALPHA = 0.35
 local LABEL_HEIGHT, SEGMENT_HEIGHT, ICON_SEGMENT_HEIGHT, SEGMENT_GAP, DOCK_GAP = 20, 15, 17, 3, 6
 -- The clear between a segment's icon tile and its bar.
 local ICON_GAP = 1
-local FALLBACK_WIDTH = 213 -- The swing timer's modern Edit Mode preset width.
+-- The swing timer's modern Edit Mode preset width: its Width slider minimum is 213 and the preset stores a raw 213
+-- with ConvertValueDiffFromMin, so the preset bar is 213 + 213 = 426 wide.
+local FALLBACK_WIDTH = 426
 local FALLBACK_OFFSET = -150
 local SEGMENT_INSET_X, SEGMENT_INSET_Y = 4, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.

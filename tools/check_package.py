@@ -18,7 +18,7 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY = package.Policy(
-    addons=("RangeForever",),
+    addons=("HUDForever",),
     specs=tuple(sorted(p.relative_to(ROOT).as_posix() for p in ROOT.glob("tests/*_spec.lua"))),
     support=("tests",),
 )

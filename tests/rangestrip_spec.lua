@@ -379,7 +379,7 @@ local function Load(class, knownSpells)
 			return strip
 		end,
 	}, { __index = _G })
-	setfenv(CHUNK, env)("TweaksForever", ns)
+	setfenv(CHUNK, env)("HUDForever", ns)
 
 	return {
 		model = ns.RangeStrip,
@@ -501,9 +501,9 @@ end
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
 
--- The feature is on by default and lives on the Range Forever page, for every class.
+-- The feature is on by default and lives on the HUD Forever page, for every class.
 local feature = hunter.features.rangeStrip
-assert(feature.default == true and feature.category == "Range Forever", "on by default on the Range Forever page")
+assert(feature.default == true and feature.category == "HUD Forever", "on by default on the HUD Forever page")
 assert(feature.name == "Range strip", "named for every class")
 
 -- Three options under it, all on by default: each segment's own icon, the band's name under the strip, and each
@@ -1072,6 +1072,12 @@ assert(hunter.strip.shown, "the strip shows with hidden swing timers")
 assert(hunter.strip.points[1][2] == hunter.uiParent, "hidden, unplaced timers use the screen fallback")
 assert(hunter.strip.points[1][3] == "CENTER" and #hunter.strip.points == 1, "a single screen-relative anchor")
 assert(hunter.strip:GetWidth() == 240, "the fallback takes a hidden timer's width (#698)")
+-- With no timer reporting a width, the fallback is the Edit Mode preset bar's real width (#12).
+hunter.mainHand.width, hunter.ranged.width = 0, 0
+hunter.changed()
+assert(hunter.strip:GetWidth() == 426, "the fallback takes the preset bar's width")
+hunter.mainHand.width, hunter.ranged.width = 240, 240
+hunter.changed()
 local fallbackAnchor = hunter.strip.points[1]
 hunter.mainHand.width = 280
 hunter.mainHand.scripts.OnSizeChanged()

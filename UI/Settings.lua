@@ -6,8 +6,9 @@ if ns.broken then
 end
 local L = ns.L
 
--- Options → AddOns → Range Forever: one stock page, one row per setting, the three sub-options indented under the
--- strip and greyed out while it is off. Every row goes in through Settings.RegisterInitializer, which inserts it from
+-- Options → AddOns → HUD Forever: one stock page, one row per setting, the strip's sub-options indented under it and
+-- greyed out while it is off, and a row another addon already handles greyed out too. Every row goes in through
+-- Settings.RegisterInitializer, which inserts it from
 -- Blizzard's secure delegate; calling Settings.CreateCheckbox and layout:AddInitializer from our code tainted the
 -- settings search in Tweaks Forever and blocked a restricted result button.
 -- Feature files declare their name and tooltip in English; they are translated here, where they are shown.
@@ -31,27 +32,47 @@ local function Secure(fn)
 	return delegate
 end
 
--- A feature with no conflict and no needed addon gets its text, not a function: under the gamepad interface the
--- cursor shows a row's tooltip and then, in the same call, a dropdown or slider row pushes its footer bindings, so a
--- tooltip function of ours there can taint the binding stack the gamepad action bar reads before a protected call.
+-- A feature with no conflict gets its text, not a function: under the gamepad interface the cursor shows a row's
+-- tooltip and then, in the same call, a dropdown or slider row pushes its footer bindings, so a tooltip function of
+-- ours there can taint the binding stack the gamepad action bar reads before a protected call.
 ---@param feature RFFeature
----@return string?
+---@return RFTooltip?
 local function Tooltip(feature)
-	return feature.tooltip and L[feature.tooltip]
+	local text = feature.tooltip and L[feature.tooltip]
+	local function Note()
+		local conflict = ns.ConflictOf(feature.key)
+		if not conflict then
+			return text
+		end
+		local note = L["%s already does this, so it is off here."]:format(conflict)
+		return text and (text .. "\n\n" .. note) or note
+	end
+	if InputUtil.IsGamepadUIEnabled() or #(feature.conflicts or {}) == 0 then
+		return Note()
+	end
+	return Note
 end
 
--- Indent a row under a feature and grey it out while that feature is off. Not SetParentInitializer: the settings
--- search reads that link from every row, and a tainted link blocked a restricted result button in Tweaks Forever.
--- Indent writes data.indent, which Blizzard's secure row build reads, so it runs as the client.
+-- Indent a row under its feature and grey it out while that feature is off or another addon already does its job.
+-- Not SetParentInitializer: the settings search reads that link from every row, and a tainted link blocked a
+-- restricted result button in Tweaks Forever. Indent writes data.indent, which Blizzard's secure row build reads, so
+-- it runs as the client.
 ---@param initializer any
----@param key string
-local function Nest(initializer, key)
-	Secure(initializer.Indent)(initializer)
-	if not InputUtil.IsGamepadUIEnabled() then
-		initializer:AddModifyPredicate(function()
-			return ns.Active(key)
-		end)
-		initializer:AddEvaluateStateCVar(ns.SettingVariable(key))
+---@param feature RFFeature
+local function Gate(initializer, feature)
+	local parent = feature.parent
+	local conflicts = feature.conflicts and #feature.conflicts > 0
+	if parent then
+		Secure(initializer.Indent)(initializer)
+	end
+	if InputUtil.IsGamepadUIEnabled() or (not parent and not conflicts) then
+		return
+	end
+	initializer:AddModifyPredicate(function()
+		return (not parent or ns.Active(parent)) and (not conflicts or not ns.ConflictOf(feature.key))
+	end)
+	if parent then
+		initializer:AddEvaluateStateCVar(ns.SettingVariable(parent))
 	end
 end
 
@@ -68,14 +89,12 @@ local function AddSetting(category, feature)
 		feature.default
 	)
 	local initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
-	if feature.parent then
-		Nest(initializer, feature.parent)
-	end
+	Gate(initializer, feature)
 	Settings.RegisterInitializer(category, initializer)
 end
 
 ns.Init(function()
-	local category = Settings.RegisterVerticalLayoutCategory(L["Range Forever"])
+	local category = Settings.RegisterVerticalLayoutCategory(L["HUD Forever"])
 	for _, feature in ipairs(ns.features) do
 		AddSetting(category, feature)
 	end
@@ -84,23 +103,23 @@ ns.Init(function()
 	local function Open()
 		ForeverCore.OpenSettingsPanel(category:GetID())
 	end
-	SLASH_RANGEFOREVER1 = "/rangef"
-	SLASH_RANGEFOREVER2 = "/rangeforever"
-	-- `/rangef report` shows the report to copy into a bug report; `/rangef issue` opens a filled-in GitHub issue.
+	SLASH_HUDFOREVER1 = "/hud"
+	SLASH_HUDFOREVER2 = "/hudforever"
+	-- `/hud report` shows the report to copy into a bug report; `/hud issue` opens a filled-in GitHub issue.
 	local function Slash(message)
 		local command = strtrim(message or ""):lower()
 		if ns.core.Report.Command(command) then
 			return
 		elseif command == "help" then
-			ns.Print(L["/rangef report - show a report to copy into a bug report"])
-			ns.Print(L["/rangef issue - report a bug or request a feature with a ready-made GitHub issue link"])
+			ns.Print(L["/hud report - show a report to copy into a bug report"])
+			ns.Print(L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"])
 		else
 			Open()
 		end
 	end
-	SlashCmdList.RANGEFOREVER = function(message)
+	SlashCmdList.HUDFOREVER = function(message)
 		ns.core.SafeCall("slash command", Slash, message)
 	end
 	-- The minimap's addon compartment calls this by name (## AddonCompartmentFunc).
-	RangeForever_OnAddonCompartmentClick = Open
+	HUDForever_OnAddonCompartmentClick = Open
 end)

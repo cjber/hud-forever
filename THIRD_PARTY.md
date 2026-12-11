@@ -1,6 +1,6 @@
 # Third-party inputs
 
-Everything Range Forever is built from that it did not write itself: where each comes from, where its pin lives, its
+Everything HUD Forever is built from that it did not write itself: where each comes from, where its pin lives, its
 licence, and whether any of it reaches the zip players install. A pin is named by the constant that holds it, so a
 refresh that moves the pin never leaves this file behind. The addon itself is GPL-3.0-or-later ([LICENSE](LICENSE)).
 
