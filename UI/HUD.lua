@@ -17,12 +17,12 @@ local L = ns.L
 -- Shared/ManagedFrameSystem.xml:15). The block's bottom starts at the lowest of the three, 400, so it grows up into
 -- the same band above the action bars.
 local DEFAULT_Y = 400
-local DEFAULT_WIDTH = 400
+local DEFAULT_WIDTH = 480
 local DEFAULT_SCALE = 100
 local MIN_WIDTH, MAX_WIDTH = 240, 600
 local GAP = 5
 -- Every HUD bar's frame height, shared by the swing bars, the threat bar and the unlocked preview.
-local BAR_HEIGHT = 36
+local BAR_HEIGHT = 40
 
 ns.Feature({
 	key = "hudUnlock",

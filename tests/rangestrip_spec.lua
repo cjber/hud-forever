@@ -27,19 +27,6 @@ local SPELL_RANGES = {
 	[20271] = { 0, 10 },
 }
 
--- The client's own icon for the spells these checks use, as SpellMisc's SpellIconFileDataID names it. A spell with
--- no icon here is one the client has no tile for.
-local SPELL_ICONS = {
-	[75] = 132369,
-	[116] = 135846,
-	[133] = 135812,
-	[2136] = 135807,
-}
-
--- The main-hand weapon's icon, the file the game's own Attack button draws: a different one from any spell icon, so
--- a test can tell the weapon's tile from a spell's.
-local SWORD, AXE = 135274, 132394
-
 -- The widget stubs' methods, shared by every Load: a widget records its own points and shown state, while the
 -- strip keeps the lists of textures and names made for it.
 local Widget = {}
@@ -69,9 +56,6 @@ end
 function Texture.SetVertexColor(self, r, g, b, a)
 	self.colour = { r, g, b, a }
 end
-function Texture.SetColorTexture(self, r, g, b, a)
-	self.colour = { r, g, b, a }
-end
 function Texture.SetSize(self, width, height)
 	self.width, self.height = width, height
 end
@@ -80,9 +64,6 @@ function Texture.SetWidth(self, width)
 end
 function Texture.SetHeight(self, height)
 	self.height = height
-end
-function Texture.SetTexture(self, file)
-	self.file = file
 end
 function Texture.SetTexCoord(self, left, right, top, bottom)
 	self.texcoord = { left, right, top, bottom }
@@ -186,13 +167,12 @@ local function Load(class, knownSpells)
 		ranges[spell] = { range[1], range[2] }
 	end
 	local item, itemClass, itemSubclass
-	local mainHandTexture = SWORD
 
 	local strip = setmetatable({
 		shown = false,
 		scripts = {},
 		scale = 1,
-		width = 240,
+		width = 480,
 		points = {},
 		textures = {},
 		masks = {},
@@ -300,9 +280,6 @@ local function Load(class, knownSpells)
 			GetSpellName = function(spell)
 				return SPELL_NAMES[spell]
 			end,
-			GetSpellTexture = function(spell)
-				return SPELL_ICONS[spell]
-			end,
 			GetSpellInfo = function(spell)
 				local range = ranges[spell]
 				if range then
@@ -317,12 +294,6 @@ local function Load(class, knownSpells)
 		GetInventoryItemID = function()
 			return item
 		end,
-		-- The main-hand slot's texture, which the game's Attack button draws: nil while the slot is empty.
-		GetInventoryItemTexture = function(unit, slot)
-			assert(unit == "player" and slot == 16, "Melee reads the player's main-hand slot")
-			return mainHandTexture
-		end,
-		INVSLOT_MAINHAND = 16,
 		INVSLOT_RANGED = 18,
 		C_Item = {
 			GetItemInfoInstant = function(id)
@@ -412,9 +383,6 @@ local function Load(class, knownSpells)
 		setRanged = function(id, subclass, classID)
 			item, itemClass, itemSubclass = id, classID or 2, subclass
 		end,
-		setMainHand = function(texture)
-			mainHandTexture = texture
-		end,
 		setUIScale = function(value)
 			uiScale = value
 		end,
@@ -456,23 +424,19 @@ local function joined(list)
 	return table.concat(list, " | ")
 end
 
--- The strip's shape: its width, the gap between segments, and the clear between an icon tile and its bar.
-local WIDTH, SEGMENT_GAP, ICON_GAP = 240, 3, 1
--- The segments are 32 high, with or without icons, and the band label row under them is 20.
-local SEGMENT_HEIGHT, LABEL = 32, 20
+-- The strip's default width and the gap between segments.
+local WIDTH, SEGMENT_GAP = 480, 3
+-- The segments are 36 high and the band label row under them is 20.
+local SEGMENT_HEIGHT, LABEL = 36, 20
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
--- The nth shown segment's art, in the order the strip made it: the bar's frame and fill, then the icon's border,
--- the icon and its dimming.
+-- The nth shown segment's art, in the order the strip made it: the bar's frame and fill.
 local function art(harness, index)
-	local first = (index - 1) * 5 + 1
+	local first = (index - 1) * 2 + 1
 	return {
 		bg = harness.textures[first],
 		fill = harness.textures[first + 1],
-		tile = harness.textures[first + 2],
-		icon = harness.textures[first + 3],
-		dim = harness.textures[first + 4],
 	}
 end
 
@@ -480,25 +444,25 @@ end
 -- reach and Raptor Strike a known melee spell.
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
--- The bar frame's transparent margin, and the icon tile that matches the bar's visible rim exactly.
+-- The bar frame's transparent margin. A name keeps SEGMENT_TEXT_INSET clear of the visible rim at each end.
 local MARGIN = hunter.art.Margin(SEGMENT_HEIGHT)
-local TILE = SEGMENT_HEIGHT - 2 * MARGIN
+local TEXT_INSET = 3
+local TEXT_WIDTH = SEGMENT_WIDTH - 2 * MARGIN - 2 * TEXT_INSET
 
 -- The feature is on by default and lives on the HUD Forever page, for every class.
 local feature = hunter.features.rangeStrip
 assert(feature.default == true and feature.category == "HUD Forever", "on by default on the HUD Forever page")
 assert(feature.name == "Range strip", "named for every class")
 
--- Three options under it, all on by default: each segment's own icon, the band's name under the strip, and each
--- segment's name.
-local icons, label = hunter.features.rangeStripIcons, hunter.features.rangeStripLabel
+-- Two options under it, both on by default: the band's name under the strip, and each segment's name.
+local label = hunter.features.rangeStripLabel
 local names = hunter.features.rangeStripNames
 assert(names and names.parent == "rangeStrip" and names.default == true, "segment names on by default, under the strip")
-assert(icons and icons.parent == "rangeStrip" and icons.default == true, "icons on by default, under the strip")
 assert(
 	label and label.parent == "rangeStrip" and label.default == true,
 	"the band label on by default, under the strip"
 )
+assert(hunter.features.rangeStripIcons == nil, "the strip has no icons option")
 
 -- Every class that fights at range has a reach of its own, from its reach spells or a shot in the ranged slot.
 local CLASS_REACHES = {
@@ -538,18 +502,6 @@ assert(M.EquippedRanged() == nil, "an empty slot")
 local autoMin, autoMax = M.SpellRange(75)
 assert(autoMin == 8 and autoMax == 35, "the client's Auto Shot range")
 assert(M.SpellRange(999999) == nil, "no range for an unknown spell")
-
--- SpellTexture reads the client's icon for the segment it heads, and answers nothing for a spell it has no icon
--- for, so that segment keeps its whole width.
-assert(M.SpellTexture(75) == SPELL_ICONS[75], "Auto Shot's own icon")
-assert(M.SpellTexture(999999) == nil, "no icon for a spell the client does not know")
-
--- MainHandTexture reads the weapon in the main-hand slot, which heads Melee as the game's Attack button draws it.
--- An empty slot has no tile.
-assert(M.MainHandTexture() == SWORD, "the main-hand weapon's icon heads Melee")
-hunter.setMainHand(nil)
-assert(M.MainHandTexture() == nil, "an empty main hand has no icon")
-hunter.setMainHand(SWORD)
 
 -- Melee reach is the game's own main-hand swing range, as its Main Hand timer reads it: true, false, or nil when the
 -- client made no check. Raptor Strike and Attack answer true at every distance (#574) and decide nothing.
@@ -953,7 +905,7 @@ assert(not hunter.strip.shown, "nothing shows until the saved settings are read"
 -- On by default here, and a saved profile keeps its own value.
 assert(hunter.features.rangeStrip.default == true, "the range strip starts on")
 hunter.db.rangeStrip = true
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true, true
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true
 hunter.setSwing(true)
 hunter.changed()
 assert(hunter.strip.shown, "on, the strip shows as a HUD row")
@@ -963,39 +915,29 @@ assert(
 	hunter.fontStrings[1].points[1][1] == "BOTTOMLEFT" and hunter.fontStrings[1].points[1][2] == hunter.strip,
 	"the band label sits under the segments"
 )
--- Segment art is made in segment order: Melee, Dead zone, Auto Shot, five textures each.
+-- Segment art is made in segment order: Melee, Dead zone, Auto Shot, one bar's frame and fill each.
 local melee, dead, shot = art(hunter, 1), art(hunter, 2), art(hunter, 3)
 assert(melee.fill.shown and not dead.fill.shown and not shot.fill.shown, "only Melee lit")
 assert(melee.bg.atlas == "common-stat-bar-BG", "the client's stat bar frame across the segment")
 assert(melee.fill.atlas == "common-stat-bar-white", "the client's stat bar fill")
+assert(#hunter.textures == 6, "two textures per segment, with no icons")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
--- Icons on: a spell segment leads with its spell's icon, a square tile exactly the bar's visible height, and its
--- bar's visible rim starts 1 after the tile. Melee heads with the equipped weapon's icon, Auto Shot with its own, and
--- Dead zone has no attack, so it keeps its whole width.
-assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 32-high segments")
-assert(melee.icon.shown and melee.icon.file == SWORD, "Melee leads with the main-hand weapon's icon")
-assert(
-	melee.tile.shown and melee.tile.width == SEGMENT_HEIGHT - 2 * MARGIN and melee.tile.height == TILE,
-	"a square tile exactly the bar's visible height"
-)
-assert(
-	melee.tile.points[1][4] == MARGIN and melee.tile.points[1][5] == -MARGIN,
-	"the tile sits clear of the frame's margin"
-)
-assert(
-	melee.icon.width == TILE and melee.icon.height == TILE and melee.icon.points[1][4] == 0,
-	"the icon is whole inside its border"
-)
-assert(melee.tile.file == "Interface\\Common\\WhiteIconFrame", "the border is the client's square icon frame")
-assert(melee.bg.points[1][4] == TILE + ICON_GAP, "Melee's bar starts its visible rim after its tile")
-assert(shot.icon.shown and shot.icon.file == SPELL_ICONS[75], "Auto Shot leads with its own icon")
-assert(not dead.tile.shown and dead.bg.points[1][4] == SEGMENT_WIDTH + SEGMENT_GAP, "Dead zone keeps its width")
-assert(not melee.dim.shown and shot.dim.shown, "only the unlit segment's icon is dimmed")
-assert(math.abs(shot.bg.width - (SEGMENT_WIDTH - TILE - ICON_GAP)) < 1e-9, "the bar takes the rest of the segment")
+-- Every bar starts at its segment's left and takes the whole segment. The name keeps 3 clear inside the visible rim.
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 36-high segments")
+assert(melee.bg.points[1][4] == 0, "Melee's bar starts at the strip's left")
+assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Dead zone starts after the gap")
+assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Auto Shot starts after it")
+assert(math.abs(melee.bg.width - SEGMENT_WIDTH) < 1e-9, "Melee takes its whole segment")
+assert(math.abs(shot.bg.width - SEGMENT_WIDTH) < 1e-9, "Auto Shot takes its whole segment")
 assert(melee.bg.points[1][5] == 0, "the segments take the strip's top")
 local meleeName = hunter.fontStrings[2]
-assert(meleeName.points[1][4] == melee.bg.points[1][4] + 3, "the name starts 3 inside its bar")
+assert(math.abs(meleeName.points[1][4] - (MARGIN + TEXT_INSET)) < 1e-9, "the name starts 3 inside the visible rim")
+assert(
+	math.abs(meleeName.points[2][4] - (SEGMENT_WIDTH - MARGIN - TEXT_INSET)) < 1e-9,
+	"the name ends 3 inside the visible rim"
+)
+assert(math.abs(meleeName.points[2][4] - meleeName.points[1][4] - TEXT_WIDTH) < 1e-9, "the name gets the visible rim")
 assert(meleeName.fontObject == "GameFontHighlight", "the name uses the game's highlight font")
 assert(meleeName.justifyV == "MIDDLE", "the name is centred vertically on the bar")
 
@@ -1040,7 +982,7 @@ assert(
 	"hiding gives the check back"
 )
 
--- The band label off: no label and no 20-unit row, so the segments fill the strip while the tiles keep their height.
+-- The band label off: no label and no 20-unit row, so the segments fill the strip.
 hunter.setTarget(true)
 hunter.setSwing(true)
 hunter.changed()
@@ -1048,29 +990,12 @@ hunter.db.rangeStripLabel = false
 hunter.changed("rangeStripLabel")
 assert(not hunter.fontStrings[1].shown, "no band label")
 assert(hunter.strip.height == SEGMENT_HEIGHT, "the label row is gone")
-assert(
-	art(hunter, 1).tile.height == SEGMENT_HEIGHT - 2 * MARGIN and art(hunter, 1).tile.points[1][5] == -MARGIN,
-	"without the label row the tile still matches the visible bar"
-)
+assert(math.abs(art(hunter, 1).bg.width - SEGMENT_WIDTH) < 1e-9, "the bar still takes its whole segment")
 hunter.db.rangeStripLabel = true
 hunter.changed("rangeStripLabel")
 assert(hunter.fontStrings[1].shown and hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row comes back")
 
--- Icons off: 32-high segments with no tile, so each bar takes its whole segment, and changing the option lays the
--- strip out at once.
-hunter.db.rangeStripIcons = false
-hunter.changed("rangeStripIcons")
-assert(not art(hunter, 1).icon.shown and not art(hunter, 3).icon.shown, "no tiles with icons off")
-assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "32-high segments without icons")
-assert(
-	art(hunter, 1).bg.points[1][4] == 0 and art(hunter, 3).bg.points[1][4] == 2 * (SEGMENT_WIDTH + SEGMENT_GAP),
-	"each bar takes its whole segment"
-)
-hunter.db.rangeStripIcons = true
-hunter.changed("rangeStripIcons")
-assert(art(hunter, 1).icon.shown and art(hunter, 1).bg.points[1][4] == TILE + ICON_GAP, "the tiles come back")
-
--- Bars only (#699): icons, band label and segment names all off leave no text and no tiles, at once.
+-- Bars only (#699): the band label and segment names off leave no text, at once.
 local function anyText()
 	for _, text in ipairs(hunter.fontStrings) do
 		if text.shown then
@@ -1080,83 +1005,71 @@ local function anyText()
 	return false
 end
 assert(anyText(), "names and label show by default")
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = false, false, false
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = false, false
 hunter.changed("rangeStripNames")
 assert(not anyText(), "bars only: no segment names and no band label")
-assert(not art(hunter, 1).icon.shown and art(hunter, 1).bg.shown, "bars only: segments without tiles")
-hunter.db.rangeStripIcons, hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true, true
+assert(art(hunter, 1).bg.shown and art(hunter, 1).fill.shown, "bars only: the segments still draw")
+hunter.db.rangeStripLabel, hunter.db.rangeStripNames = true, true
 hunter.changed("rangeStripNames")
-assert(anyText() and art(hunter, 1).icon.shown, "names, label and tiles come back")
+assert(anyText(), "names and label come back")
 
--- A new main-hand weapon: PLAYER_EQUIPMENT_CHANGED re-reads the slot and lays the strip out again, so Melee's tile
--- carries the new weapon at once. An empty slot leaves Melee without a tile, taking its whole width as any segment
--- with no icon does.
-hunter.setMainHand(AXE)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(art(hunter, 1).icon.shown and art(hunter, 1).icon.file == AXE, "the swapped weapon's icon heads Melee")
-hunter.setMainHand(nil)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(not art(hunter, 1).icon.shown, "unarmed, Melee has no tile")
-assert(art(hunter, 1).bg.points[1][4] == 0, "unarmed, Melee's bar takes its whole segment")
-assert(art(hunter, 3).icon.shown, "Auto Shot keeps its own tile")
-hunter.setMainHand(SWORD)
-hunter.handlers.PLAYER_EQUIPMENT_CHANGED()
-assert(art(hunter, 1).icon.file == SWORD, "the weapon is back")
-
+-- A class with nothing beyond Melee shows no strip.
 hunter.setKnown(75, false)
 hunter.handlers.SPELLS_CHANGED()
 assert(not hunter.strip.shown, "no strip with nothing beyond Melee")
-assert(hunter.tickers[1].cancelled, "hiding the strip stops the ticker")
 
--- The mage's reaches, near to far, and no gap: the game's own bands name the nearest reach.
+-- The mage's three reaches share one ranged segment: Melee, then the reach the target is in.
 local mage = Load("MAGE", { [2136] = true, [116] = true, [133] = true })
 mage.initializers[1]()
 mage.db.rangeStrip = true
-mage.db.rangeStripIcons, mage.db.rangeStripLabel = true, true
+mage.db.rangeStripLabel, mage.db.rangeStripNames = true, true
+mage.setSwing(false)
 mage.setAnswer(2136, true)
 mage.setAnswer(116, true)
 mage.setAnswer(133, true)
 mage.changed()
-assert(joined(segments(mage)) == "Melee | Fire Blast | Frostbolt | Fireball", "the mage's reaches near to far")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the mage has Melee and one ranged segment")
 assert(mage.fontStrings[1].string == "Fire Blast", "the nearest reach names the band")
+assert(not art(mage, 1).fill.shown and art(mage, 2).fill.colour[4] == 1, "only the ranged segment is fully lit")
 
-mage.setSwing(nil)
+-- Several reaches possible: only Melee is ruled out, so the ranged segment stays faint and no band is named.
+mage.setAnswer(2136, "none")
+mage.setInteract(false)
 mage.handlers.PLAYER_TARGET_CHANGED()
-for index = 1, 2 do
-	local segment = art(mage, index)
-	assert(segment.fill.shown and segment.fill.colour[4] == 0.35, "possible range has a faint fill")
-	assert(not segment.dim.shown, "possible range has a bright icon")
-	assert(mage.fontStrings[index + 1].colour[1] == 1, "possible range has bright text")
-end
-assert(not art(mage, 3).fill.shown and not art(mage, 4).fill.shown, "only possible ranges have fills")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the nearest possible reach names the ranged segment")
 assert(not mage.fontStrings[1].shown, "ambiguous range has no band label")
+assert(not art(mage, 1).fill.shown, "melee is not possible")
+assert(art(mage, 2).fill.shown and art(mage, 2).fill.colour[4] == 0.35, "the possible ranged band is faint")
+assert(mage.fontStrings[3].colour[1] == 1, "the possible ranged name is bright")
+
+-- No answers: every band is possible, so no segment is singled out and the ranged segment names the longest reach.
+mage.setSwing(nil)
 mage.setInteract(nil)
 mage.setFollow(nil)
 for _, spell in ipairs({ 2136, 116, 133 }) do
 	mage.setAnswer(spell, "none")
 end
 mage.handlers.PLAYER_TARGET_CHANGED()
-for index = 1, 4 do
-	local segment = art(mage, index)
-	assert(not segment.fill.shown and segment.dim.shown, "all possible ranges stay unlit")
-	assert(mage.fontStrings[index + 1].colour[1] == 0.5, "unlit ranges have grey text")
-end
 assert(not mage.fontStrings[1].shown, "no answers leave the label hidden")
+assert(not art(mage, 1).fill.shown and not art(mage, 2).fill.shown, "every segment is possible, so none is lit")
+assert(joined(segments(mage)) == "Melee | Fireball", "no lit reach names the longest reach")
+
+-- All three reach the target and melee is ruled out: one confirmed reach, fully lit and named.
 for _, spell in ipairs({ 2136, 116, 133 }) do
 	mage.setAnswer(spell, true)
 end
 mage.setSwing(false)
 mage.handlers.PLAYER_TARGET_CHANGED()
-assert(not art(mage, 1).fill.shown and art(mage, 1).dim.shown, "melee is ruled out")
+assert(not art(mage, 1).fill.shown, "melee is ruled out")
 assert(art(mage, 2).fill.colour[4] == 1, "the confirmed band is fully lit again")
 assert(mage.fontStrings[1].shown and mage.fontStrings[1].string == "Fire Blast", "the confirmed band is named")
 
--- Improved Fire Blast (+15 yards) moves Fire Blast past Frostbolt, level with Fireball: the two are one segment,
--- and CHARACTER_POINTS_CHANGED rebuilds the strip from the client's ranges and lays the narrower row out again.
+-- Improved Fire Blast (+15 yards) moves Fire Blast past Frostbolt, level with Fireball: the reaches reorder and merge
+-- and CHARACTER_POINTS_CHANGED rebuilds the strip without adding a segment.
 mage.setRange(2136, 0, 35)
 mage.setAnswer(116, false)
 mage.handlers.CHARACTER_POINTS_CHANGED()
-assert(joined(segments(mage)) == "Melee | Frostbolt | Fire Blast", "a talent reorders and merges the mage strip")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "a talent keeps one ranged segment")
 assert(mage.fontStrings[1].string == "Fire Blast", "the talented reach still names the band")
 
 -- A spell the client has not loaded yet answers no name: the strip leaves that reach out, then reads it again on the
@@ -1164,22 +1077,35 @@ assert(mage.fontStrings[1].string == "Fire Blast", "the talented reach still nam
 local fireBlast = SPELL_NAMES[2136]
 SPELL_NAMES[2136] = nil
 mage.handlers.SPELLS_CHANGED()
-assert(not joined(segments(mage)):find("Fire Blast", 1, true), "an unloaded spell has no segment yet")
+assert(joined(segments(mage)) == "Melee | Frostbolt", "an unloaded spell leaves the longest loaded reach")
 SPELL_NAMES[2136] = fireBlast
 mage.handlers.PLAYER_TARGET_CHANGED()
-assert(joined(segments(mage)):find("Fire Blast", 1, true), "the next update reads the loaded spell again")
+assert(joined(segments(mage)) == "Melee | Fire Blast", "the next update reads the loaded spell again")
 
--- A warrior with a target: the strip is one HUD row and asks for the main-hand range check while it shows.
-local warrior = Load("WARRIOR", { [100] = true, [20252] = true })
-SPELL_NAMES[100], SPELL_NAMES[20252] = "Charge", "Intercept"
-SPELL_ICONS[100], SPELL_ICONS[20252] = 132184, 132307
+-- A rogue with an empty ranged slot has no reaches: Melee alone tells nothing, so no strip.
+local rogue = Load("ROGUE", {})
+rogue.initializers[1]()
+rogue.db.rangeStrip = true
+rogue.db.rangeStripLabel, rogue.db.rangeStripNames = true, true
+rogue.setSwing(true)
+rogue.changed()
+assert(not rogue.strip.shown, "a rogue with no reaches shows no strip")
+
+-- A warrior with Charge and a bow: Melee, Dead zone and one ranged segment named by the reach the target is in.
+local warrior = Load("WARRIOR", { [100] = true, [2480] = true })
+SPELL_NAMES[100], SPELL_NAMES[2480] = "Charge", "Shoot Bow"
+warrior.setRanged(2504, 2, 2)
 warrior.initializers[1]()
 warrior.db.rangeStrip = true
-warrior.db.rangeStripIcons, warrior.db.rangeStripLabel = true, true
+warrior.db.rangeStripLabel, warrior.db.rangeStripNames = true, true
 warrior.setSwing(true)
 warrior.changed()
 assert(warrior.strip.shown, "out of combat, the strip shows with an attackable target")
 assert(wanted(warrior, true), "the strip wants the main-hand check while it shows")
+assert(
+	joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow",
+	"in melee the ranged segment names the longest reach"
+)
 assert(warrior.fontStrings[1].string == "Melee", "in melee reach the swing answers")
 local function bandOf(h)
 	h.changed()
@@ -1187,18 +1113,25 @@ local function bandOf(h)
 end
 warrior.setSwing(false)
 warrior.setAnswer(100, true)
-assert(bandOf(warrior) == "Charge", "8 to 25 yards: Charge reaches")
+warrior.setAnswer(2480, true)
+assert(bandOf(warrior) == "Charge", "20 yards: Charge reaches")
+assert(joined(segments(warrior)) == "Melee | Dead zone | Charge", "20 yards: the ranged segment names Charge")
 warrior.setAnswer(100, false)
+assert(bandOf(warrior) == "Shoot Bow", "28 yards: only the shot reaches")
+assert(joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow", "28 yards: the ranged segment names Shoot Bow")
+warrior.setAnswer(2480, false)
 warrior.setInteract(true)
 assert(bandOf(warrior) == "Dead zone", "5 to 8 yards: the dead zone")
+assert(joined(segments(warrior)) == "Melee | Dead zone | Shoot Bow", "no reach is in, so the longest reach is named")
 warrior.setInteract(false)
-assert(bandOf(warrior) == nil, "past 25 yards or inside 8 behind a large target: the strip cannot tell")
+assert(bandOf(warrior) == nil, "past 30 yards or inside 8 behind a large target: the strip cannot tell")
 warrior.setFollow(false)
-assert(bandOf(warrior) == "Too far", "past 28 yards: Too far, so the player sees Charge cannot reach")
+assert(bandOf(warrior) == "Too far", "past 30 yards: Too far, so the player sees neither reach")
 warrior.setFollow(nil)
 warrior.setAnswer(100, "none")
+warrior.setAnswer(2480, "none")
 warrior.setInteract(true)
-assert(bandOf(warrior) == nil, "no answer for Charge: no band")
+assert(bandOf(warrior) == nil, "no answer for either reach: no band")
 warrior.setTarget(false)
 warrior.changed()
 assert(not warrior.strip.shown and warrior.wants[#warrior.wants].wanted == false, "the check is given back")

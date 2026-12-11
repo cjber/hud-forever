@@ -16,8 +16,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/hud issue - сообщает об ошибке или просит новую функцию с готовой ссылкой на issue в GitHub"
 L["/hud report - show a report to copy into a bug report"] = "/hud report - показывает отчет для вставки в сообщение об ошибке"
 L["Dead zone"] = "Мёртвая зона" -- mt
-L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "Каждый сегмент подписан своей атакой. Если выключить вместе со значками и названием зоны, останутся только полосы." -- mt
-L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "Каждый сегмент начинается со значка своей атаки: оружие для ближнего боя, заклинание для остальных."
+L["Each segment names its attack. Off, with the band label off too, the strip is bars only."] = "Каждый сегмент подписан своей атакой. Если выключить вместе с названием зоны, останутся только полосы." -- mt
 L["HUD Forever"] = "HUD Forever"
 L["HUD Forever report"] = "Отчёт HUD Forever" -- mt
 L["In a group, a warning at the top of the screen when your threat on your target passes the tank's, just before it turns on you. Once each time, until you drop back below the tank or change target. To colour nameplates by threat, use the game's own Nameplates options."] = "В группе предупреждение вверху экрана, когда ваша угроза по цели превышает угрозу танка, перед тем как цель переключится на вас. Один раз, пока вы снова не опуститесь ниже танка или не смените цель. Чтобы окрашивать индикаторы здоровья по угрозе, используйте настройки индикаторов в самой игре." -- mt
@@ -25,7 +24,6 @@ L["Melee"] = "Ближний бой" -- mt
 L["Pull warning"] = "Предупреждение об агро" -- mt
 L["Range strip"] = "Полоса дальности"
 L["Show band label"] = "Показывать название зоны"
-L["Show icons"] = "Показывать значки"
 L["Show segment names"] = "Показывать названия сегментов" -- mt
 L["The band's name in its colour under the strip."] = "Название зоны её цветом под полосой."
 L["Too far"] = "Слишком далеко" -- mt

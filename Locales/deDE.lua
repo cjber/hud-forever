@@ -16,8 +16,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/hud issue - meldet einen Fehler oder wünscht eine Funktion mit einem fertigen GitHub-Issue-Link"
 L["/hud report - show a report to copy into a bug report"] = "/hud report - zeigt einen Bericht zum Kopieren in einen Fehlerbericht"
 L["Dead zone"] = "Toter Bereich" -- mt
-L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "Jedes Segment nennt seinen Angriff. Aus, zusammen mit Symbolen und Bereichsnamen, zeigt die Leiste nur Balken." -- mt
-L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "Jeder Abschnitt beginnt mit dem Symbol seines Angriffs: Eure Waffe im Nahkampf, der Zauber bei allen anderen."
+L["Each segment names its attack. Off, with the band label off too, the strip is bars only."] = "Jedes Segment nennt seinen Angriff. Aus, zusammen mit dem Bereichsnamen, zeigt die Leiste nur Balken." -- mt
 L["HUD Forever"] = "HUD Forever"
 L["HUD Forever report"] = "HUD Forever-Bericht" -- mt
 L["In a group, a warning at the top of the screen when your threat on your target passes the tank's, just before it turns on you. Once each time, until you drop back below the tank or change target. To colour nameplates by threat, use the game's own Nameplates options."] = "In einer Gruppe eine Warnung oben auf dem Bildschirm, wenn Eure Bedrohung auf Euer Ziel die des Tanks übersteigt, kurz bevor es sich Euch zuwendet. Einmal pro Mal, bis Ihr wieder unter den Tank fallt oder das Ziel wechselt. Um Namensplaketten nach Bedrohung einzufärben, nutzt die Namensplakettenoptionen des Spiels." -- mt
@@ -25,7 +24,6 @@ L["Melee"] = "Nahkampf" -- mt
 L["Pull warning"] = "Aggro-Warnung" -- mt
 L["Range strip"] = "Reichweitenleiste"
 L["Show band label"] = "Bereichsnamen anzeigen"
-L["Show icons"] = "Symbole anzeigen"
 L["Show segment names"] = "Segmentnamen anzeigen" -- mt
 L["The band's name in its colour under the strip."] = "Der Name des Bereichs in seiner Farbe unter der Leiste."
 L["Too far"] = "Zu weit" -- mt

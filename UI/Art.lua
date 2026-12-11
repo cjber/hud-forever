@@ -10,7 +10,6 @@ end
 -- "common-stat-bar-white" fill is cropped to the shown part and shaped at the ends by a frame-sized
 -- "common-stat-bar-Mask", so a bar reads like the game's own progress bars. The sizes follow the native bar, a 29-high
 -- frame with a 6 inset at each end and a 15-high fill; a shorter bar keeps that look by scaling both.
--- The strip's only file art is a spell or weapon icon, which is square, in the client's square WhiteIconFrame border.
 
 ---@class RFArtBar
 ---@field bg Texture the frame's atlas across the whole bar
@@ -37,27 +36,6 @@ local RIM_HEIGHT = 22
 ---@return number
 function Art.Margin(height)
 	return height * (FRAME_HEIGHT - RIM_HEIGHT) / 2 / FRAME_HEIGHT
-end
-
--- A file icon, square as every one is, `size` across and whole: a texture that drew an atlas before keeps that
--- atlas's crop until it is reset.
----@param texture Texture
----@param file string|integer
----@param size number
-function Art.Icon(texture, file, size)
-	texture:SetTexCoord(0, 1, 0, 1)
-	texture:SetTexture(file) -- art-ok: a square file icon drawn at its own square size
-	texture:SetSize(size, size)
-end
-
--- The client's square icon border, drawn over the whole icon: a square file over a square icon, as the game frames
--- its own item icons.
----@param parent Frame
----@return Texture
-function Art.Tile(parent)
-	local border = parent:CreateTexture(nil, "OVERLAY")
-	border:SetTexture("Interface\\Common\\WhiteIconFrame") -- art-ok: a square border over the icon's square
-	return border
 end
 
 -- One stat bar: the frame across the whole bar, the tinted fill cropped inside it, and the mask that shapes the fill's

@@ -16,8 +16,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/hud issue - 미리 채워진 GitHub 이슈 링크로 버그를 신고하거나 기능을 요청합니다"
 L["/hud report - show a report to copy into a bug report"] = "/hud report - 버그 신고에 붙여 넣을 보고서를 표시합니다"
 L["Dead zone"] = "사각지대" -- mt
-L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "각 구간에 공격 이름을 표시합니다. 아이콘과 구간 이름도 끄면 막대만 표시됩니다." -- mt
-L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "각 구간은 해당 공격의 아이콘으로 시작합니다. 근접은 무기, 나머지는 주문입니다."
+L["Each segment names its attack. Off, with the band label off too, the strip is bars only."] = "각 구간에 공격 이름을 표시합니다. 구간 이름도 끄면 막대만 표시됩니다." -- mt
 L["HUD Forever"] = "HUD Forever"
 L["HUD Forever report"] = "HUD Forever 보고서" -- mt
 L["In a group, a warning at the top of the screen when your threat on your target passes the tank's, just before it turns on you. Once each time, until you drop back below the tank or change target. To colour nameplates by threat, use the game's own Nameplates options."] = "파티 중일 때 대상에 대한 내 위협 수준이 탱커를 넘어서면, 대상이 나에게 돌아서기 직전에 화면 위쪽에 경고합니다. 탱커 아래로 다시 내려가거나 대상을 바꿀 때까지 한 번만 알립니다. 위협 수준에 따라 이름표 색을 바꾸려면 게임의 이름표 설정을 사용하세요." -- mt
@@ -25,7 +24,6 @@ L["Melee"] = "근접" -- mt
 L["Pull warning"] = "어그로 경고" -- mt
 L["Range strip"] = "사거리 표시줄"
 L["Show band label"] = "구간 이름 표시"
-L["Show icons"] = "아이콘 표시"
 L["Show segment names"] = "구간 공격 이름 표시" -- mt
 L["The band's name in its colour under the strip."] = "구간의 이름을 해당 색으로 표시줄 아래에 표시합니다."
 L["Too far"] = "사거리 밖" -- mt

@@ -16,8 +16,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/hud issue - 报告错误或请求功能，并附上已填好的 GitHub issue 链接"
 L["/hud report - show a report to copy into a bug report"] = "/hud report - 显示可复制到错误报告中的报告"
 L["Dead zone"] = "死区" -- mt
-L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "每个分段显示其攻击名称。与图标和区段名称一同关闭时，只显示色条。" -- mt
-L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "每一段都以该攻击的图标开头：近战显示你的武器，其余显示法术。"
+L["Each segment names its attack. Off, with the band label off too, the strip is bars only."] = "每个分段显示其攻击名称。与区段名称一同关闭时，只显示色条。" -- mt
 L["HUD Forever"] = "HUD Forever"
 L["HUD Forever report"] = "HUD Forever 报告" -- mt
 L["In a group, a warning at the top of the screen when your threat on your target passes the tank's, just before it turns on you. Once each time, until you drop back below the tank or change target. To colour nameplates by threat, use the game's own Nameplates options."] = "在队伍中，当你对目标的仇恨超过坦克、目标即将转向你时，在屏幕上方显示警告。每次只提示一次，直到你的仇恨回落到坦克之下或更换目标。要按仇恨为姓名板着色，请使用游戏自带的姓名板选项。" -- mt
@@ -25,7 +24,6 @@ L["Melee"] = "近战" -- mt
 L["Pull warning"] = "仇恨警告" -- mt
 L["Range strip"] = "距离条"
 L["Show band label"] = "显示区段名称"
-L["Show icons"] = "显示图标"
 L["Show segment names"] = "显示分段名称" -- mt
 L["The band's name in its colour under the strip."] = "区段名称以其颜色显示在距离条下方。"
 L["Too far"] = "过远" -- mt

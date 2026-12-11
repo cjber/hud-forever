@@ -3,8 +3,8 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "46e0d701a8391cc7241f9e7a4d0625e372c35cc488f63c47c183f97df404e5e2",
-      "review": "Read NAMES, Widget, ShowSegments, Apply, Refresh, UpdateBands, SizeTimer, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlight). Refresh puts Melee and optionally Dead zone in the segments; ShowSegments displays their names and Apply repeats the selected name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout reads fill visibility to dim icons and changes no text. Client spell names and icons and settings phrases are excluded.",
+      "sha256": "6e255a869ab6b60983f0da6fdaebac9590765898974f5b9335c35d7f86e21675",
+      "review": "Read NAMES, Widget, ShowSegments, Apply, RangedName, Refresh, UpdateBands, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlight). Refresh puts Melee, optionally Dead zone and one ranged segment in the segments; ShowSegments displays their names and Apply repeats the selected band name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout places each bar and name rect and changes no font or text. Client spell names and settings phrases are excluded.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -35,7 +35,7 @@
     },
     {
       "source": "UI/HUD.lua",
-      "sha256": "15b6fae6402fa514b098c263a9dfb8abbe039f39efc2ceef1dfe65b45fe054d2",
+      "sha256": "886b436c15d5d3502048ea276510e6e661a2ff69d46244029bb9c83d14b85011",
       "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
       "bindings": [
         {

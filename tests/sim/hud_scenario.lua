@@ -33,9 +33,6 @@ scenario("a hunter's combat HUD is one block", function(sim)
 	G.C_Spell.GetSpellName = function()
 		return "Auto Shot"
 	end
-	G.C_Spell.GetSpellTexture = function()
-		return 132369
-	end
 	G.C_Spell.IsSpellInRange = function()
 		return false
 	end
@@ -53,7 +50,7 @@ scenario("a hunter's combat HUD is one block", function(sim)
 	sim:event("PLAYER_TARGET_CHANGED")
 	sim:advance(0.2)
 	assert(ns.HUD.Block:IsShown(), "the block shows in combat")
-	assert(ns.HUD.Block:GetWidth() == 400, "the block is the default 400 wide")
+	assert(ns.HUD.Block:GetWidth() == 480, "the block is the default 480 wide")
 	local main, ranged = ns.HUD.Row("swingMainHand"), ns.HUD.Row("swingRanged")
 	assert(main and main:IsShown(), "the main hand bar shows")
 	assert(ranged and ranged:IsShown(), "the ranged bar shows")

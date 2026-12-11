@@ -16,10 +16,9 @@ Each class gets its own reaches, so the strip follows the attacks you have learn
 
 - **Swing bars.** Main hand, off hand and ranged, each with its own option. They show in combat and restart from the client's swing event; a weapon swap restarts a running swing at the equipped speed. A swing that cannot reach your target goes grey with red text.
 - **One block.** The swing bars, range strip and optional threat bar stack with a 5 gap. Unlock shows a drag handle and dragging saves the spot, Reset position puts it back, and width and scale sliders change the whole block. It starts where the game's swing timers sit.
-- **Reach bands.** Melee, the dead zone a minimum range leaves, and every ranged attack in reach order, named and lit from the client's own range answers.
-- **Show icons.** Each segment starts with its attack's icon: your weapon for Melee, the spell for the ranged reaches.
+- **Reach bands.** At most three segments: Melee, the dead zone a minimum range leaves, and one ranged segment that lights when any attack reaches and names the reach you are in, from the client's own range answers.
 - **Show band label.** The band's name in its colour under the strip.
-- **Show segment names.** Each segment names its attack. With icons and the band label off too, the strip is bars only.
+- **Show segment names.** Each segment names its attack. With the band label off too, the strip is bars only.
 - **Threat bar.** Off by default. It shows your threat on your target, green below 80 percent and orange from 80, or Tanking at 100 percent. When the game keeps threat secret, it shows a grey bar with a question mark.
 - **Game swing timers.** HUD Forever never changes the game's swing timers or their setting. While your swing bars are on and the game's timers still show, the settings page says so and asks you to set Swing Timer to Hidden in Edit Mode, from the game menu.
 - **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It yields to Omen and ThreatClassic2 when either is loaded.

@@ -1,6 +1,5 @@
 -- UI/Art.lua: every HUD bar is the client's own stat bar, a "common-stat-bar-BG" frame with a tinted
--- "common-stat-bar-white" fill cropped inside it and shaped by a "common-stat-bar-Mask", and square icons in the
--- client's WhiteIconFrame border.
+-- "common-stat-bar-white" fill cropped inside it and shaped by a "common-stat-bar-Mask".
 local CHUNK = assert(loadfile("UI/Art.lua"))
 
 local Texture = {}
@@ -25,14 +24,11 @@ end
 function Texture:SetAtlas(atlas)
 	self.atlas = atlas
 end
-function Texture:SetVertexColor(r, g, b, a)
-	self.vertex = { r, g, b, a }
-end
-function Texture:SetTexture(file)
-	self.file = file
-end
 function Texture:SetTexCoord(left, right, top, bottom)
 	self.texcoord = { left, right, top, bottom }
+end
+function Texture:SetVertexColor(r, g, b, a)
+	self.vertex = { r, g, b, a }
 end
 function Texture:AddMaskTexture(mask)
 	self.mask = mask
@@ -101,13 +97,5 @@ assert(math.abs(Art.Margin(36) - 36 * 3.5 / 29) < 1e-9, "the margin scales with 
 
 Art.Tint(bar, 0.45, 0.8, 0.45, 0.35)
 assert(bar.fill.vertex[1] == 0.45 and bar.fill.vertex[4] == 0.35, "the fill takes the bar's tint and alpha")
-
-local texture = setmetatable({}, { __index = Texture })
-Art.Icon(texture, 135274, 24)
-assert(texture.file == 135274 and texture.width == 24 and texture.height == 24, "a square icon at its file")
-assert(texture.texcoord[1] == 0 and texture.texcoord[2] == 1, "a reused texture keeps no atlas crop")
-
-local border = Art.Tile(parent)
-assert(border.file == "Interface\\Common\\WhiteIconFrame", "the client's square icon border")
 
 print("art: ok")

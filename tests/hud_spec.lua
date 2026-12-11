@@ -141,7 +141,7 @@ local function frame()
 end
 
 local features, settings = {}, {}
-local db = { hudUnlock = false, hudWidth = 400, hudScale = 100 }
+local db = { hudUnlock = false, hudWidth = 480, hudScale = 100 }
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -172,14 +172,14 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local HUD = ns.HUD
 
 assert(features.hudUnlock.default == false, "Unlock starts off")
-assert(features.hudWidth.default == 400 and features.hudWidth.kind == "number", "Width defaults to 400")
+assert(features.hudWidth.default == 480 and features.hudWidth.kind == "number", "Width defaults to 480")
 assert(features.hudWidth.min == 240 and features.hudWidth.max == 600, "the width slider runs 240 to 600")
 assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
 assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
 
 -- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
-assert(HUD.Block.width == 400, "the default width")
-assert(HUD.BAR_HEIGHT == 36, "one 36-high bar shared by the swing bars, the threat bar and the preview")
+assert(HUD.Block.width == 480, "the default width")
+assert(HUD.BAR_HEIGHT == 40, "one 40-high bar shared by the swing bars, the threat bar and the preview")
 assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)

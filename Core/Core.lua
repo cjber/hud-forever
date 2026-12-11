@@ -25,10 +25,9 @@ if type(ForeverCore.Credits) == "table" then
 end
 
 -- Every saved setting, with the value a new profile starts at (WFA-14). The strip is on because the player installed
--- this addon for it; its three options keep the defaults they had in Tweaks Forever.
+-- this addon for it; its options keep the defaults they had in Tweaks Forever.
 ns.DEFAULTS = {
 	rangeStrip = true,
-	rangeStripIcons = true,
 	rangeStripLabel = true,
 	rangeStripNames = true,
 	pullWarning = true,
@@ -37,7 +36,7 @@ ns.DEFAULTS = {
 	swingRanged = true,
 	threatBar = false,
 	hudUnlock = false,
-	hudWidth = 400,
+	hudWidth = 480,
 	hudScale = 100,
 }
 
@@ -46,7 +45,6 @@ ns.DEFAULTS = {
 -- rangeStrip is false for nearly every player whether or not they chose it, and here the strip is what they installed
 -- the addon for. The copied options default true in both addons, so a saved false is a real choice.
 local MOVED = {
-	rangeStripIcons = "rangeStripIcons",
 	rangeStripLabel = "rangeStripLabel",
 	rangeStripNames = "rangeStripNames",
 	pullWarning = "pullWarning",

@@ -16,8 +16,7 @@ L["%s: the installed ForeverCore is another addon (%s). Remove it and install Fo
 L["/hud issue - report a bug or request a feature with a ready-made GitHub issue link"] = "/hud issue - reporta un error o pide una función con un enlace de issue de GitHub ya preparado"
 L["/hud report - show a report to copy into a bug report"] = "/hud report - muestra un informe para copiar en un informe de error"
 L["Dead zone"] = "Zona muerta" -- mt
-L["Each segment names its attack. Off, with icons and the band label off too, the strip is bars only."] = "Cada segmento nombra su ataque. Desactivado, junto con los iconos y el nombre de la banda, la tira muestra solo barras." -- mt
-L["Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest."] = "Cada segmento empieza con el icono de su ataque: tu arma en cuerpo a cuerpo y el hechizo en los demás."
+L["Each segment names its attack. Off, with the band label off too, the strip is bars only."] = "Cada segmento nombra su ataque. Desactivado, junto con el nombre de la banda, la tira muestra solo barras." -- mt
 L["HUD Forever"] = "HUD Forever"
 L["HUD Forever report"] = "Informe de HUD Forever" -- mt
 L["In a group, a warning at the top of the screen when your threat on your target passes the tank's, just before it turns on you. Once each time, until you drop back below the tank or change target. To colour nameplates by threat, use the game's own Nameplates options."] = "En grupo, un aviso en la parte superior de la pantalla cuando tu amenaza sobre tu objetivo supera la del tanque, justo antes de que vaya a por ti. Una vez cada vez, hasta que vuelvas a quedar por debajo del tanque o cambies de objetivo. Para colorear las placas de nombre por amenaza, usa las opciones de placas de nombre del juego." -- mt
@@ -25,7 +24,6 @@ L["Melee"] = "Cuerpo a cuerpo" -- mt
 L["Pull warning"] = "Aviso de aggro" -- mt
 L["Range strip"] = "Franja de alcance"
 L["Show band label"] = "Mostrar el nombre de la banda"
-L["Show icons"] = "Mostrar iconos"
 L["Show segment names"] = "Mostrar nombres de segmento" -- mt
 L["The band's name in its colour under the strip."] = "El nombre de la banda en su color debajo de la franja."
 L["Too far"] = "Demasiado lejos" -- mt

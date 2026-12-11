@@ -2,7 +2,6 @@
 
 ---@class RFDatabase
 ---@field rangeStrip? boolean
----@field rangeStripIcons? boolean
 ---@field rangeStripLabel? boolean
 ---@field rangeStripNames? boolean
 ---@field pullWarning? boolean
@@ -37,8 +36,6 @@
 ---@field title? string
 
 ---@class RFArt
----@field Icon fun(texture: Texture, file: string|integer, size: number)
----@field Tile fun(parent: Frame): Texture
 ---@field Bar fun(parent: Frame): RFArtBar
 ---@field Place fun(bar: RFArtBar, left: number, top: number, width: number, height: number, fraction: number?)
 ---@field Progress fun(bar: RFArtBar, fraction: number)
@@ -74,7 +71,6 @@
 ---@field ImportTweaks fun(db: RFDatabase, source: table?)
 ---@field Readable fun(value: any): any
 ---@field IsSecret fun(value: any): boolean
----@field AwaitItem fun(itemID: integer?, callback: function)
 ---@field Print fun(message: string)
 ---@field ReportLines fun(): string[]
 ---@field Feature fun(feature: RFFeature)

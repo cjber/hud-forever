@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 local KEY = "rangeStrip"
-local ICONS_KEY, LABEL_KEY, NAMES_KEY = "rangeStripIcons", "rangeStripLabel", "rangeStripNames"
+local LABEL_KEY, NAMES_KEY = "rangeStripLabel", "rangeStripNames"
 
 ns.Feature({
 	key = KEY,
@@ -18,15 +18,6 @@ ns.Feature({
 		.. "attackable target, as a row in the HUD block. When the game cannot tell bands apart, the strip lights each "
 		.. "one faintly and names none.",
 	default = true,
-})
-
-ns.Feature({
-	key = ICONS_KEY,
-	category = "HUD Forever",
-	name = "Show icons",
-	tooltip = "Each segment starts with its attack's icon: your weapon for Melee, the spell for the rest.",
-	default = true,
-	parent = KEY,
 })
 
 ns.Feature({
@@ -42,13 +33,13 @@ ns.Feature({
 	key = NAMES_KEY,
 	category = "HUD Forever",
 	name = "Show segment names",
-	tooltip = "Each segment names its attack. Off, with icons and the band label off too, the strip is bars only.",
+	tooltip = "Each segment names its attack. Off, with the band label off too, the strip is bars only.",
 	default = true,
 	parent = KEY,
 })
 
--- The band keys that are not a reach of their own. Every spell reach is keyed by the spell that names it.
-local MELEE, DEAD_ZONE, TOO_FAR = "melee", "dead", "far"
+-- The band keys that are not a reach of their own. The ranged segment stands for every reach at once.
+local MELEE, DEAD_ZONE, TOO_FAR, RANGED = "melee", "dead", "far", "ranged"
 local NAMES = {
 	[MELEE] = L["Melee"],
 	[DEAD_ZONE] = L["Dead zone"],
@@ -60,16 +51,12 @@ local COLOURS = {
 	[TOO_FAR] = { 0.55, 0.55, 0.55 },
 }
 local SPELL_R, SPELL_G, SPELL_B = 0.25, 0.75, 0.25
+local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
--- How far an unlit segment's icon tile is darkened: black over it at 0.6, leaving its colour at 40%.
-local UNLIT_DIM = 0.6
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: segments with a square icon tile at their left, as tall as the bar's visible rim, 3-wide gaps,
--- and a 20-high band label under them.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 32, 3
--- The clear between a segment's icon tile and its bar's visible rim.
-local ICON_GAP = 1
+-- The strip's shape: equal segments across the width, 3-wide gaps, and a 20-high band label under them.
+local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 36, 3
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
 
@@ -137,7 +124,6 @@ local RANGED_REACH = {
 ---@field key string
 ---@field name string
 ---@field colour number[]
----@field icon integer? the segment's own icon file: the equipped weapon for Melee, the spell for a spell reach
 
 ---@class RFRangeStrip
 local Model = {}
@@ -207,34 +193,6 @@ function Model.SpellName(spell)
 		return nil
 	end
 	return ns.Readable(name)
-end
-
--- The spell's own icon, as the client draws it in the spellbook. A spell the client has no icon for has no tile.
----@param spell integer
----@return integer?
-function Model.SpellTexture(spell)
-	if not (C_Spell and C_Spell.GetSpellTexture) then
-		return nil
-	end
-	local ok, texture = pcall(C_Spell.GetSpellTexture, spell)
-	if not ok then
-		return nil
-	end
-	return ns.Readable(texture)
-end
-
--- The icon of the weapon in the player's main-hand slot, which the game's own Attack button shows. An empty slot, or
--- a client that cannot answer, has no tile.
----@return integer?
-function Model.MainHandTexture()
-	if type(GetInventoryItemTexture) ~= "function" then
-		return nil
-	end
-	local ok, texture = pcall(GetInventoryItemTexture, "player", INVSLOT_MAINHAND)
-	if not ok then
-		return nil
-	end
-	return ns.Readable(texture)
 end
 
 -- The spell's current range from the client: a minimum out to a maximum, or nil when the client gives no range
@@ -516,15 +474,12 @@ ns.Init(function()
 	---@class RFRangeSegmentWidget
 	---@field text FontString
 	---@field bar RFArtBar
-	---@field tile Texture
-	---@field icon Texture
-	---@field dim Texture
-	---@field iconFile integer? the segment's icon file, set from its segment when the segments are shown
+	---@field name string the text set last, so a tick that keeps the same reach writes nothing
 	---@field fraction number the fill's covered part, from none to all
 	---@type table<string, RFRangeSegmentWidget>
 	local widgets = {}
 
-	-- A segment's own art and name, made once per band and reused as the class's shown reaches change.
+	-- A segment's own art and name, made once per segment and reused as the class's shown reaches change.
 	---@param key string
 	---@return RFRangeSegmentWidget
 	local function Widget(key)
@@ -532,16 +487,6 @@ ns.Init(function()
 		if widget then
 			return widget
 		end
-		local bar = ns.Art.Bar(strip)
-		-- The segment's icon tile: the attack's own square icon (your weapon for Melee), whole inside the
-		-- client's square WhiteIconFrame border, and black over the icon while its band is not lit.
-		local tile = ns.Art.Tile(strip)
-		tile:Hide()
-		local icon = strip:CreateTexture(nil, "ARTWORK")
-		icon:Hide()
-		local dim = strip:CreateTexture(nil, "ARTWORK")
-		dim:SetColorTexture(0, 0, 0, UNLIT_DIM)
-		dim:Hide()
 		local text = strip:CreateFontString(nil, "OVERLAY")
 		text:SetFontObject(GameFontHighlight)
 		text:SetJustifyH("CENTER")
@@ -549,15 +494,23 @@ ns.Init(function()
 		text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 		text:SetWordWrap(false)
 		widget = {
-			bar = bar,
-			tile = tile,
-			icon = icon,
-			dim = dim,
+			bar = ns.Art.Bar(strip),
 			text = text,
+			name = "",
 			fraction = 0,
 		}
 		widgets[key] = widget
 		return widget
+	end
+
+	-- Set a segment's name only when it changed, so a tick that keeps the same reach writes nothing.
+	---@param widget RFRangeSegmentWidget
+	---@param name string
+	local function Name(widget, name)
+		if widget.name ~= name then
+			widget.name = name
+			widget.text:SetText(name)
+		end
 	end
 
 	-- The segment widgets in shown order, from near to far.
@@ -574,60 +527,67 @@ ns.Init(function()
 		return SEGMENT_HEIGHT, SEGMENT_HEIGHT + (ns.Active(LABEL_KEY) and LABEL_HEIGHT or 0)
 	end
 
-	-- Equal segments across the block's width, along the strip's top, each starting with its segment's icon tile while
-	-- icons are on, with its name given the bar's height and clipped to its width: never wrapping, so a long name ends
-	-- in an ellipsis inside its own band. The tile is exactly the bar's visible rim, clear of the frame's transparent
-	-- margin, and the bar sits so its rim starts ICON_GAP after the tile.
+	-- Equal segments across the block's width, along the strip's top, each bar starting at its segment's left, with its
+	-- name given the bar's height and clipped to its width: never wrapping, so a long name ends in an ellipsis inside
+	-- its own band.
 	local function Layout()
 		local width = strip:GetWidth()
 		if not width or width <= 0 or #shown == 0 then
 			return
 		end
 		local segmentHeight, height = Geometry()
-		local icons = ns.Active(ICONS_KEY)
 		strip:SetHeight(height)
+		local margin = ns.Art.Margin(segmentHeight)
 		local segmentWidth = (width - (#shown - 1) * SEGMENT_GAP) / #shown
 		for index, widget in ipairs(shown) do
 			local left = (index - 1) * (segmentWidth + SEGMENT_GAP)
-			local iconFile = icons and widget.iconFile or nil
-			local margin = ns.Art.Margin(segmentHeight)
-			local tile = iconFile and (segmentHeight - 2 * margin) or 0
-			-- The tile's left is margin in, so its right is left + margin + tile; the bar frame starts that far
-			-- plus ICON_GAP, less margin, which is its own transparent edge. Its visible rim then starts ICON_GAP
-			-- after the tile.
-			local barLeft = iconFile and (left + tile + ICON_GAP) or left
-			local barWidth = segmentWidth - (barLeft - left)
-			ns.Art.Place(widget.bar, barLeft, 0, barWidth, segmentHeight, widget.fraction)
+			ns.Art.Place(widget.bar, left, 0, segmentWidth, segmentHeight, widget.fraction)
+			-- The name takes the whole visible rim, SEGMENT_TEXT_INSET clear at each end.
 			widget.text:ClearAllPoints()
-			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", barLeft + SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin + SEGMENT_TEXT_INSET, 0)
 			widget.text:SetPoint(
 				"BOTTOMRIGHT",
 				strip,
 				"TOPLEFT",
-				barLeft + barWidth - SEGMENT_TEXT_INSET,
+				left + segmentWidth - margin - SEGMENT_TEXT_INSET,
 				-segmentHeight
 			)
-			if iconFile then
-				widget.tile:ClearAllPoints()
-				widget.tile:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin, -margin)
-				widget.tile:SetSize(tile, tile)
-				widget.tile:Show()
-				ns.Art.Icon(widget.icon, iconFile, tile)
-				widget.icon:ClearAllPoints()
-				widget.icon:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 0, 0)
-				widget.icon:Show()
-				widget.dim:ClearAllPoints()
-				widget.dim:SetPoint("TOPLEFT", widget.tile, "TOPLEFT", 0, 0)
-				widget.dim:SetSize(tile, tile)
-			else
-				widget.tile:Hide()
-				widget.icon:Hide()
-				widget.dim:Hide()
-			end
 		end
 	end
 
-	-- One segment per shown band, and every other segment's art and name hidden.
+	-- The ranges this strip knows, by the key of the band they name, and the longest reach's name.
+	---@type table<string, string>
+	local reachNames = {}
+	local longestReach
+
+	-- The name of the reach the target is in: the first reach the solver allows, from near to far, or the longest
+	-- reach while no reach band is possible.
+	---@return string?
+	local function RangedName()
+		for _, possible in ipairs(bands) do
+			if reachNames[possible] then
+				return reachNames[possible]
+			end
+		end
+		return longestReach
+	end
+
+	-- Whether a segment may be the band the target stands in. The ranged segment stands for every reach.
+	---@param segment RFRangeSegment
+	---@return boolean
+	local function Possible(segment)
+		if segment.key == RANGED then
+			for _, possible in ipairs(bands) do
+				if reachNames[possible] then
+					return true
+				end
+			end
+			return false
+		end
+		return HasBand(bands, segment.key)
+	end
+
+	-- One widget per segment, and every other segment's art and name hidden.
 	---@param segments RFRangeSegment[]
 	local function ShowSegments(segments)
 		shown = {}
@@ -635,8 +595,7 @@ ns.Init(function()
 		for _, segment in ipairs(segments) do
 			visible[segment.key] = true
 			local widget = Widget(segment.key)
-			widget.text:SetText(segment.name)
-			widget.iconFile = segment.icon
+			Name(widget, segment.name)
 			widget.bar.bg:Show()
 			widget.text:SetShown(ns.Active(NAMES_KEY))
 			shown[#shown + 1] = widget
@@ -647,9 +606,6 @@ ns.Init(function()
 				widget.bar.bg:Hide()
 				widget.bar.fill:Hide()
 				widget.text:Hide()
-				widget.tile:Hide()
-				widget.icon:Hide()
-				widget.dim:Hide()
 			end
 		end
 	end
@@ -665,7 +621,12 @@ ns.Init(function()
 			for _, segment in ipairs(segments) do
 				if segment.key == band then
 					bandName, bandColour = segment.name, segment.colour
+					break
 				end
+			end
+			if not bandName then
+				bandName = reachNames[band]
+				bandColour = bandName and SPELL_COLOUR or nil
 			end
 		end
 		if bandName and bandColour and ns.Active(LABEL_KEY) then
@@ -675,20 +636,22 @@ ns.Init(function()
 		else
 			label:Hide()
 		end
-		-- Too far has no segment. Suppress highlights only if every visible segment is possible.
-		local allPossible = #bands >= #segments
+		-- More than one band possible lights each possible segment faintly. Too far has no segment.
+		local allPossible = #bands > 1
 		if allPossible then
 			for _, segment in ipairs(segments) do
-				if not HasBand(bands, segment.key) then
+				if not Possible(segment) then
 					allPossible = false
 					break
 				end
 			end
 		end
-		local icons = ns.Active(ICONS_KEY)
+		-- With no segment singled out, no reach band is lit and the ranged segment names the longest reach.
+		local rangedName = allPossible and longestReach or RangedName()
 		for _, segment in ipairs(segments) do
 			local widget = Widget(segment.key)
-			local lit = not allPossible and HasBand(bands, segment.key)
+			Name(widget, segment.key == RANGED and rangedName or segment.name)
+			local lit = not allPossible and Possible(segment)
 			if lit then
 				local colour = segment.colour
 				local alpha = band and 1 or POSSIBLE_ALPHA
@@ -701,8 +664,6 @@ ns.Init(function()
 				ns.Art.Progress(widget.bar, 0)
 				widget.text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
 			end
-			-- An unlit segment's icon is darkened, as the mock draws it: black over the tile at 0.6.
-			widget.dim:SetShown(widget.iconFile ~= nil and icons and not lit)
 		end
 	end
 
@@ -732,9 +693,9 @@ ns.Init(function()
 		StopTicker()
 	end
 
-	-- The class's known reaches and their segments, rebuilt when a spell is learned, a talent moves it or the
-	-- ranged weapon changes. Segment names and icons are read only then, not on every tick: the tick refreshes
-	-- each reach's range answer and re-derives the band from the cached segments.
+	-- The class's known reaches and the three segments that stand for them, rebuilt when a spell is learned, a
+	-- talent moves a reach or the ranged weapon changes. Reach names are read only then, not on every tick: the tick
+	-- refreshes each reach's range answer and re-derives the band from the cached reaches.
 	---@type RFRangeReach[]
 	local cachedReaches = {}
 	---@type RFRangeSegment[]
@@ -742,18 +703,11 @@ ns.Init(function()
 	-- The segments and shape options last laid out, so a tick with none of them changed only re-lights the band.
 	---@type RFRangeSegment[]?
 	local shownSegments
-	local shownIcons, shownLabel, shownNames
-	local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
+	local shownLabel, shownNames
 	-- The client can answer a known spell's name late, before its data has loaded: a build that missed one is read
-	-- again on the next update, so the reach joins the strip without waiting for the next spell event. An icon may
-	-- be missing for good (Model.SpellTexture allows it), so a missing icon waits for the client's data-loaded events.
-	local incomplete, iconMissing = false, false
-	local OnDataLoaded ---@type fun()
-	-- One callback for the weapon wait, so repeated builds while the icon is missing queue it once.
-	local function WeaponLoaded()
-		OnDataLoaded()
-	end
-	-- Whether two segment lists show the same keys, names and icons in the same order.
+	-- again on the next update, so the reach joins the strip without waiting for the next spell event.
+	local incomplete = false
+	-- Whether two segment lists show the same keys and names in the same order.
 	---@param a RFRangeSegment[]
 	---@param b RFRangeSegment[]
 	---@return boolean
@@ -763,7 +717,7 @@ ns.Init(function()
 		end
 		for index, segment in ipairs(a) do
 			local other = b[index]
-			if segment.key ~= other.key or segment.name ~= other.name or segment.icon ~= other.icon then
+			if segment.key ~= other.key or segment.name ~= other.name then
 				return false
 			end
 		end
@@ -771,47 +725,38 @@ ns.Init(function()
 	end
 	local function Refresh()
 		local previous = cachedSegments
-		cachedReaches, cachedSegments = {}, {}
-		incomplete, iconMissing = false, false
+		cachedReaches, cachedSegments, reachNames, longestReach = {}, {}, {}, nil
+		incomplete = false
 		local gap = false
 		for _, reach in ipairs(Model.Reaches(class, Model.Known, Model.EquippedRanged())) do
 			local name = Model.SpellName(reach.spell)
-			local icon = name and Model.SpellTexture(reach.spell)
 			incomplete = incomplete or not name
-			iconMissing = iconMissing or (name ~= nil and not icon)
 			if name then
 				cachedReaches[#cachedReaches + 1] = reach
+				reachNames[reach.key] = name
+				longestReach = name
 				gap = gap or reach.min > 0
-				cachedSegments[#cachedSegments + 1] = {
-					key = reach.key,
-					name = name,
-					colour = SPELL_COLOUR,
-					icon = icon,
-				}
 			end
 		end
-		-- Melee first, then Dead zone when a shown reach has a minimum range, then the reaches near to far.
-		local mainHand = Model.MainHandTexture()
-		-- A weapon whose icon has not loaded yet is awaited through the shared item wait.
-		if mainHand == nil and type(GetInventoryItemID) == "function" then
-			local weapon = GetInventoryItemID("player", INVSLOT_MAINHAND)
-			if weapon then
-				iconMissing = true
-				ns.AwaitItem(weapon, WeaponLoaded)
-			end
-		end
-		table.insert(cachedSegments, 1, {
+		-- Melee first, then Dead zone when a shown reach has a minimum range, then one segment for every reach.
+		cachedSegments[1] = {
 			key = MELEE,
 			name = NAMES[MELEE],
 			colour = COLOURS[MELEE],
-			icon = mainHand,
-		})
+		}
 		if gap then
-			table.insert(cachedSegments, 2, {
+			cachedSegments[2] = {
 				key = DEAD_ZONE,
 				name = NAMES[DEAD_ZONE],
 				colour = COLOURS[DEAD_ZONE],
-			})
+			}
+		end
+		if longestReach then
+			cachedSegments[#cachedSegments + 1] = {
+				key = RANGED,
+				name = longestReach,
+				colour = SPELL_COLOUR,
+			}
 		end
 		-- An unchanged list keeps its table, so a rebuild that read nothing new (a name still loading) does not lay
 		-- the strip out again.
@@ -836,18 +781,16 @@ ns.Init(function()
 			Hide()
 			return
 		end
+		-- Melee alone tells nothing the swing bars do not: a class with no reach shows no strip.
 		if #cachedSegments <= 1 then
 			Hide()
 			return
 		end
 		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, true)
-		local icons, labelOn, namesOn = ns.Active(ICONS_KEY), ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
-		local changed = shownSegments ~= cachedSegments
-			or shownIcons ~= icons
-			or shownLabel ~= labelOn
-			or shownNames ~= namesOn
+		local labelOn, namesOn = ns.Active(LABEL_KEY), ns.Active(NAMES_KEY)
+		local changed = shownSegments ~= cachedSegments or shownLabel ~= labelOn or shownNames ~= namesOn
 		if changed then
-			shownSegments, shownIcons, shownLabel, shownNames = cachedSegments, icons, labelOn, namesOn
+			shownSegments, shownLabel, shownNames = cachedSegments, labelOn, namesOn
 			ShowSegments(cachedSegments)
 		end
 		UpdateBands()
@@ -866,7 +809,6 @@ ns.Init(function()
 	Refresh()
 	Update()
 	ns.OnSettingChanged(KEY, Update)
-	ns.OnSettingChanged(ICONS_KEY, Update)
 	ns.OnSettingChanged(LABEL_KEY, Update)
 	ns.OnSettingChanged(NAMES_KEY, Update)
 	ns.On("PLAYER_TARGET_CHANGED", Update)
@@ -884,12 +826,4 @@ ns.Init(function()
 	-- PLAYER_TALENT_UPDATE is not an event on every client this addon runs on: registering one the client lacks
 	-- raises, so try it and keep the rest when it does not exist.
 	pcall(ns.On, "PLAYER_TALENT_UPDATE", ReachesChanged)
-	-- A spell's data loading late brings its icon; the event does not exist on every client either. The weapon's icon
-	-- arrives through the shared item wait. Only a build still missing an icon reads it again.
-	function OnDataLoaded()
-		if iconMissing then
-			ReachesChanged()
-		end
-	end
-	pcall(ns.On, "SPELL_DATA_LOAD_RESULT", OnDataLoaded)
 end)
