@@ -45,7 +45,6 @@ read_globals = {
 	"UIErrorsFrame",
 	"UnitCanAttack",
 	"UnitClassBase",
-	"UnitDetailedThreatSituation",
 	"UnitGUID",
 	"UnitName",
 	"UnitThreatSituation",

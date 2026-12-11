@@ -2,7 +2,7 @@
 
 HUD Forever is a combat HUD addon for WoW: Forever (Interface 16001). It draws a strip of the reach bands around your
 target (Melee, the dead zone a minimum range leaves, and each ranged attack in reach order, read from the client's own
-range answers), an optional threat bar under it, and the pull warning moved from Tweaks Forever.
+range answers), and the pull warning moved from Tweaks Forever.
 It requires ForeverCore (`## OptionalDeps: ForeverCore`, and the release `tools/forever-core.txt` pins ships in the zip
 under `Libs/ForeverCore/`). ForeverCore owns the report window, error journal, debug log and settings chrome.
 `Core/Require.lua` stops the addon with one on-screen line when the loaded core lacks a member this addon calls, never
@@ -25,7 +25,7 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
 - `Core/Core.lua` has `ns.Feature`/`ns.On`/`ns.OnUnit`/`ns.Init`, the saved defaults, the addon conflicts and the
   one-time copy of the moved settings from Tweaks Forever. `UI/Settings.lua` lists every feature on the single HUD
   Forever page.
-- `UI/RangeStrip.lua` is the strip, its three options and the threat bar. `UI/PullWarning.lua` is the pull warning.
+- `UI/RangeStrip.lua` is the strip and its three options. `UI/PullWarning.lua` is the pull warning.
   `UI/Art.lua` is the only file that sets art.
 - `Locales/enUS.lua` is keyed by the English text; every shipped translation is a `Locales/<locale>.lua` listed in
   `HUDForever.toc` after it. `Locales/phrases.txt` is the translator template.
@@ -45,7 +45,7 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   timer bar art as the game does. Never stretch an icon.
 - Values the client may keep secret are read through `ns.Readable`.
 - Player-visible text goes through `L["whole sentence"]`, translated in every shipped locale.
-- No idle `OnUpdate` or timer: the 0.2 s ticker runs only while the strip or the threat bar shows.
+- No idle `OnUpdate` or timer: the strip's 0.2 s ticker runs only while the strip shows.
 - Run `python3 tools/gate.py` before proposing a change.
 
 ## Core flows
@@ -56,8 +56,6 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   `tests/sim/options_scenario.lua`
 - A player who used the range strip and Pull warning in Tweaks Forever keeps those options on first login, the strip
   stays on, and later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`
-- The optional threat bar shows the player's threat on an attackable target and hides when the client has no threat
-  situation: `tests/sim/threat_scenario.lua`
 - In a group, the pull warning speaks once over the tank and stays silent while switched off:
   `tests/sim/pullwarning_scenario.lua`
 

@@ -5,7 +5,6 @@
 ---@field rangeStripIcons? boolean
 ---@field rangeStripLabel? boolean
 ---@field rangeStripNames? boolean
----@field threatBar? boolean
 ---@field pullWarning? boolean
 ---@field importedFromTweaks? boolean
 ---@field errors? ForeverCaughtError[]

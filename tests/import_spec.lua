@@ -73,7 +73,6 @@ local absent = Load(nil)
 assert(absent.rangeStrip == true, "the strip is on by default without Tweaks Forever")
 assert(absent.rangeStripIcons == true and absent.rangeStripLabel == true and absent.rangeStripNames == true)
 assert(absent.pullWarning == true, "Pull warning is on by default without Tweaks Forever")
-assert(absent.threatBar == false, "the threat bar is off by default")
 assert(absent.importedFromTweaks == nil, "nothing was copied")
 
 -- Later Tweaks Forever changes are the player's own and are not copied again.

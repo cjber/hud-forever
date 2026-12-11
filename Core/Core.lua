@@ -25,14 +25,12 @@ if type(ForeverCore.Credits) == "table" then
 end
 
 -- Every saved setting, with the value a new profile starts at (WFA-14). The strip is on because the player installed
--- this addon for it; its three options keep the defaults they had in Tweaks Forever. The threat bar is off until the
--- player asks for it.
+-- this addon for it; its three options keep the defaults they had in Tweaks Forever.
 ns.DEFAULTS = {
 	rangeStrip = true,
 	rangeStripIcons = true,
 	rangeStripLabel = true,
 	rangeStripNames = true,
-	threatBar = false,
 	pullWarning = true,
 }
 

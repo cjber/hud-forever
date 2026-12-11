@@ -1,4 +1,4 @@
-HUD Forever is a combat HUD: a strip of the attacks that reach your target, an optional threat bar, and a pull warning.
+HUD Forever is a combat HUD: a strip of the attacks that reach your target, and a pull warning.
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
 
@@ -19,13 +19,12 @@ These images are captures from the game client.
 - **Show icons.** Each segment starts with its attack's icon: your weapon for Melee, the spell for the ranged reaches.
 - **Show band label.** The band's name in its colour under the strip.
 - **Show segment names.** Each segment names its attack. With icons and the band label off too, the strip is bars only.
-- **Threat bar.** Off by default. Shows your threat on your target as a percentage of what it takes to pull it, on a bar under the range strip, and hides when the client keeps the value secret.
 - **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It yields to Omen and ThreatClassic2 when either is loaded.
 - **Settings that carry over.** If you used the range strip or Pull warning in Tweaks Forever, those options are copied on first login. The strip itself stays on, since that is what you installed HUD Forever for.
 
 ## Usage
 
-Open the settings with `/hud` or `/hudforever`, then **Options → AddOns → HUD Forever**. The strip and Pull warning are on by default, and the threat bar is off.
+Open the settings with `/hud` or `/hudforever`, then **Options → AddOns → HUD Forever**. The strip and Pull warning are on by default.
 
 - `/hud report` shows a report to copy into a bug report.
 - `/hud issue` opens a filled-in GitHub issue.

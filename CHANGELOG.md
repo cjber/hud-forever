@@ -15,9 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Show band label.** The band's name in its colour under the strip.
 - **Show segment names.** Each segment names its attack, and turning icons, the band label and segment names off leaves
   bars only.
-- **Threat bar.** Off by default. Shows your threat on your target as a percentage of what it takes to pull it, on a bar
-  under the range strip. It shows only with an attackable target you are on the threat list of and hides when the client
-  keeps the value secret.
 - **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's. It yields to Omen
   and ThreatClassic2 when either is loaded.
 - **Settings from Tweaks Forever.** On first login, the range strip's three options and Pull warning are copied from
@@ -27,5 +24,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The addon is now **HUD Forever**. Its saved variables are `HUDForeverDB`, its commands are `/hud` and `/hudforever`,
   and its folder is `HUDForever`.
-- The strip's fallback width is the swing timer's real Edit Mode preset, 426, and its segments match the preset bar's
-  height.
+- The strip's fallback width is the swing timer's real Edit Mode preset, 426.
