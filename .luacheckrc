@@ -24,6 +24,7 @@ read_globals = {
 	"CreateFrame",
 	"CreateSettingsButtonInitializer",
 	"CreateSettingsListSectionHeaderInitializer",
+	"MinimalSliderWithSteppersMixin",
 	"CreateSecureDelegate",
 	"Enum",
 	"EventUtil",

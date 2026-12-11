@@ -91,7 +91,9 @@ local function AddSetting(category, feature)
 	)
 	local initializer
 	if number then
-		local options = Settings.CreateSliderOptions(feature.min, feature.max, feature.step or 1)
+		local options = Secure(Settings.CreateSliderOptions)(feature.min, feature.max, feature.step or 1)
+		-- The value beside the slider, with the game's own formatter: no function of ours goes to the row build.
+		Secure(options.SetLabelFormatter)(options, MinimalSliderWithSteppersMixin.Label.Right)
 		initializer = Secure(Settings.CreateSliderInitializer)(setting, options, Tooltip(feature))
 	else
 		initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
