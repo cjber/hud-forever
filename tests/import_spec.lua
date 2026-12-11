@@ -96,14 +96,14 @@ assert(again.rangeStripLabel == true, "a later Tweaks Forever change does not ov
 assert(again.rangeStripNames == false, "a later Tweaks Forever change does not overwrite the player's names")
 assert(again.pullWarning == false, "a later Tweaks Forever change does not overwrite the player's Pull warning")
 
--- A setting callback gets the new value, not the setting the game passes first.
+-- A setting callback gets the new value, not the owner id and setting the game passes first.
 local _, core = Load(nil)
 local got
 core.Feature({ key = "hudUnlock", default = false })
 core.OnSettingChanged("hudUnlock", function(value)
 	got = value
 end)
-callbacks[core.SettingVariable("hudUnlock")]({ variable = "setting" }, true)
+callbacks[core.SettingVariable("hudUnlock")](451, { variable = "setting" }, true)
 assert(got == true, "OnSettingChanged hands the callback the value")
 
 print("import: ok")

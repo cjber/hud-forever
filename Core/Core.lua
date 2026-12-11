@@ -139,12 +139,12 @@ function ns.SettingVariable(key)
 	return "HUDForever_" .. key
 end
 
--- Run fn with the new value whenever the player changes a feature's setting. The game calls back with the setting
--- and then its value (Blizzard_Setting.lua:262).
+-- Run fn with the new value whenever the player changes a feature's setting. Registered with no owner, the game's
+-- callback registry hands over a generated owner id, then the setting, then its value (Blizzard_Setting.lua:262).
 ---@param key string
 ---@param fn function
 function ns.OnSettingChanged(key, fn)
-	Settings.SetOnValueChangedCallback(ns.SettingVariable(key), function(_, value)
+	Settings.SetOnValueChangedCallback(ns.SettingVariable(key), function(_, _, value)
 		ns.core.SafeCall("setting " .. key, fn, value)
 	end)
 end
