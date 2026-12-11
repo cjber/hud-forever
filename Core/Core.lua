@@ -141,7 +141,8 @@ end
 local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
-	local db = RangeForeverDB or {}	ns.ImportTweaks(db, TweaksForeverDB)
+	local db = RangeForeverDB or {}
+	ns.ImportTweaks(db, TweaksForeverDB)
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil then
 			db[key] = value
