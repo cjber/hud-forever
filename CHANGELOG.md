@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
 ### Added
 
 - **One combat HUD.** Swing bars, the range strip and an optional threat bar sit in one block with a 5 gap, at the
