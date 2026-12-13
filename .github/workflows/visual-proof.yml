@@ -1,0 +1,48 @@
+name: Visual proof
+
+# Vendored from cjber/forever-core (tools/visual-proof.yml); change it there, never here.
+# This job runs on every pull request and every push to main, with no path filter, so the required `visual-proof`
+# context is always emitted. The shared checker decides whether the change needs a recorded client session:
+# documentation-only changes report not required, while runtime UI changes without matching evidence fail.
+on:
+  pull_request:
+    # labeled and unlabeled, so the owner's waiver on an open pull request re-runs the required check, and
+    # removing it restores the full checker without waiting for a push.
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  visual-proof:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify client visual proof
+        env:
+          # The pull request's exact base commit, or the commit main held before this push. No moving branch.
+          VISUAL_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          # A person applies 'visual-proof: not-required' on purpose to waive a run the checker would demand
+          # for a change that carries no visible UI (a data or tooling refresh); an agent never applies it.
+          VISUAL_NOT_REQUIRED: "${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'visual-proof: not-required') }}"
+        run: |
+          if [ -z "$VISUAL_BASE" ]; then
+            echo "::error::visual-proof has no event base SHA; refusing to fall back to a moving branch"
+            exit 1
+          fi
+          if [ "$VISUAL_NOT_REQUIRED" = "true" ]; then
+            python3 -m tools.forever_tools.visual_proof --base "$VISUAL_BASE" --not-required
+            exit 0
+          fi
+          python3 -m tools.forever_tools.visual_proof --base "$VISUAL_BASE"
