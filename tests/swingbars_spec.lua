@@ -208,13 +208,14 @@ local function Load(class, speeds)
 		end,
 	}
 	env._G = env
+	setmetatable(env, { __index = _G })
 	local secretEnv = setmetatable({
 		canaccessvalue = function(value)
 			return value ~= SECRET_SPEED
 		end,
 	}, { __index = env })
 	setfenv(SECRET, secretEnv)("HUDForever", ns)
-	setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
+	setfenv(CHUNK, env)("HUDForever", ns)
 
 	local function bar(key)
 		for _, row in ipairs(rows) do
