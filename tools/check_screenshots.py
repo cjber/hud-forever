@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Fail when a README screenshot is older than what it shows (WFA-9, forever_tools.screens).
 
-The two range strip images were rendered from the strip's own source. docs/screenshots/scenes/<image>.sha256 holds each
-image's hash beside a dump of the source it draws; after a change to that source, render a fresh image, then run
-`python3 tools/check_screenshots.py --record`.
+tools/screenshots.py renders the images at the sizes and colours the HUD's own source sets.
+docs/screenshots/scenes/<image>.sha256 holds each image's hash beside a dump of that source; after a change to it,
+render fresh images, look at them, then run `python3 tools/check_screenshots.py --record`.
 
     python3 tools/check_screenshots.py           # CI: fail on a stale image
     python3 tools/check_screenshots.py --record  # after a render
@@ -21,13 +21,17 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/screenshots"
 SOURCES = (
-    "UI/RangeStrip.lua",
+    "UI/HUD.lua",
     "UI/Art.lua",
+    "UI/SwingBars.lua",
+    "UI/RangeStrip.lua",
+    "UI/ThreatBar.lua",
     "Locales/enUS.lua",
     "Locales/phrases.txt",
 )
 SCENES = {
-    name: functools.partial(screens.files, ROOT, SOURCES) for name in ("rangestrip.png", "rangestrip-classes.png")
+    name: functools.partial(screens.files, ROOT, SOURCES)
+    for name in ("rangestrip.png", "rangestrip-classes.png", "threatbar.png")
 }
 
 if __name__ == "__main__":

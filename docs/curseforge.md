@@ -2,7 +2,7 @@ HUD Forever is a combat HUD: your swing bars, a strip of the attacks that reach 
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
 
-![The range strip under the swing timers, with Melee, Dead zone and Auto Shot lit.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
+![A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
 
 The strip names the band your target stands in and lights the attack that reaches it.
 
@@ -10,7 +10,11 @@ The strip names the band your target stands in and lights the attack that reache
 
 Each class gets its own reaches, so the strip follows the attacks you have learned.
 
-These images are captures from the game client.
+![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
+
+The threat bar is off by default. It turns orange from 80 percent.
+
+These images are drawn from the game's own art at the addon's sizes and colours.
 
 ## Features
 

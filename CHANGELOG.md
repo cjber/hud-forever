@@ -16,8 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   a running swing at the equipped speed, and a swing that cannot reach the target goes grey with red text.
 - **Threat bar.** Off by default. It shows your threat on the target, green below 80 percent and orange from 80, or
   Tanking at 100 percent, and a grey question mark when the game keeps threat secret.
-- **Stat bar look.** Every bar and strip segment uses the game's own stat bar frame with a tinted fill that slides
-  smoothly, 40 high in a 480 wide block by default.
+- **Stat bar look.** Every bar and strip segment uses the game's own stat bar frame with a tinted fill. Swing and threat
+  bars are 40 high, in a block 480 wide by default.
 
 ### Changed
 

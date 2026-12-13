@@ -4,13 +4,17 @@
 
 <p align="center"><a href="https://github.com/cjber/hud-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/hud-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 
-![The range strip under the swing timers, with Melee, Dead zone and Auto Shot lit.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
+![A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
 
 The strip names the band your target stands in, lights the attack that reaches it, and sits with the swing bars in one block.
 
 ![The range strip for every class, from melee to each class's longest reach.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
 
 Each class gets its own reaches, so the strip follows the attacks you have learned.
+
+![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
+
+The threat bar is off by default. It turns orange from 80 percent.
 
 ## Features
 
