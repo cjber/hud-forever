@@ -784,6 +784,10 @@ ns.Init(function()
 		-- Melee alone tells nothing the swing bars do not: a class with no reach shows no strip.
 		if #cachedSegments <= 1 then
 			Hide()
+			-- Melee alone can also mean a known reach whose name has not loaded; the tick reads it again.
+			if incomplete then
+				StartTicker()
+			end
 			return
 		end
 		ns.RangeCheck.Want("rangeStrip", Enum.PlayerSwingType.MainHand, true)

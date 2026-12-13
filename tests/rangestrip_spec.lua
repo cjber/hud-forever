@@ -304,8 +304,8 @@ local function Load(class, knownSpells)
 			end,
 		},
 		C_Timer = {
-			NewTicker = function(interval)
-				local ticker = { interval = interval, cancelled = false }
+			NewTicker = function(interval, callback)
+				local ticker = { interval = interval, callback = callback, cancelled = false }
 				function ticker.Cancel()
 					ticker.cancelled = true
 				end
@@ -422,6 +422,24 @@ end
 
 local function joined(list)
 	return table.concat(list, " | ")
+end
+
+-- The ticker the strip is running: the last one it made that it has not cancelled.
+local function liveTicker(harness)
+	local live
+	for _, ticker in ipairs(harness.tickers) do
+		if not ticker.cancelled then
+			live = ticker
+		end
+	end
+	return live
+end
+
+-- Run the strip's ticker once, as the client does every 0.2 s.
+local function tick(harness)
+	local ticker = liveTicker(harness)
+	assert(ticker, "a ticker runs")
+	ticker.callback()
 end
 
 -- The strip's default width and the gap between segments.
@@ -1081,6 +1099,30 @@ assert(joined(segments(mage)) == "Melee | Frostbolt", "an unloaded spell leaves 
 SPELL_NAMES[2136] = fireBlast
 mage.handlers.PLAYER_TARGET_CHANGED()
 assert(joined(segments(mage)) == "Melee | Fire Blast", "the next update reads the loaded spell again")
+
+-- A known reach whose name the client has not loaded leaves Melee alone, so the strip hides. The ticker keeps reading
+-- the name, so the strip shows on a later tick with no target change.
+local priest = Load("PRIEST", { [585] = true })
+priest.db.rangeStrip = true
+priest.initializers[1]()
+assert(not priest.strip.shown, "a reach whose name has not loaded leaves no strip")
+assert(liveTicker(priest), "the ticker keeps reading the name")
+SPELL_NAMES[585] = "Smite"
+tick(priest)
+assert(priest.strip.shown and joined(segments(priest)) == "Melee | Smite", "the tick reads the loaded name")
+SPELL_NAMES[585] = nil
+
+-- No target: nothing to read the name for, so no ticker.
+priest.setTarget(false)
+priest.changed()
+assert(not priest.strip.shown and not liveTicker(priest), "no target stops the ticker")
+
+-- A reach the client describes no longer: no name is on its way, so no ticker.
+local silent = Load("PRIEST", { [585] = true })
+silent.db.rangeStrip = true
+silent.setRange(585, nil, nil)
+silent.initializers[1]()
+assert(not silent.strip.shown and not liveTicker(silent), "no ticker without a reach")
 
 -- A rogue with an empty ranged slot has no reaches: Melee alone tells nothing, so no strip.
 local rogue = Load("ROGUE", {})

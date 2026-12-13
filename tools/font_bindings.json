@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "6e255a869ab6b60983f0da6fdaebac9590765898974f5b9335c35d7f86e21675",
+      "sha256": "bd7f627708d73ea7d76938a65973c4d9f92a4d459c1676ce82ed5fb8fd72ecb4",
       "review": "Read NAMES, Widget, ShowSegments, Apply, RangedName, Refresh, UpdateBands, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormal); each segment's text explicitly SetFontObject(GameFontHighlight). Refresh puts Melee, optionally Dead zone and one ranged segment in the segments; ShowSegments displays their names and Apply repeats the selected band name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout places each bar and name rect and changes no font or text. Client spell names and settings phrases are excluded.",
       "bindings": [
         {
