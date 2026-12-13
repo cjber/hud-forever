@@ -25,13 +25,19 @@ if type(ForeverCore.Credits) == "table" then
 end
 
 -- Every saved setting, with the value a new profile starts at (WFA-14). The strip is on because the player installed
--- this addon for it; its three options keep the defaults they had in Tweaks Forever.
+-- this addon for it; its options keep the defaults they had in Tweaks Forever.
 ns.DEFAULTS = {
 	rangeStrip = true,
-	rangeStripIcons = true,
 	rangeStripLabel = true,
 	rangeStripNames = true,
 	pullWarning = true,
+	swingMainHand = true,
+	swingOffHand = true,
+	swingRanged = true,
+	threatBar = false,
+	hudUnlock = false,
+	hudWidth = 480,
+	hudScale = 100,
 }
 
 -- Where each moved option comes from in Tweaks Forever. Both addons key their saved values by feature, so the names
@@ -39,7 +45,6 @@ ns.DEFAULTS = {
 -- rangeStrip is false for nearly every player whether or not they chose it, and here the strip is what they installed
 -- the addon for. The copied options default true in both addons, so a saved false is a real choice.
 local MOVED = {
-	rangeStripIcons = "rangeStripIcons",
 	rangeStripLabel = "rangeStripLabel",
 	rangeStripNames = "rangeStripNames",
 	pullWarning = "pullWarning",
@@ -132,12 +137,13 @@ function ns.SettingVariable(key)
 	return "HUDForever_" .. key
 end
 
--- Run fn whenever the player changes a feature's setting.
+-- Run fn with the new value whenever the player changes a feature's setting. Registered with no owner, the game's
+-- callback registry hands over a generated owner id, then the setting, then its value (Blizzard_Setting.lua:262).
 ---@param key string
 ---@param fn function
 function ns.OnSettingChanged(key, fn)
-	Settings.SetOnValueChangedCallback(ns.SettingVariable(key), function(...)
-		ns.core.SafeCall("setting " .. key, fn, ...)
+	Settings.SetOnValueChangedCallback(ns.SettingVariable(key), function(_, _, value)
+		ns.core.SafeCall("setting " .. key, fn, value)
 	end)
 end
 

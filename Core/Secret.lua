@@ -21,3 +21,10 @@ function ns.Readable(value)
 	end
 	return value
 end
+
+-- Whether the client keeps `value` secret, for a caller that must tell an unreadable value from a real nil.
+---@param value any
+---@return boolean
+function ns.IsSecret(value)
+	return canaccessvalue ~= nil and not canaccessvalue(value)
+end

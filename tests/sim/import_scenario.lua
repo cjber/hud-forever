@@ -20,7 +20,6 @@ scenario("the Tweaks Forever range strip options carry over once", function(sim)
 		savedVariables = {
 			TweaksForeverDB = {
 				rangeStrip = false,
-				rangeStripIcons = false,
 				rangeStripLabel = true,
 				rangeStripNames = false,
 				pullWarning = false,
@@ -29,7 +28,6 @@ scenario("the Tweaks Forever range strip options carry over once", function(sim)
 	})
 	local G = sim.G
 	assert(G.HUDForeverDB.rangeStrip == true, "a Tweaks rangeStrip of false leaves the strip on")
-	assert(G.HUDForeverDB.rangeStripIcons == false, "Show icons is copied")
 	assert(G.HUDForeverDB.rangeStripLabel == true, "Show band label is copied")
 	assert(G.HUDForeverDB.rangeStripNames == false, "Show segment names is copied")
 	assert(G.HUDForeverDB.pullWarning == false, "a saved Pull warning off is copied")

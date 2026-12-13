@@ -79,16 +79,25 @@ end
 ---@param category SettingsCategoryMixin
 ---@param feature RFFeature
 local function AddSetting(category, feature)
+	local number = feature.kind == "number"
 	local setting = Settings.RegisterAddOnSetting(
 		category,
 		ns.SettingVariable(feature.key),
 		feature.key,
 		ns.db,
-		Settings.VarType.Boolean,
+		number and Settings.VarType.Number or Settings.VarType.Boolean,
 		L[feature.name],
 		feature.default
 	)
-	local initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
+	local initializer
+	if number then
+		local options = Secure(Settings.CreateSliderOptions)(feature.min, feature.max, feature.step or 1)
+		-- The value beside the slider, with the game's own formatter: no function of ours goes to the row build.
+		Secure(options.SetLabelFormatter)(options, MinimalSliderWithSteppersMixin.Label.Right)
+		initializer = Secure(Settings.CreateSliderInitializer)(setting, options, Tooltip(feature))
+	else
+		initializer = Secure(Settings.CreateCheckboxInitializer)(setting, nil, Tooltip(feature))
+	end
 	Gate(initializer, feature)
 	Settings.RegisterInitializer(category, initializer)
 end
@@ -98,6 +107,24 @@ ns.Init(function()
 	for _, feature in ipairs(ns.features) do
 		AddSetting(category, feature)
 	end
+	local reset = Secure(CreateSettingsButtonInitializer)(L["HUD position"], L["Reset position"], function()
+		ns.HUD.ResetPosition()
+	end, L["Put the HUD back where it starts."], true)
+	Settings.RegisterInitializer(category, reset)
+	-- A prompt, never a button that opens Edit Mode: entering Edit Mode from addon code runs the game's layout of its
+	-- protected frames in our taint. The player opens it from the game menu.
+	local timers = Secure(CreateSettingsListSectionHeaderInitializer)(
+		L["Hide the game's swing timers in Edit Mode"],
+		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."]
+	)
+	-- Under the gamepad interface no closure of ours goes to the row build (see Tooltip), so the prompt always shows.
+	if not InputUtil.IsGamepadUIEnabled() then
+		timers:AddShownPredicate(function()
+			local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
+			return bars and ns.HUD.GameTimersShown()
+		end)
+	end
+	Settings.RegisterInitializer(category, timers)
 	Settings.RegisterAddOnCategory(category)
 
 	local function Open()
