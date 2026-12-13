@@ -9,9 +9,13 @@ local L = ns.L
 local KEY = "threatBar"
 local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
 local TEXT_INSET = 6
+-- The frame's atlas leaves a transparent margin before its visible rim: text starts past the rim, as the range strip's
+-- names do.
+local TEXT_EDGE = TEXT_INSET + ns.Art.Margin(BAR_HEIGHT)
 local GREEN_R, GREEN_G, GREEN_B = 0.25, 0.75, 0.25
 local ORANGE_R, ORANGE_G, ORANGE_B = 1, 0.5, 0
 local GREY_R, GREY_G, GREY_B = 0.5, 0.5, 0.5
+local WHITE_R, WHITE_G, WHITE_B = 1, 1, 1
 local PULL_R = 80
 -- How long the bar takes to move from one value to the next.
 local EASE_SECONDS = 0.2
@@ -34,13 +38,13 @@ local label = frame:CreateFontString(nil, "OVERLAY")
 label:SetFontObject(GameFontHighlight)
 label:SetJustifyH("LEFT")
 label:SetJustifyV("MIDDLE")
-label:SetPoint("LEFT", frame, "LEFT", TEXT_INSET, 0)
+label:SetPoint("LEFT", frame, "LEFT", TEXT_EDGE, 0)
 
 local time = frame:CreateFontString(nil, "OVERLAY")
 time:SetFontObject(GameFontHighlight)
 time:SetJustifyH("RIGHT")
 time:SetJustifyV("MIDDLE")
-time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_INSET, 0)
+time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_EDGE, 0)
 
 -- The fraction the bar shows and the value it is moving to. A jump in threat eases over EASE_SECONDS so the bar
 -- reads as a move rather than a snap, and the OnUpdate is cleared as soon as it arrives.
@@ -79,13 +83,14 @@ local function Ease(fraction)
 	frame:SetScript("OnUpdate", Step)
 end
 
+-- Text is white over any fill, so it reads on the green and the orange alike, as the swing bars' text does; the grey
+-- question mark keeps grey text.
 ---@param r number
 ---@param g number
 ---@param b number
-local function Colour(r, g, b)
+local function Text(r, g, b)
 	label:SetTextColor(r, g, b)
 	time:SetTextColor(r, g, b)
-	ns.Art.Tint(art, r, g, b)
 end
 
 -- Whether the client keeps this unit pair's threat values secret. The status stays readable on bosses; the numbers
@@ -99,10 +104,9 @@ local function ValuesSecret()
 	return ok and ns.Readable(secret) == true
 end
 
--- Hide the bar with nothing to say.
+-- Hide the bar with nothing to say, drawing the empty fill so the art and the recorded value agree.
 local function Hide()
-	frame:SetScript("OnUpdate", nil)
-	shown, target = 0, 0
+	Paint(0)
 	frame:Hide()
 	ns.HUD.Layout()
 end
@@ -126,7 +130,8 @@ local function Update()
 	if statusSecret or ValuesSecret() or type(scaled) ~= "number" then
 		label:SetText(L["Threat"])
 		time:SetText(L["?"])
-		Colour(GREY_R, GREY_G, GREY_B)
+		ns.Art.Tint(art, GREY_R, GREY_G, GREY_B)
+		Text(GREY_R, GREY_G, GREY_B)
 		Paint(0)
 		return
 	end
@@ -139,7 +144,8 @@ local function Update()
 	end
 	label:SetText(tanking and L["Tanking"] or L["Threat"])
 	time:SetFormattedText("%.0f%%", scaled)
-	Colour(colour[1], colour[2], colour[3])
+	ns.Art.Tint(art, colour[1], colour[2], colour[3])
+	Text(WHITE_R, WHITE_G, WHITE_B)
 	Ease(scaled / 100)
 end
 

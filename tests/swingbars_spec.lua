@@ -154,6 +154,10 @@ local function Load(class, speeds)
 		},
 	}
 	ns.Art = {
+		-- UI/Art.lua: the transparent margin the frame's atlas leaves around its visible rim.
+		Margin = function(height)
+			return height * (29 - 22) / 2 / 29
+		end,
 		Bar = function(parent)
 			local bar = {
 				parent = parent,
@@ -265,8 +269,13 @@ assert(main.height == 40, "a bar is 40 high")
 assert(main.fontStrings[1].string == "Main Hand", "the label sits left")
 assert(main.fontStrings[1].justifyH == "LEFT", "left aligned")
 assert(main.fontStrings[2].justifyH == "RIGHT", "the time sits right")
+-- The label and time start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(40), as the range
+-- strip adds its own margin.
+local TEXT_EDGE = 6 + 40 * 7 / 58
+assert(math.abs(main.fontStrings[1].points[1][4] - TEXT_EDGE) < 1e-9, "the label sits clear of the rim")
+assert(math.abs(main.fontStrings[2].points[1][4] + TEXT_EDGE) < 1e-9, "the time sits clear of the rim")
 
--- The bars count down on their own OnUpdate, which the client runs every frame while a bar shows.
+-- The bars count down on their own OnUpdate, which the client runs every frame while a bar shows with a swing.
 local function Draw(harness)
 	for _, row in ipairs(harness.rows) do
 		local update = row.frame.scripts.OnUpdate
@@ -290,12 +299,13 @@ local function wants(h, holder, value)
 	return false
 end
 assert(wants(warrior, "swing0", true), "main hand wants its range check")
-assert(main.scripts.OnUpdate and off.scripts.OnUpdate, "the shown bars count down every frame")
+assert(main.scripts.OnUpdate == nil and off.scripts.OnUpdate == nil, "a shown bar with no swing has no OnUpdate")
 assert(ranged.scripts.OnUpdate == nil, "a hidden bar has no OnUpdate")
 
 -- A swing starts at its full duration and counts down.
 warrior.setNow(100)
 warrior.handlers.PLAYER_SWING(2.6, 0)
+assert(main.scripts.OnUpdate, "a swing starts the countdown")
 assert(main.fontStrings[2].string == "2.6", "the time shows the swing's duration")
 assert(main.art.fraction < 0.001, "the fill starts empty")
 warrior.setNow(101.3)
@@ -351,19 +361,25 @@ assert(main.art.tint[1] == 0.4, "the range event greys the bar")
 warrior.handlers.PLAYER_SWING_RANGE_UPDATE(0, true, true)
 assert(main.art.tint[1] == 0.85, "in range restores the tint")
 
--- A swing that runs out stops at 0.0 with an empty bar.
+-- A swing that runs out stops at 0.0 with an empty bar, and its OnUpdate stops with it.
 warrior.setNow(200)
 warrior.handlers.PLAYER_SWING(1, 0)
 warrior.setNow(202)
 Draw(warrior)
 assert(main.fontStrings[2].string == "0.0" and main.art.fraction == 0, "the bar ends at 0.0")
+assert(main.scripts.OnUpdate == nil, "the countdown stops when the swing ends")
+
+-- The next swing starts the countdown again.
+warrior.setNow(210)
+warrior.handlers.PLAYER_SWING(1, 0)
+assert(main.scripts.OnUpdate, "the next swing counts down again")
 
 -- A toggle hides its own bar and gives its range check back.
 warrior.db.swingMainHand = false
 warrior.settings.swingMainHand()
 assert(not main.shown, "the main hand bar is off")
 assert(wants(warrior, "swing0", false), "the check is given back")
-assert(main.scripts.OnUpdate == nil and off.scripts.OnUpdate, "an off bar stops counting down")
+assert(main.scripts.OnUpdate == nil and off.scripts.OnUpdate == nil, "an off bar stops counting down")
 warrior.db.swingMainHand = true
 warrior.settings.swingMainHand()
 assert(main.shown and main.scripts.OnUpdate, "back on, and counting down again")

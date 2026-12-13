@@ -113,6 +113,10 @@ local ns = {
 		end,
 	},
 	Art = {
+		-- UI/Art.lua: the transparent margin the frame's atlas leaves around its visible rim.
+		Margin = function(height)
+			return height * (29 - 22) / 2 / 29
+		end,
 		Bar = function(parent)
 			local bar = { bg = parent:CreateTexture(), fill = parent:CreateTexture() }
 			parent.art = bar
@@ -211,6 +215,17 @@ local function update()
 	handlers.PLAYER_TARGET_CHANGED()
 end
 
+-- Text is white over any fill; the grey question mark keeps grey text, as the swing bars' text does.
+local function White(colour)
+	return colour[1] == 1 and colour[2] == 1 and colour[3] == 1
+end
+
+-- The label and value start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(40), as the range
+-- strip adds its own margin.
+local TEXT_EDGE = 6 + 40 * 7 / 58
+assert(math.abs(label.points[1][4] - TEXT_EDGE) < 1e-9, "the label sits clear of the rim")
+assert(math.abs(time.points[1][4] + TEXT_EDGE) < 1e-9, "the value sits clear of the rim")
+
 -- The bar is off, so even with a target it stays hidden.
 target = true
 update()
@@ -221,6 +236,7 @@ update()
 assert(frame.shown, "on, it shows with a target you have threat on")
 assert(label.string == "Threat" and time.string == "45%", "Threat with its percentage")
 assert(frame.art.tint[1] == 0.25 and frame.art.tint[2] == 0.75, "green below 80 percent")
+assert(White(label.colour) and White(time.colour), "white text on the green fill")
 assert(frame.scripts.OnUpdate, "a new value eases from where the bar was")
 frame.scripts.OnUpdate(frame, 0.05)
 assert(math.abs(frame.art.fraction - 0.25) < 1e-9, "a fifth of the way in 0.05 s")
@@ -232,9 +248,20 @@ assert(frame.scripts.OnUpdate == nil, "the easing stops when it arrives")
 threat = { false, 2, 80 }
 update()
 assert(frame.art.tint[1] == 1 and frame.art.tint[2] == 0.5, "orange from 80 percent")
+assert(White(label.colour) and White(time.colour), "white text on the orange fill")
 assert(label.string == "Threat" and time.string == "80%")
 Ease()
 assert(math.abs(frame.art.fraction - 0.8) < 1e-9, "the fill moves to 80 percent")
+
+-- A target at 0 percent after one at 80: the last target's fill must not stay on screen.
+target = false
+update()
+assert(not frame.shown, "no target, no bar")
+target = true
+threat = { false, 2, 0 }
+update()
+assert(time.string == "0%", "a target at 0 percent shows")
+assert(frame.art.fraction == 0 and not frame.art.fill.shown, "the fill is empty, not the last target's")
 
 -- Tanking at 100 percent: green and named Tanking.
 threat = { true, 3, 100 }
@@ -242,13 +269,16 @@ update()
 assert(label.string == "Tanking" and time.string == "100%", "Tanking at 100 percent")
 Ease()
 assert(frame.art.tint[2] == 0.75 and frame.art.fraction == 1, "full green fill")
+assert(White(label.colour) and White(time.colour), "white text on the tanking fill")
 
 -- A boss the client keeps secret: a grey empty bar and a question mark.
 secret = true
 threat = { false, 1, 12 }
 update()
 assert(label.string == "Threat" and time.string == "?", "a question mark when the values are secret")
-assert(frame.art.tint[1] == 0.5 and frame.art.tint[2] == 0.5, "grey text and tint")
+assert(frame.art.tint[1] == 0.5 and frame.art.tint[2] == 0.5, "a grey fill")
+assert(label.colour[1] == 0.5 and label.colour[2] == 0.5, "grey text for the question mark")
+assert(time.colour[1] == 0.5 and time.colour[2] == 0.5, "a grey question mark")
 assert(frame.art.fraction == 0, "an empty fill")
 assert(not frame.art.fill.shown, "no fill drawn")
 assert(frame.scripts.OnUpdate == nil, "a secret value is no value to ease to")

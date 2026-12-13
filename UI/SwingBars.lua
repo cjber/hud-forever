@@ -15,6 +15,9 @@ local L = ns.L
 
 local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
 local TEXT_INSET = 6
+-- The frame's atlas leaves a transparent margin before its visible rim: text starts past the rim, as the range strip's
+-- names do.
+local TEXT_EDGE = TEXT_INSET + ns.Art.Margin(BAR_HEIGHT)
 local IN_RANGE_R, IN_RANGE_G, IN_RANGE_B = 1, 1, 1
 local OUT_R, OUT_G, OUT_B = 1, 0.3, 0.3
 local GREY_R, GREY_G, GREY_B = 0.4, 0.4, 0.4
@@ -67,7 +70,7 @@ ns.Feature({
 ---@field hasWeapon boolean?
 ---@field out boolean
 ---@field fraction number
----@field animate fun() the per-frame countdown while the bar shows
+---@field animate fun() the per-frame countdown while the bar shows with a swing
 
 ---@type RFSwingBar[]
 local bars = {}
@@ -180,21 +183,28 @@ local function Clear(bar)
 	bar.out = false
 end
 
--- A shown bar counts down every frame. A swing that reaches zero clears until the next swing, as the game's timer
--- does (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241).
+-- Run the bar's countdown only while it shows with a swing to count, so a shown bar with no swing runs no OnUpdate.
+---@param bar RFSwingBar
+local function Run(bar)
+	bar.frame:SetScript("OnUpdate", bar.shown and bar.duration and bar.animate or nil)
+end
+
+-- A shown bar counts down every frame. A swing that reaches zero clears and stops counting until the next swing, as
+-- the game's timer does (Blizzard_SwingTimer/Blizzard_SwingTimer.lua:238-241).
 ---@param bar RFSwingBar
 local function Animate(bar)
 	if bar.duration and Remaining(bar) <= 0 then
 		Clear(bar)
 		Colour(bar)
+		Run(bar)
 	end
 	Draw(bar)
 end
 
--- Run the bars only while one shows. Clearing the script when they all hide leaves no OnUpdate running idle.
+-- Run the bars only while one shows with a swing: no OnUpdate is left running idle.
 local function AnimateShown()
 	for _, bar in ipairs(bars) do
-		bar.frame:SetScript("OnUpdate", bar.shown and bar.animate or nil)
+		Run(bar)
 	end
 end
 
@@ -292,6 +302,7 @@ local function Swing(duration, swingType)
 	bar.duration = duration
 	bar.endTime = GetTime() + duration
 	Paint(bar)
+	Run(bar)
 end
 
 ---@param swingType integer
@@ -333,13 +344,13 @@ local function MakeBar(key, swingType, label, colour, order)
 	text:SetFontObject(GameFontHighlight)
 	text:SetJustifyH("LEFT")
 	text:SetJustifyV("MIDDLE")
-	text:SetPoint("LEFT", frame, "LEFT", TEXT_INSET, 0)
+	text:SetPoint("LEFT", frame, "LEFT", TEXT_EDGE, 0)
 	text:SetText(label)
 	local time = frame:CreateFontString(nil, "OVERLAY")
 	time:SetFontObject(GameFontHighlight)
 	time:SetJustifyH("RIGHT")
 	time:SetJustifyV("MIDDLE")
-	time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_INSET, 0)
+	time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_EDGE, 0)
 	---@type RFSwingBar
 	local bar
 	bar = {
