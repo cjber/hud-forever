@@ -84,6 +84,11 @@ scenario("the pull warning speaks on screen once over the tank", function(sim)
 	sim:event("UNIT_THREAT_SITUATION_UPDATE", "player")
 	local banner = assert(NewChild(G.UIParent, before), "the warning made a banner of its own")
 	assert(banner:IsShown(), "the banner is shown")
+	local point, relativeTo, relativePoint = banner:GetPoint(1)
+	assert(
+		point == "TOP" and relativeTo == G.RaidWarningFrame and relativePoint == "BOTTOM",
+		"just below the game's raid warnings"
+	)
 	assert(Messages(banner)[1] == PULL, "the warning names the target")
 	assert(#Messages(banner) == 1, "one message")
 
@@ -127,13 +132,17 @@ end)
 scenario("a pull warning leaves the game's raid warnings clear before secret boss emotes", function(sim)
 	local _, setSituation = Group(sim)
 	local warning = sim.G.RaidWarningFrame
+	local before = Children(sim.G.UIParent)
 	setSituation(OVER_TANK)
 	sim:event("UNIT_THREAT_SITUATION_UPDATE", "player")
+	local banner = assert(NewChild(sim.G.UIParent, before), "the warning made a banner of its own")
 	assert(not sim.taint.slotInfo(warning, "messageCounter"), "the game's message counter stays untainted")
 	assert(warning:GetActiveMessageCount() == 0 and not warning:IsShown(), "no warning on the game's banner")
 
 	sim:enterCombat()
 	SecretEmotes(sim)
+	assert(warning:GetActiveMessageCount() == 2, "the game's banner shows the emotes")
+	assert(banner:GetActiveMessageCount() == 1, "our banner shows only the pull warning")
 	sim:leaveCombat()
 	sim:expectNoErrors(ADDON)
 end)
