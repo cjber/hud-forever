@@ -147,12 +147,22 @@ function ns.OnSettingChanged(key, fn)
 	end)
 end
 
--- Something the player should see now (a pull): the game's raid warning banner at the top of the screen, where it is
--- seen during play, never a chat line lost among other addons' output (#627). RaidWarningUtil, not the
--- RaidNotice_AddMessage shim, which the client defines only while the loadDeprecationFallbacks CVar is on.
+---@type RaidWarningFrame?
+local alertFrame
+
+-- Something the player should see now (a pull): a banner just below the game's raid warnings, where it is seen during
+-- play, never a chat line lost among other addons' output (#627). The frame is ours because a message of ours on
+-- RaidWarningFrame taints it, and boss emotes with secret text then error in our name (#23).
 ---@param message string
 function ns.Alert(message)
-	RaidWarningUtil.AddMessage(message, ChatTypeInfo.RAID_WARNING)
+	if not alertFrame then
+		alertFrame = CreateFrame("Frame", nil, UIParent, "RaidWarningFrameTemplate") --[[@as RaidWarningFrame]]
+		alertFrame:SetFrameStrata("HIGH")
+		-- The template's OnLoad registers the game's raid warning and boss emote events; our banner shows only ours.
+		alertFrame:UnregisterAllEvents()
+		alertFrame:SetPoint("TOP", RaidWarningFrame, "BOTTOM")
+	end
+	alertFrame:AddMessage(message, ChatTypeInfo.RAID_WARNING)
 end
 
 local handlers = {}

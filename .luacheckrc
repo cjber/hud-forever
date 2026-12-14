@@ -40,7 +40,7 @@ read_globals = {
 	"IsInGroup",
 	"IsLoggedIn",
 	"IsPlayerSpell",
-	"RaidWarningUtil",
+	"RaidWarningFrame",
 	"Settings",
 	"strtrim",
 	"TweaksForeverDB",

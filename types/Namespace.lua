@@ -89,8 +89,7 @@ HUDForeverDB = nil
 
 ---@alias RFTooltip string|fun(): string?
 
----@class RaidWarningUtil
----@field AddMessage fun(message: string, chatType: table)
-
----@type RaidWarningUtil
-RaidWarningUtil = nil
+-- The raid warning banner's alert method lives on its Lua mixin (Blizzard_RaidWarning/RaidWarning.lua), which the
+-- generated frame class omits.
+---@class RaidWarningFrame
+---@field AddMessage fun(self: RaidWarningFrame, message: string, colorInfo: table)

@@ -5,9 +5,9 @@ All notable changes to HUD Forever are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-14
 
-- Ships with the same shared code as your other Forever addons, so they keep working together.
+<!-- discord-image: docs/screenshots/rangestrip.png -->
 
 ### Added
 
@@ -28,6 +28,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   page asks you to set Swing Timer to Hidden in Edit Mode.
 - **Three segments at most.** The range strip shows Melee, Dead zone when you have one, and one ranged segment named
   for the reach your target is in.
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+### Fixed
+
+- **Pull warnings no longer cause errors with boss messages.** They now show just below the game's raid warnings.
+  (cjber/hud-forever#23)
 
 ### Removed
 
