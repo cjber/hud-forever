@@ -4,7 +4,7 @@
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Interface Enhancements
-## IconTexture: Interface\Icons\Ability_Hunter_SniperShot
+## IconTexture: Interface\AddOns\HUDForever\media\Icon
 ## X-Forever-Icon: Interface\Icons\Ability_Hunter_SniperShot
 ## OptionalDeps: ForeverCore
 ## AddonCompartmentFunc: HUDForever_OnAddonCompartmentClick
