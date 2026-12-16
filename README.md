@@ -28,7 +28,15 @@ Each class gets its own segments, named after the attacks it has learned.
 
 The threat bar is off by default. It turns orange from 80 percent.
 
-These three images are previews drawn from the game's own bar art at the addon's sizes and colours, because the states they show need a fight the capture setup cannot run.
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/settings.png" width="640" alt="The HUD Forever page under Options, AddOns, with Unlock, width and scale, a box for each bar, the range strip options, Pull warning and Reset position"></p>
+
+Every option sits on one page in the game's settings. The line at the bottom shows while the game's own swing timers are still on screen.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/unlock.png" width="640" alt="The unlocked HUD in Stormwind: a dark box the size of the block above the action bars, with Drag to move over it"></p>
+
+With Unlock on and no fight going, the block shows as a dark box you can drag by its handle.
+
+The settings and Unlock images are captures from the game client. The first three are previews drawn from the game's own bar art at the addon's sizes and colours, because the states they show need a fight the capture setup does not run.
 
 ## Features
 
