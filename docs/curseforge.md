@@ -10,7 +10,7 @@ Four ranges on one hunter: the lit segment and the label under it say which atta
 
 ![The range strip for every class, from melee to each class's longest reach](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
 
-Each class gets its own segments, named after the attacks it has learned.
+Each class lists the reaches of the attacks it knows, from melee to its longest.
 
 ![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
 
