@@ -14,6 +14,7 @@
 ---@field hudScale? number
 ---@field hudPosition? { point: string, relativePoint?: string, x: number, y: number }
 ---@field importedFromTweaks? boolean
+---@field compactDefaults? boolean
 ---@field errors? ForeverCaughtError[]
 ---@field log? ForeverDebugLogStore
 ---@field [string] any
@@ -69,6 +70,7 @@
 ---@field RangeStrip RFRangeStrip
 ---@field Credits ForeverCreditsData the player credits Data/Credits.lua generates for the shared Thanks page
 ---@field ImportTweaks fun(db: RFDatabase, source: table?)
+---@field CompactDefaults fun(db: RFDatabase)
 ---@field Readable fun(value: any): any
 ---@field IsSecret fun(value: any): boolean
 ---@field Print fun(message: string)

@@ -103,3 +103,15 @@ callbacks[core.SettingVariable("hudUnlock")](451, { variable = "setting" }, true
 assert(got == true, "OnSettingChanged hands the callback the value")
 
 print("import: ok")
+
+-- A save from before the compact HUD that still holds the old 480 width default takes the new one; a width the player
+-- chose stays, and once marked, a later 480 is the player's own.
+local old = Load(nil, { hudWidth = 480, hudScale = 100 })
+assert(old.hudWidth == 420 and old.hudScale == 100, "the old default width becomes the new default")
+assert(old.compactDefaults == true, "the move to the new width is marked as done")
+local chosen = Load(nil, { hudWidth = 300 })
+assert(chosen.hudWidth == 300 and chosen.compactDefaults == true, "a chosen width is kept")
+local later = Load(nil, { hudWidth = 480, compactDefaults = true })
+assert(later.hudWidth == 480, "a 480 picked after the move is kept")
+local fresh = Load(nil, nil)
+assert(fresh.hudWidth == 420 and fresh.compactDefaults == true, "a new save starts at the new width, marked")

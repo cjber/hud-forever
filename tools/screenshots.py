@@ -60,7 +60,9 @@ RIM_HEIGHT = constants("UI/Art.lua", "RIM_HEIGHT")
 TEXT_INSET = constants("UI/SwingBars.lua", "TEXT_INSET")
 OUT_OF_RANGE = constants("UI/SwingBars.lua", "OUT_R, OUT_G, OUT_B")
 SWING_GREY = constants("UI/SwingBars.lua", "GREY_R, GREY_G, GREY_B")
-LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = constants("UI/RangeStrip.lua", "LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP")
+# The strip's segments are the HUD's bar height (UI/RangeStrip.lua SEGMENT_HEIGHT).
+SEGMENT_HEIGHT = BAR_HEIGHT
+LABEL_HEIGHT, SEGMENT_GAP = constants("UI/RangeStrip.lua", "LABEL_HEIGHT, SEGMENT_GAP")
 SEGMENT_TEXT_INSET = constants("UI/RangeStrip.lua", "SEGMENT_TEXT_INSET")
 UNLIT = constants("UI/RangeStrip.lua", "UNLIT_R, UNLIT_G, UNLIT_B")
 SPELL = constants("UI/RangeStrip.lua", "SPELL_R, SPELL_G, SPELL_B")
@@ -136,7 +138,7 @@ def text_bar(ui, canvas, y, label, value, fraction, tint, text, inset):
     """A HUD row with its label at the left and its value at the right, `inset` inside the visible rim."""
     inset += margin(BAR_HEIGHT)
     stat_bar(ui, canvas, 0, y, WIDTH, BAR_HEIGHT, fraction, tint)
-    font = replace(FONTS["GameFontHighlight"], color=text)
+    font = replace(FONTS["GameFontHighlightSmall"], color=text)
     canvas.text(inset, y, label, font, box_height=BAR_HEIGHT)
     canvas.text(inset, y, value, font, box_height=BAR_HEIGHT, justify="RIGHT", width=WIDTH - 2 * inset)
 
@@ -153,9 +155,9 @@ def range_strip(ui, canvas, x, y, names, band):
     for index, name in enumerate(names):
         left, lit = x + index * (width + SEGMENT_GAP), name == band
         stat_bar(ui, canvas, left, y, width, SEGMENT_HEIGHT, int(lit), BANDS.get(name, SPELL))
-        font = replace(FONTS["GameFontHighlight"], color=WHITE if lit else UNLIT)
+        font = replace(FONTS["GameFontHighlightSmall"], color=WHITE if lit else UNLIT)
         canvas.text(left + inset, y, name, font, box_height=SEGMENT_HEIGHT, justify="CENTER", width=width - 2 * inset)
-    font = replace(FONTS["GameFontNormal"], color=BANDS.get(band, SPELL))
+    font = replace(FONTS["GameFontNormalSmall"], color=BANDS.get(band, SPELL))
     canvas.text(x, y + SEGMENT_HEIGHT, band, font, box_height=LABEL_HEIGHT, justify="CENTER", width=WIDTH)
 
 

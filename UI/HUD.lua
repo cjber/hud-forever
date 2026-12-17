@@ -7,7 +7,7 @@ end
 local L = ns.L
 
 -- One block for the whole HUD. The swing bars, the range strip and the threat bar each add a row, and the block
--- stacks the visible rows with 5 between them and shrinks past the hidden ones. The block is ours: it is not an Edit
+-- stacks the visible rows GAP apart and shrinks past the hidden ones. The block is ours: it is not an Edit
 -- Mode system, and the game's own frames are only read.
 
 -- The game's swing timers sit at UIParent's bottom centre. The modern Edit Mode preset anchors the Main Hand bar at
@@ -17,12 +17,18 @@ local L = ns.L
 -- Shared/ManagedFrameSystem.xml:15). The block's bottom starts at the lowest of the three, 400, so it grows up into
 -- the same band above the action bars.
 local DEFAULT_Y = 400
-local DEFAULT_WIDTH = 480
+-- The block takes about the room the game's timers do. Each game timer is 426 wide and 30 high at 100% (the preset's
+-- raw Width 213 and Height 15 plus the sliders' minimums of 213 and 15, EditModeSettingDisplayInfo.lua:804-829), and
+-- three stack 24 apart (bottomPadding -6, Blizzard_SwingTimer.xml), about 78 high. Three 24-high rows 1 apart and
+-- the 14-high band label make a hunter's block 420 by 88.
+local DEFAULT_WIDTH = 420
 local DEFAULT_SCALE = 100
 local MIN_WIDTH, MAX_WIDTH = 240, 600
-local GAP = 5
--- Every HUD bar's frame height, shared by the swing bars, the threat bar and the unlocked preview.
-local BAR_HEIGHT = 40
+-- The bar art's own transparent margin already parts two rows by about 6, so the rows sit 1 apart.
+local GAP = 1
+-- Every HUD bar's frame height, shared by the swing bars, the threat bar, the strip's segments and the unlocked
+-- preview: a visible rim about 18 high, room for the game's small font as its own timers use it.
+local BAR_HEIGHT = 24
 
 ns.Feature({
 	key = "hudUnlock",
@@ -129,7 +135,7 @@ local function SavePosition()
 	end
 end
 
--- Stack the visible rows from the block's top, 5 apart, and size the block to them. A row that hides frees its place,
+-- Stack the visible rows from the block's top, GAP apart, and size the block to them. A row that hides frees its place,
 -- and the block hides with no rows left.
 function HUD.Layout()
 	local top = 0

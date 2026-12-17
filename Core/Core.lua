@@ -36,7 +36,7 @@ ns.DEFAULTS = {
 	swingRanged = true,
 	threatBar = false,
 	hudUnlock = false,
-	hudWidth = 480,
+	hudWidth = 420,
 	hudScale = 100,
 }
 
@@ -50,6 +50,25 @@ local MOVED = {
 	pullWarning = "pullWarning",
 }
 local IMPORTED = "importedFromTweaks"
+
+-- The block's width default before the HUD was made compact. Every login saves each default into the table, so a
+-- player who never moved the Width slider has this value saved. A
+-- player who chose 480 on purpose looks the same in the save, so they get the new width once too.
+local OLD_WIDTH = 480
+local COMPACTED = "compactDefaults"
+
+-- Give a save from before the compact HUD the new width when it still holds the old default, once. A save made after
+-- this runs is marked straight away, so a player who later picks 480 keeps it.
+---@param db RFDatabase
+function ns.CompactDefaults(db)
+	if db[COMPACTED] then
+		return
+	end
+	if db.hudWidth == OLD_WIDTH then
+		db.hudWidth = nil
+	end
+	db[COMPACTED] = true
+end
 
 -- Copy the player's moved options from Tweaks Forever once, on the first login with this addon. An absent Tweaks
 -- Forever table is a no-op, so a player who installs it later still gets the copy on the next login; once the flag is
@@ -221,6 +240,7 @@ login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
 	local db = HUDForeverDB or {}
 	ns.ImportTweaks(db, TweaksForeverDB)
+	ns.CompactDefaults(db)
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil then
 			db[key] = value
