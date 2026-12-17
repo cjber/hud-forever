@@ -52,8 +52,8 @@ local MOVED = {
 local IMPORTED = "importedFromTweaks"
 
 -- The block's width default before the HUD was made compact. Every login saves each default into the table, so a
--- player who never moved the Width slider has this value saved, and the only saved 480 the slider could hold before is
--- that default: no other step from 240 by 10 landed on it unless the player chose it, which the save cannot tell apart.
+-- player who never moved the Width slider has this value saved. A
+-- player who chose 480 on purpose looks the same in the save, so they get the new width once too.
 local OLD_WIDTH = 480
 local COMPACTED = "compactDefaults"
 
