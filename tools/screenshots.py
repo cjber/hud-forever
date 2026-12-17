@@ -141,7 +141,7 @@ def stat_bar(ui, canvas, x, y, width, height, fraction, tint):
 
 def text_bar(ui, canvas, y, label, value, fraction, tint, text, inset):
     """A HUD row with its label at the left and its value at the right, `inset` inside the visible rim."""
-    inset += margin(BAR_HEIGHT)
+    inset += END_MARGIN
     stat_bar(ui, canvas, 0, y, WIDTH, BAR_HEIGHT, fraction, tint)
     font = replace(FONTS["GameFontHighlightSmall"], color=text)
     canvas.text(inset, y, label, font, box_height=BAR_HEIGHT)
@@ -158,7 +158,7 @@ def range_strip(ui, canvas, x, y, names, band):
     # UI/RangeStrip.lua Layout: neighbours overlap by the art's transparent ends.
     gap = SEGMENT_GAP - 2 * END_MARGIN
     width = (WIDTH - (len(names) - 1) * gap) / len(names)
-    inset = margin(SEGMENT_HEIGHT) + SEGMENT_TEXT_INSET
+    inset = END_MARGIN + SEGMENT_TEXT_INSET
     for index, name in enumerate(names):
         left, lit = x + index * (width + gap), name == band
         stat_bar(ui, canvas, left, y, width, SEGMENT_HEIGHT, int(lit), BANDS.get(name, SPELL))

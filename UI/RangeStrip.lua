@@ -460,7 +460,10 @@ ns.Init(function()
 	strip:SetFrameLevel(10)
 	strip:SetHeight(LABEL_HEIGHT + SEGMENT_HEIGHT)
 	strip:Hide()
-	ns.HUD.Add(KEY, strip, 10)
+	-- With the band label on, the strip ends in its label, not bar art.
+	ns.HUD.Add(KEY, strip, 10, function()
+		return ns.Active(LABEL_KEY)
+	end)
 
 	-- The game's own small font objects, as its swing timers use: they carry the font this locale can render, and its
 	-- shadow, so no glyph comes out missing. The band label is a row under the segments.
@@ -539,7 +542,6 @@ ns.Init(function()
 		end
 		local segmentHeight, height = Geometry()
 		strip:SetHeight(height)
-		local margin = ns.Art.Margin(segmentHeight)
 		-- Neighbours overlap by the art's transparent ends, so their visible ends sit SEGMENT_GAP apart.
 		local gap = SEGMENT_GAP - 2 * ns.Art.END_MARGIN
 		local segmentWidth = (width - (#shown - 1) * gap) / #shown
@@ -548,12 +550,12 @@ ns.Init(function()
 			ns.Art.Place(widget.bar, left, 0, segmentWidth, segmentHeight, widget.fraction)
 			-- The name takes the whole visible rim, SEGMENT_TEXT_INSET clear at each end.
 			widget.text:ClearAllPoints()
-			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin + SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + ns.Art.END_MARGIN + SEGMENT_TEXT_INSET, 0)
 			widget.text:SetPoint(
 				"BOTTOMRIGHT",
 				strip,
 				"TOPLEFT",
-				left + segmentWidth - margin - SEGMENT_TEXT_INSET,
+				left + segmentWidth - ns.Art.END_MARGIN - SEGMENT_TEXT_INSET,
 				-segmentHeight
 			)
 		end

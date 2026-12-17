@@ -466,7 +466,7 @@ end
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
 -- The bar frame's transparent margin. A name keeps SEGMENT_TEXT_INSET clear of the visible rim at each end.
-local MARGIN = hunter.art.Margin(SEGMENT_HEIGHT)
+local MARGIN = hunter.art.END_MARGIN
 local TEXT_INSET = 3
 local TEXT_WIDTH = SEGMENT_WIDTH - 2 * MARGIN - 2 * TEXT_INSET
 

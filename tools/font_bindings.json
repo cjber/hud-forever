@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "908ff32ae3662b658afe0c4f0d1649f19e4c177f55d2948e426cd915f346ccd2",
+      "sha256": "02923699c0f7ab0ad624a23ed81408260f10a1f006424cf000cf2f9e2708a732",
       "review": "Read NAMES, Widget, ShowSegments, Apply, RangedName, Refresh, UpdateBands, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormalSmall); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee, optionally Dead zone and one ranged segment in the segments; ShowSegments displays their names and Apply repeats the selected band name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout places each bar and name rect and changes no font or text. Client spell names and settings phrases are excluded.",
       "bindings": [
         {
@@ -35,7 +35,7 @@
     },
     {
       "source": "UI/HUD.lua",
-      "sha256": "f486d1a1680f60af18fcbe6909d5218bc686a18d16baa02fb7f9a2e71b6137b4",
+      "sha256": "1a3fa566afa99ba3dcb4775c031416144d22fa841113993831bedf6aa482d31c",
       "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
       "bindings": [
         {
@@ -47,7 +47,7 @@
     },
     {
       "source": "UI/SwingBars.lua",
-      "sha256": "715d42c0969128b3f345564164d7831111435252de6f6d42afb62df8ee567f41",
+      "sha256": "5c05e6c215740f715bd6a2d11e9e97747465e1832a9d6ea3ca4349030776e344",
       "review": "Read MakeBar, Paint, Colour, Draw, Animate, AnimateShown, Swing, ShowBars, Restart, Rescale and event callers. Each bar label explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase for Main Hand, Off Hand or Ranged; the time FontString is the same font and shows only formatted numbers. Paint and the per-frame Animate change text colour and time, never the font.",
       "bindings": [
         {
@@ -69,7 +69,7 @@
     },
     {
       "source": "UI/ThreatBar.lua",
-      "sha256": "2406a09e4301490eb08da74194c61753527d36c8faf4bd636ae8be8f83f70f58",
+      "sha256": "a9ddc6be61bc4f8176349729c08abb875d36dd4fe96037c7bcce09d43bf3864a",
       "review": "Read the frame's two FontStrings, Step, Paint, Ease, Colour, Update and event callers. Both label and time explicitly SetFontObject(GameFontHighlightSmall). Update sets the label to the L phrase Threat or Tanking and the time to the L phrase ? or a formatted percentage; Colour changes colour, never the font, and the easing only moves the fill.",
       "bindings": [
         {

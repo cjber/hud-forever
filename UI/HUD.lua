@@ -7,8 +7,8 @@ end
 local L = ns.L
 
 -- One block for the whole HUD. The swing bars, the range strip and the threat bar each add a row, and the block
--- stacks the visible rows GAP apart and shrinks past the hidden ones. The block is ours: it is not an Edit
--- Mode system, and the game's own frames are only read.
+-- stacks the visible rows with their rims ROW_GAP apart and shrinks past the hidden ones. The block is ours: it is
+-- not an Edit Mode system, and the game's own frames are only read.
 
 -- The game's swing timers sit at UIParent's bottom centre. The modern Edit Mode preset anchors the Main Hand bar at
 -- 450, the Off Hand bar at 425 and the Ranged bar at 400 from UIParent's bottom
@@ -26,10 +26,11 @@ local MIN_WIDTH, MAX_WIDTH = 240, 600
 -- Every HUD bar's frame height, shared by the swing bars, the threat bar, the strip's segments and the unlocked
 -- preview: a visible rim about 14 high, room for the game's small font as its own timers use it.
 local BAR_HEIGHT = 18
--- The bar art leaves a transparent margin above and below its visible rim, so rows overlap by those margins and the
--- rims sit ROW_GAP apart.
+-- The bar art leaves a transparent MARGIN above and below its visible rim, so rows overlap by those margins and the
+-- rims sit ROW_GAP apart. A row that ends in text rather than bar art has no margin at its bottom.
 local ROW_GAP = 2
-local GAP = ROW_GAP - 2 * ns.Art.Margin(BAR_HEIGHT)
+local MARGIN = ns.Art.Margin(BAR_HEIGHT)
+local GAP = ROW_GAP - 2 * MARGIN
 
 ns.Feature({
 	key = "hudUnlock",
@@ -136,24 +137,26 @@ local function SavePosition()
 	end
 end
 
--- Stack the visible rows from the block's top, GAP apart, and size the block to them. A row that hides frees its place,
--- and the block hides with no rows left.
+-- Stack the visible rows from the block's top, their visible edges ROW_GAP apart, and size the block to them. A row
+-- that hides frees its place, and the block hides with no rows left.
 function HUD.Layout()
 	local top = 0
 	local any = false
+	-- The transparent margin at the bottom of the row above.
+	local above = 0
 	for _, row in ipairs(rows) do
 		local frame = row.frame
 		if frame:IsShown() then
+			if any then
+				top = top + ROW_GAP - above - MARGIN
+			end
 			any = true
-			local height = frame:GetHeight() or 0
 			frame:ClearAllPoints()
 			frame:SetPoint("TOPLEFT", block, "TOPLEFT", 0, -top)
 			frame:SetPoint("TOPRIGHT", block, "TOPRIGHT", 0, -top)
-			top = top + height + GAP
+			top = top + (frame:GetHeight() or 0)
+			above = row.endsInText and row.endsInText() and 0 or MARGIN
 		end
-	end
-	if any then
-		top = top - GAP
 	end
 	local unlocked = block:IsMovable()
 	preview:SetShown(unlocked and not any)
@@ -165,12 +168,14 @@ function HUD.Layout()
 end
 
 -- Add a row to the block. `order` puts the bars first, then the range strip, then the threat bar. Show, hide and
--- resize the row and the block lays itself out again.
+-- resize the row and the block lays itself out again. Every row starts with bar art; `endsInText` says when its bottom
+-- is a line of text instead.
 ---@param key string
 ---@param frame Frame
 ---@param order number
-function HUD.Add(key, frame, order)
-	rows[#rows + 1] = { key = key, frame = frame, order = order }
+---@param endsInText (fun(): boolean)?
+function HUD.Add(key, frame, order, endsInText)
+	rows[#rows + 1] = { key = key, frame = frame, order = order, endsInText = endsInText }
 	table.sort(rows, function(a, b)
 		if a.order ~= b.order then
 			return a.order < b.order

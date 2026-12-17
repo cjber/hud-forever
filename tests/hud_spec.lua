@@ -190,7 +190,7 @@ assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
 
--- Rows stack from the top, GAP apart, and a hidden row frees its place.
+-- Rows stack from the top with their rims 2 apart, overlapping by the art's margins, and a hidden row frees its place.
 local a, b, c = frame(), frame(), frame()
 for _, row in ipairs({ a, b, c }) do
 	row:SetHeight(15)
@@ -212,6 +212,26 @@ assert(b.point[5] == 0 and c.point[5] == -(15 + GAP), "hiding the first row coll
 b:Hide()
 c:Hide()
 assert(not HUD.Block.shown, "no rows, no block")
+
+-- A row that ends in text keeps no margin at its bottom, so the next rim sits 2 below the text's box.
+local labelled, after = frame(), frame()
+local endsInText = true
+labelled:SetHeight(30)
+after:SetHeight(15)
+labelled:Hide()
+after:Hide()
+HUD.Add("labelled", labelled, 4, function()
+	return endsInText
+end)
+HUD.Add("after", after, 5)
+labelled:Show()
+after:Show()
+assert(math.abs(after.point[5] + (30 + 2 - Margin(18))) < 1e-9, "the next rim sits 2 below the text")
+endsInText = false
+HUD.Layout()
+assert(math.abs(after.point[5] + (30 + GAP)) < 1e-9, "without the text the rows overlap as bars do")
+labelled:Hide()
+after:Hide()
 
 -- Width and scale sliders apply at once.
 db.hudWidth = 360
