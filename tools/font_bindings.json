@@ -3,7 +3,7 @@
   "producers": [
     {
       "source": "UI/RangeStrip.lua",
-      "sha256": "af99fa9ec9803025b7458e8444facbce4f37d9d35a00b7fb60a1685573e1807c",
+      "sha256": "768a7d8fbed97d113c37b10758695db006bbfefd6e034fc36faaa7d1e2bebf93",
       "review": "Read NAMES, Widget, ShowSegments, Apply, RangedName, Refresh, UpdateBands, Layout and update/event callers. The band label explicitly SetFontObject(GameFontNormalSmall); each segment's text explicitly SetFontObject(GameFontHighlightSmall). Refresh puts Melee, optionally Dead zone and one ranged segment in the segments; ShowSegments displays their names and Apply repeats the selected band name in label. ShowSegments shows each segment's text only while the Show segment names option is active; that hides text, it changes no font. Too far is displayed only in label, never a segment. Layout places each bar and name rect and changes no font or text. Client spell names and settings phrases are excluded.",
       "bindings": [
         {
@@ -35,7 +35,7 @@
     },
     {
       "source": "UI/HUD.lua",
-      "sha256": "5f5c009b72ce6d19797e7879cc33d2d881f58942793960692c9ddff7dc381d90",
+      "sha256": "f486d1a1680f60af18fcbe6909d5218bc686a18d16baa02fb7f9a2e71b6137b4",
       "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
       "bindings": [
         {

@@ -55,9 +55,9 @@ local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: equal segments as tall as the HUD's bars, 2-wide gaps, and a 14-high band label under them,
+-- The strip's shape: equal segments as tall as the HUD's bars, 2-wide gaps, and a 12-high band label under them,
 -- room for the game's small font.
-local LABEL_HEIGHT, SEGMENT_GAP = 14, 2
+local LABEL_HEIGHT, SEGMENT_GAP = 12, 2
 local SEGMENT_HEIGHT = ns.HUD.BAR_HEIGHT
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
@@ -522,7 +522,7 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: equal segments, and a 14-high band label under them only while the label option is on.
+	-- The strip's two rows: equal segments, and a 12-high band label under them only while the label option is on.
 	---@return number segmentHeight
 	---@return number height
 	local function Geometry()

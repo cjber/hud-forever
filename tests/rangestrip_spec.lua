@@ -172,7 +172,7 @@ local function Load(class, knownSpells)
 		shown = false,
 		scripts = {},
 		scale = 1,
-		width = 420,
+		width = 360,
 		points = {},
 		textures = {},
 		masks = {},
@@ -225,7 +225,7 @@ local function Load(class, knownSpells)
 			return value
 		end,
 		HUD = {
-			BAR_HEIGHT = 24,
+			BAR_HEIGHT = 18,
 			Block = {},
 			Layout = function() end,
 			Add = function(key, frame, order)
@@ -444,9 +444,9 @@ local function tick(harness)
 end
 
 -- The strip's default width and the gap between segments.
-local WIDTH, SEGMENT_GAP = 420, 2
--- The segments are as tall as the HUD's 24-high bars and the band label row under them is 14.
-local SEGMENT_HEIGHT, LABEL = 24, 14
+local WIDTH, SEGMENT_GAP = 360, 2
+-- The segments are as tall as the HUD's 18-high bars and the band label row under them is 12.
+local SEGMENT_HEIGHT, LABEL = 18, 12
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
@@ -943,7 +943,7 @@ assert(#hunter.textures == 6, "two textures per segment, with no icons")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
 -- Every bar starts at its segment's left and takes the whole segment. The name keeps 3 clear inside the visible rim.
-assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 24-high segments")
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 18-high segments")
 assert(melee.bg.points[1][4] == 0, "Melee's bar starts at the strip's left")
 assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Dead zone starts after the gap")
 assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Auto Shot starts after it")

@@ -1,8 +1,13 @@
--- UI/HUD.lua: one block holds the rows, 5 apart, collapsing hidden ones; its default spot is the game's swing timers'
--- bottom centre; width and scale are saved; Unlock shows a handle and a drag saves the spot; Reset restores it.
+-- UI/HUD.lua: one block holds the rows, their rims 2 apart, collapsing hidden ones; its default spot is the
+-- game's swing timers' bottom centre; width and scale are saved; Unlock shows a handle and a drag saves the spot;
+-- Reset restores it.
 local CHUNK = assert(loadfile("UI/HUD.lua"))
 
-local GAP = 1
+-- The rows overlap by the bar art's transparent margin above and below, so their rims sit 2 apart.
+local function Margin(height)
+	return height * (29 - 22) / 2 / 29
+end
+local GAP = 2 - 2 * Margin(18)
 local UIParent = {}
 
 local FontString = {}
@@ -141,7 +146,7 @@ local function frame()
 end
 
 local features, settings = {}, {}
-local db = { hudUnlock = false, hudWidth = 420, hudScale = 100 }
+local db = { hudUnlock = false, hudWidth = 360, hudScale = 100 }
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -158,6 +163,7 @@ local ns = {
 		settings[key] = fn
 	end,
 	db = db,
+	Art = { Margin = Margin },
 }
 local env = {
 	CreateFrame = frame,
@@ -172,19 +178,19 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local HUD = ns.HUD
 
 assert(features.hudUnlock.default == false, "Unlock starts off")
-assert(features.hudWidth.default == 420 and features.hudWidth.kind == "number", "Width defaults to 420")
+assert(features.hudWidth.default == 360 and features.hudWidth.kind == "number", "Width defaults to 360")
 assert(features.hudWidth.min == 240 and features.hudWidth.max == 600, "the width slider runs 240 to 600")
 assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
 assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
 
 -- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
-assert(HUD.Block.width == 420, "the default width")
-assert(HUD.BAR_HEIGHT == 24, "one 24-high bar shared by the swing bars, the threat bar, the strip and the preview")
+assert(HUD.Block.width == 360, "the default width")
+assert(HUD.BAR_HEIGHT == 18, "one 18-high bar shared by the swing bars, the threat bar, the strip and the preview")
 assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
 
--- Rows stack from the top, 5 apart, and a hidden row frees its place.
+-- Rows stack from the top, GAP apart, and a hidden row frees its place.
 local a, b, c = frame(), frame(), frame()
 for _, row in ipairs({ a, b, c }) do
 	row:SetHeight(15)
@@ -195,7 +201,7 @@ HUD.Add("b", b, 2)
 HUD.Add("c", c, 3)
 a:Show()
 c:Show()
-assert(a.point[5] == 0 and c.point[5] == -(15 + GAP), "the visible rows stack 1 apart")
+assert(a.point[5] == 0 and c.point[5] == -(15 + GAP), "the visible rows overlap by the art's margins")
 assert(HUD.Block.height == 15 + GAP + 15, "the block is as tall as its visible rows")
 assert(HUD.Block.shown, "the block shows with a row")
 b:Show()
@@ -271,6 +277,7 @@ local secondNs = {
 	end,
 	OnSettingChanged = function() end,
 	db = secondDb,
+	Art = { Margin = Margin },
 }
 local secondEnv = {
 	CreateFrame = secondFrame,

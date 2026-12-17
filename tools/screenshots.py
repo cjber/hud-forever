@@ -53,7 +53,6 @@ def colour(path, before):
 
 
 WIDTH = constants("UI/HUD.lua", "DEFAULT_WIDTH")
-GAP = constants("UI/HUD.lua", "GAP")
 BAR_HEIGHT = constants("UI/HUD.lua", "BAR_HEIGHT")
 FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET = constants("UI/Art.lua", "FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET")
 RIM_HEIGHT = constants("UI/Art.lua", "RIM_HEIGHT")
@@ -108,6 +107,10 @@ THREAT_STATES = [
 def margin(height):
     """UI/Art.lua Art.Margin: the clear space the frame's atlas leaves around its visible rim."""
     return height * (FRAME_HEIGHT - RIM_HEIGHT) / 2 / FRAME_HEIGHT
+
+
+# UI/HUD.lua GAP: rows overlap by the art's margins so their rims sit ROW_GAP apart.
+GAP = constants("UI/HUD.lua", "ROW_GAP") - 2 * margin(BAR_HEIGHT)
 
 
 def stat_bar(ui, canvas, x, y, width, height, fraction, tint):
