@@ -56,6 +56,8 @@ WIDTH = constants("UI/HUD.lua", "DEFAULT_WIDTH")
 BAR_HEIGHT = constants("UI/HUD.lua", "BAR_HEIGHT")
 FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET = constants("UI/Art.lua", "FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET")
 RIM_HEIGHT = constants("UI/Art.lua", "RIM_HEIGHT")
+# UI/Art.lua Art.END_MARGIN: the frame's ends are native-width slices, so their transparent margin is fixed.
+END_MARGIN = (FRAME_HEIGHT - RIM_HEIGHT) / 2
 TEXT_INSET = constants("UI/SwingBars.lua", "TEXT_INSET")
 OUT_OF_RANGE = constants("UI/SwingBars.lua", "OUT_R, OUT_G, OUT_B")
 SWING_GREY = constants("UI/SwingBars.lua", "GREY_R, GREY_G, GREY_B")
@@ -153,10 +155,12 @@ def swing_bar(ui, canvas, y, label, state):
 
 
 def range_strip(ui, canvas, x, y, names, band):
-    width = (WIDTH - (len(names) - 1) * SEGMENT_GAP) / len(names)
+    # UI/RangeStrip.lua Layout: neighbours overlap by the art's transparent ends.
+    gap = SEGMENT_GAP - 2 * END_MARGIN
+    width = (WIDTH - (len(names) - 1) * gap) / len(names)
     inset = margin(SEGMENT_HEIGHT) + SEGMENT_TEXT_INSET
     for index, name in enumerate(names):
-        left, lit = x + index * (width + SEGMENT_GAP), name == band
+        left, lit = x + index * (width + gap), name == band
         stat_bar(ui, canvas, left, y, width, SEGMENT_HEIGHT, int(lit), BANDS.get(name, SPELL))
         font = replace(FONTS["GameFontHighlightSmall"], color=WHITE if lit else UNLIT)
         canvas.text(left + inset, y, name, font, box_height=SEGMENT_HEIGHT, justify="CENTER", width=width - 2 * inset)

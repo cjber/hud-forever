@@ -55,8 +55,8 @@ local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: equal segments as tall as the HUD's bars, 2-wide gaps, and a 12-high band label under them,
--- room for the game's small font.
+-- The strip's shape: equal segments as tall as the HUD's bars, their visible ends SEGMENT_GAP apart, and a 12-high
+-- band label under them, room for the game's small font.
 local LABEL_HEIGHT, SEGMENT_GAP = 12, 2
 local SEGMENT_HEIGHT = ns.HUD.BAR_HEIGHT
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
@@ -540,9 +540,11 @@ ns.Init(function()
 		local segmentHeight, height = Geometry()
 		strip:SetHeight(height)
 		local margin = ns.Art.Margin(segmentHeight)
-		local segmentWidth = (width - (#shown - 1) * SEGMENT_GAP) / #shown
+		-- Neighbours overlap by the art's transparent ends, so their visible ends sit SEGMENT_GAP apart.
+		local gap = SEGMENT_GAP - 2 * ns.Art.END_MARGIN
+		local segmentWidth = (width - (#shown - 1) * gap) / #shown
 		for index, widget in ipairs(shown) do
-			local left = (index - 1) * (segmentWidth + SEGMENT_GAP)
+			local left = (index - 1) * (segmentWidth + gap)
 			ns.Art.Place(widget.bar, left, 0, segmentWidth, segmentHeight, widget.fraction)
 			-- The name takes the whole visible rim, SEGMENT_TEXT_INSET clear at each end.
 			widget.text:ClearAllPoints()
