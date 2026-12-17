@@ -16,17 +16,21 @@ HUD Forever puts your swing timers and a range strip in one block where the game
 - A band is named only when the game's range answers leave one possible band. Otherwise the possible segments light faintly and no name shows.
 - In some places the game keeps threat hidden from addons. The threat bar then shows a grey question mark, and the pull warning stays quiet.
 
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/swingbars.png" width="528" alt="A warrior's main hand and off hand swing bars filling, with the Melee segment lit yellow and Melee named under the strip"></p>
+
+Preview: a warrior with two weapons in melee. Each swing fills its bar, and the strip lights the reach your target is in.
+
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png" width="760" alt="A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far"></p>
 
-Four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
+Preview: four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png" width="640" alt="The range strip for every class, from melee to each class's longest reach"></p>
 
-Each class lists the reaches of the attacks it knows, from melee to its longest.
+Preview: each class lists the reaches of the attacks it knows, from melee to its longest.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png" width="640" alt="The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark"></p>
 
-The threat bar is off by default. It turns orange from 80 percent.
+Preview: the threat bar is off by default. It turns orange from 80 percent.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/settings.png" width="640" alt="The HUD Forever page under Options, AddOns, with Unlock, width and scale, a box for each bar, the range strip options, Pull warning and Reset position"></p>
 
@@ -36,7 +40,7 @@ Every option sits on one page in the game's settings. The line at the bottom sho
 
 With Unlock on and no fight going, the block shows as a dark box you can drag by its handle.
 
-The settings and Unlock images are captures from the game client. The first three are previews drawn from the game's own bar art at the addon's sizes and colours, because the states they show need a fight the capture setup does not run.
+The settings and Unlock images are captures from the game client. The previews are drawn from the game's own bar art, fonts and the addon's sizes and colours, not captured in a fight.
 
 ## Features
 
