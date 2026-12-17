@@ -172,7 +172,7 @@ local function Load(class, knownSpells)
 		shown = false,
 		scripts = {},
 		scale = 1,
-		width = 480,
+		width = 420,
 		points = {},
 		textures = {},
 		masks = {},
@@ -225,6 +225,7 @@ local function Load(class, knownSpells)
 			return value
 		end,
 		HUD = {
+			BAR_HEIGHT = 24,
 			Block = {},
 			Layout = function() end,
 			Add = function(key, frame, order)
@@ -315,8 +316,8 @@ local function Load(class, knownSpells)
 		},
 		SwingTimerMainHandFrame = mainHand,
 		SwingTimerRangedFrame = ranged,
-		GameFontNormal = "GameFontNormal",
-		GameFontHighlight = "GameFontHighlight",
+		GameFontNormalSmall = "GameFontNormalSmall",
+		GameFontHighlightSmall = "GameFontHighlightSmall",
 		UIParent = {
 			GetEffectiveScale = function()
 				return uiScale
@@ -443,9 +444,9 @@ local function tick(harness)
 end
 
 -- The strip's default width and the gap between segments.
-local WIDTH, SEGMENT_GAP = 480, 3
--- The segments are 36 high and the band label row under them is 20.
-local SEGMENT_HEIGHT, LABEL = 36, 20
+local WIDTH, SEGMENT_GAP = 420, 2
+-- The segments are as tall as the HUD's 24-high bars and the band label row under them is 14.
+local SEGMENT_HEIGHT, LABEL = 24, 14
 -- The hunter's three segments, equal across the strip.
 local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
 
@@ -942,7 +943,7 @@ assert(#hunter.textures == 6, "two textures per segment, with no icons")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
 -- Every bar starts at its segment's left and takes the whole segment. The name keeps 3 clear inside the visible rim.
-assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 36-high segments")
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 24-high segments")
 assert(melee.bg.points[1][4] == 0, "Melee's bar starts at the strip's left")
 assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Dead zone starts after the gap")
 assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Auto Shot starts after it")
@@ -956,7 +957,7 @@ assert(
 	"the name ends 3 inside the visible rim"
 )
 assert(math.abs(meleeName.points[2][4] - meleeName.points[1][4] - TEXT_WIDTH) < 1e-9, "the name gets the visible rim")
-assert(meleeName.fontObject == "GameFontHighlight", "the name uses the game's highlight font")
+assert(meleeName.fontObject == "GameFontHighlightSmall", "the name uses the game's small highlight font")
 assert(meleeName.justifyV == "MIDDLE", "the name is centred vertically on the bar")
 
 -- Auto Shot reaches: its band is named by the spell while the ticker keeps running.

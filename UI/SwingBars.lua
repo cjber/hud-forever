@@ -14,7 +14,7 @@ local L = ns.L
 -- grey with red text; a nil range answer means no check was made, never out of range.
 
 local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
-local TEXT_INSET = 6
+local TEXT_INSET = 4
 -- The frame's atlas leaves a transparent margin before its visible rim: text starts past the rim, as the range strip's
 -- names do.
 local TEXT_EDGE = TEXT_INSET + ns.Art.Margin(BAR_HEIGHT)
@@ -341,13 +341,13 @@ local function MakeBar(key, swingType, label, colour, order)
 	frame:SetHeight(BAR_HEIGHT)
 	local art = ns.Art.Bar(frame)
 	local text = frame:CreateFontString(nil, "OVERLAY")
-	text:SetFontObject(GameFontHighlight)
+	text:SetFontObject(GameFontHighlightSmall)
 	text:SetJustifyH("LEFT")
 	text:SetJustifyV("MIDDLE")
 	text:SetPoint("LEFT", frame, "LEFT", TEXT_EDGE, 0)
 	text:SetText(label)
 	local time = frame:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GameFontHighlight)
+	time:SetFontObject(GameFontHighlightSmall)
 	time:SetJustifyH("RIGHT")
 	time:SetJustifyV("MIDDLE")
 	time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_EDGE, 0)

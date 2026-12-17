@@ -78,7 +78,7 @@ scenario("a hunter's reach bands come from the client's answers", function(sim)
 	assert(#bands == 1 and bands[1] == "autoshot", "the reach that answers names the band")
 
 	local strip = assert(ns.HUD.Row("rangeStrip"), "the strip is a row of the HUD block")
-	assert(ns.HUD.Block:GetWidth() == 480, "the block is the default 480 wide")
+	assert(ns.HUD.Block:GetWidth() == 420, "the block is the default 420 wide")
 	assert(strip:GetHeight() == 56, "36-high segments and a 20-high band label")
 	local texts = Texts(strip)
 	assert(#texts == 4, "the band label and three segment names")

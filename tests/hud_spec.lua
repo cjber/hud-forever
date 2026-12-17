@@ -2,7 +2,7 @@
 -- bottom centre; width and scale are saved; Unlock shows a handle and a drag saves the spot; Reset restores it.
 local CHUNK = assert(loadfile("UI/HUD.lua"))
 
-local GAP = 5
+local GAP = 1
 local UIParent = {}
 
 local FontString = {}
@@ -141,7 +141,7 @@ local function frame()
 end
 
 local features, settings = {}, {}
-local db = { hudUnlock = false, hudWidth = 480, hudScale = 100 }
+local db = { hudUnlock = false, hudWidth = 420, hudScale = 100 }
 local ns = {
 	L = setmetatable({}, {
 		__index = function(_, key)
@@ -172,14 +172,14 @@ setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
 local HUD = ns.HUD
 
 assert(features.hudUnlock.default == false, "Unlock starts off")
-assert(features.hudWidth.default == 480 and features.hudWidth.kind == "number", "Width defaults to 480")
+assert(features.hudWidth.default == 420 and features.hudWidth.kind == "number", "Width defaults to 420")
 assert(features.hudWidth.min == 240 and features.hudWidth.max == 600, "the width slider runs 240 to 600")
 assert(features.hudScale.default == 100 and features.hudScale.min == 50 and features.hudScale.max == 200)
 assert(HUD.Block == frames[1] and frames[2].width == 120, "the block and its drag handle")
 
 -- The default spot: the lowest of the game's three timer anchors, 400 from UIParent's bottom.
-assert(HUD.Block.width == 480, "the default width")
-assert(HUD.BAR_HEIGHT == 40, "one 40-high bar shared by the swing bars, the threat bar and the preview")
+assert(HUD.Block.width == 420, "the default width")
+assert(HUD.BAR_HEIGHT == 24, "one 24-high bar shared by the swing bars, the threat bar, the strip and the preview")
 assert(HUD.Block.scale == 1, "the default scale")
 local point = HUD.Block.point
 assert(point[1] == "BOTTOM" and point[2] == UIParent and point[3] == "BOTTOM" and point[5] == 400)
@@ -195,7 +195,7 @@ HUD.Add("b", b, 2)
 HUD.Add("c", c, 3)
 a:Show()
 c:Show()
-assert(a.point[5] == 0 and c.point[5] == -(15 + GAP), "the visible rows stack 5 apart")
+assert(a.point[5] == 0 and c.point[5] == -(15 + GAP), "the visible rows stack 1 apart")
 assert(HUD.Block.height == 15 + GAP + 15, "the block is as tall as its visible rows")
 assert(HUD.Block.shown, "the block shows with a row")
 b:Show()
@@ -208,9 +208,9 @@ c:Hide()
 assert(not HUD.Block.shown, "no rows, no block")
 
 -- Width and scale sliders apply at once.
-db.hudWidth = 420
+db.hudWidth = 360
 settings.hudWidth()
-assert(HUD.Block.width == 420, "the width slider resizes the block")
+assert(HUD.Block.width == 360, "the width slider resizes the block")
 db.hudScale = 150
 settings.hudScale()
 assert(HUD.Block.scale == 1.5, "the scale slider scales the block")

@@ -55,8 +55,10 @@ local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: equal segments across the width, 3-wide gaps, and a 20-high band label under them.
-local LABEL_HEIGHT, SEGMENT_HEIGHT, SEGMENT_GAP = 20, 36, 3
+-- The strip's shape: equal segments as tall as the HUD's bars, 2-wide gaps, and a 14-high band label under them,
+-- room for the game's small font.
+local LABEL_HEIGHT, SEGMENT_GAP = 14, 2
+local SEGMENT_HEIGHT = ns.HUD.BAR_HEIGHT
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
 
@@ -460,10 +462,10 @@ ns.Init(function()
 	strip:Hide()
 	ns.HUD.Add(KEY, strip, 10)
 
-	-- The game's own font objects, as its swing timers use: they carry the font this locale can render, and its
+	-- The game's own small font objects, as its swing timers use: they carry the font this locale can render, and its
 	-- shadow, so no glyph comes out missing. The band label is a row under the segments.
 	local label = strip:CreateFontString(nil, "OVERLAY")
-	label:SetFontObject(GameFontNormal)
+	label:SetFontObject(GameFontNormalSmall)
 	label:SetJustifyH("CENTER")
 	label:SetJustifyV("MIDDLE")
 	label:SetPoint("BOTTOMLEFT", strip, "BOTTOMLEFT", 0, 0)
@@ -488,7 +490,7 @@ ns.Init(function()
 			return widget
 		end
 		local text = strip:CreateFontString(nil, "OVERLAY")
-		text:SetFontObject(GameFontHighlight)
+		text:SetFontObject(GameFontHighlightSmall)
 		text:SetJustifyH("CENTER")
 		text:SetJustifyV("MIDDLE")
 		text:SetTextColor(UNLIT_R, UNLIT_G, UNLIT_B)
@@ -520,7 +522,7 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: equal segments, and a 20-high band label under them only while the label option is on.
+	-- The strip's two rows: equal segments, and a 14-high band label under them only while the label option is on.
 	---@return number segmentHeight
 	---@return number height
 	local function Geometry()

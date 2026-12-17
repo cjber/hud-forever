@@ -106,7 +106,7 @@ local ns = {
 	end,
 	HUD = {
 		Block = {},
-		BAR_HEIGHT = 40,
+		BAR_HEIGHT = 24,
 		Layout = function() end,
 		Add = function(key, element, order)
 			row = { key = key, frame = element, order = order }
@@ -181,7 +181,7 @@ local env = {
 			return secret
 		end,
 	},
-	GameFontHighlight = "GameFontHighlight",
+	GameFontHighlightSmall = "GameFontHighlightSmall",
 	CreateFrame = function()
 		return frame
 	end,
@@ -220,9 +220,9 @@ local function White(colour)
 	return colour[1] == 1 and colour[2] == 1 and colour[3] == 1
 end
 
--- The label and value start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(40), as the range
+-- The label and value start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(24), as the range
 -- strip adds its own margin.
-local TEXT_EDGE = 6 + 40 * 7 / 58
+local TEXT_EDGE = 4 + 24 * 7 / 58
 assert(math.abs(label.points[1][4] - TEXT_EDGE) < 1e-9, "the label sits clear of the rim")
 assert(math.abs(time.points[1][4] + TEXT_EDGE) < 1e-9, "the value sits clear of the rim")
 

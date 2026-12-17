@@ -141,7 +141,7 @@ local function Load(class, speeds)
 		},
 		HUD = {
 			Block = {},
-			BAR_HEIGHT = 40,
+			BAR_HEIGHT = 24,
 			Layout = function() end,
 			Add = function(key, row, order)
 				rows[#rows + 1] = { key = key, frame = row, order = order }
@@ -202,7 +202,7 @@ local function Load(class, speeds)
 				return range[swingType]
 			end,
 		},
-		GameFontHighlight = "GameFontHighlight",
+		GameFontHighlightSmall = "GameFontHighlightSmall",
 		CreateFrame = function()
 			return frame()
 		end,
@@ -266,13 +266,13 @@ assert(orderOf(warrior, "swingRanged") == 3, "then ranged")
 local main = warrior.bar("swingMainHand")
 local off = warrior.bar("swingOffHand")
 local ranged = warrior.bar("swingRanged")
-assert(main.height == 40, "a bar is 40 high")
+assert(main.height == 24, "a bar is 24 high")
 assert(main.fontStrings[1].string == "Main Hand", "the label sits left")
 assert(main.fontStrings[1].justifyH == "LEFT", "left aligned")
 assert(main.fontStrings[2].justifyH == "RIGHT", "the time sits right")
--- The label and time start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(40), as the range
+-- The label and time start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(24), as the range
 -- strip adds its own margin.
-local TEXT_EDGE = 6 + 40 * 7 / 58
+local TEXT_EDGE = 4 + 24 * 7 / 58
 assert(math.abs(main.fontStrings[1].points[1][4] - TEXT_EDGE) < 1e-9, "the label sits clear of the rim")
 assert(math.abs(main.fontStrings[2].points[1][4] + TEXT_EDGE) < 1e-9, "the time sits clear of the rim")
 

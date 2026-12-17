@@ -8,7 +8,7 @@ local L = ns.L
 
 local KEY = "threatBar"
 local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
-local TEXT_INSET = 6
+local TEXT_INSET = 4
 -- The frame's atlas leaves a transparent margin before its visible rim: text starts past the rim, as the range strip's
 -- names do.
 local TEXT_EDGE = TEXT_INSET + ns.Art.Margin(BAR_HEIGHT)
@@ -35,13 +35,13 @@ frame:Hide()
 local art = ns.Art.Bar(frame)
 
 local label = frame:CreateFontString(nil, "OVERLAY")
-label:SetFontObject(GameFontHighlight)
+label:SetFontObject(GameFontHighlightSmall)
 label:SetJustifyH("LEFT")
 label:SetJustifyV("MIDDLE")
 label:SetPoint("LEFT", frame, "LEFT", TEXT_EDGE, 0)
 
 local time = frame:CreateFontString(nil, "OVERLAY")
-time:SetFontObject(GameFontHighlight)
+time:SetFontObject(GameFontHighlightSmall)
 time:SetJustifyH("RIGHT")
 time:SetJustifyV("MIDDLE")
 time:SetPoint("RIGHT", frame, "RIGHT", -TEXT_EDGE, 0)
