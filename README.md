@@ -1,60 +1,80 @@
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/media/icon-400.png" width="96" alt=""></p>
+
 <h1 align="center">HUD Forever</h1>
 
-<p align="center">Swing bars, the attacks that reach your target, and an optional threat bar in one combat HUD.</p>
+<p align="center">
+Swing bars, the attacks that reach your target, and an optional threat bar in one combat HUD for WoW: Forever.<br>
+<a href="https://github.com/cjber/hud-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/hud-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/cjber/hud-forever/releases/latest"><img src="https://img.shields.io/github/v/release/cjber/hud-forever" alt="Latest release"></a>
+<br><br><a href="https://github.com/sponsors/cjber"><img src="docs/github-sponsors-button.png" alt="Sponsor me on GitHub"></a> <a href="https://ko-fi.com/cjber"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a>
+</p>
 
-<p align="center"><a href="https://github.com/cjber/hud-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/hud-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+HUD Forever puts your swing timers and a range strip in one block where the game's swing timers sit. The strip shows whether your target is in melee, in the dead zone or in range of your ranged attacks, and names the band it stands in. A threat bar and a pull warning are there for group play.
 
-![A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
+## Known limitations
 
-The strip names the band your target stands in, lights the attack that reaches it, and sits with the swing bars in one block.
+- A band is named only when the game's range answers leave one possible band. Otherwise the possible segments light faintly and no name shows.
+- In some places the game keeps threat hidden from addons. The threat bar then shows a grey question mark, and the pull warning stays quiet.
 
-![The range strip for every class, from melee to each class's longest reach.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png" width="760" alt="A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far"></p>
 
-Each class gets its own reaches, so the strip follows the attacks you have learned.
+Four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
 
-![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark.](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png" width="640" alt="The range strip for every class, from melee to each class's longest reach"></p>
+
+Each class lists the reaches of the attacks it knows, from melee to its longest.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png" width="640" alt="The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark"></p>
 
 The threat bar is off by default. It turns orange from 80 percent.
 
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/settings.png" width="640" alt="The HUD Forever page under Options, AddOns, with Unlock, width and scale, a box for each bar, the range strip options, Pull warning and Reset position"></p>
+
+Every option sits on one page in the game's settings. The line at the bottom shows while the game's own swing timers are still on screen.
+
+<p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/unlock.png" width="640" alt="The unlocked HUD in Stormwind: a dark box the size of the block above the action bars, with Drag to move over it"></p>
+
+With Unlock on and no fight going, the block shows as a dark box you can drag by its handle.
+
+The settings and Unlock images are captures from the game client. The first three are previews drawn from the game's own bar art at the addon's sizes and colours, because the states they show need a fight the capture setup does not run.
+
 ## Features
 
-- **Swing bars.** Main hand, off hand and ranged, each with its own option. They show in combat and restart from the client's swing event; a weapon swap restarts a running swing at the equipped speed. A swing that cannot reach your target goes grey with red text.
-- **One block.** The swing bars, range strip and optional threat bar stack with a 5 gap. Unlock shows a drag handle and dragging saves the spot, Reset position puts it back, and width and scale sliders change the whole block. It starts where the game's swing timers sit.
-- **Reach bands.** At most three segments: Melee, the dead zone a minimum range leaves, and one ranged segment that lights when any attack reaches and names the reach you are in, from the client's own range answers.
-- **Show band label.** The band's name in its colour under the strip.
-- **Show segment names.** Each segment names its attack. With the band label off too, the strip is bars only.
-- **Threat bar.** Off by default. It shows your threat on your target, green below 80 percent and orange from 80, or Tanking at 100 percent. When the game keeps threat secret, it shows a grey bar with a question mark.
-- **Game swing timers.** HUD Forever never changes the game's swing timers or their setting. While your swing bars are on and the game's timers still show, the settings page says so and asks you to set Swing Timer to Hidden in Edit Mode, from the game menu.
-- **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It yields to Omen and ThreatClassic2 when either is loaded.
-- **Settings that carry over.** If you used the range strip or Pull warning in Tweaks Forever, those options are copied on first login. The strip itself stays on, since that is what you installed HUD Forever for.
+- **Swing bars.** Main hand, off hand and ranged, each with its own option. They show in combat, and a weapon swap restarts a running swing at the new weapon's speed.
+- **Range strip.** Up to three segments: Melee, the dead zone a minimum range leaves, and your ranged attacks. The segment that reaches your target lights up.
+- **Band label.** The band's name in its colour under the strip. Segment names can be turned off too, which leaves bars only.
+- **Threat bar.** Off by default. Your threat on your target, green below 80 percent, orange from 80, and Tanking at 100.
+- **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It stays quiet while Omen or ThreatClassic2 is loaded.
+- **Move and size it.** Unlock shows a drag handle above the block. Width and scale sliders change the whole block, and Reset position puts it back where the game's swing timers sit.
+- **Settings from Tweaks Forever.** If you used the range strip or Pull warning in Tweaks Forever, those options carry over on first login.
 
 ## Install
 
-1. Download the latest HUD Forever release from GitHub.
-2. Unpack the `HUDForever` folder into `World of Warcraft/_forever_/Interface/AddOns`.
-3. Restart the game or type `/reload`.
-
-ForeverCore is included in the download, so there is nothing else to install.
+Download the latest zip from [Releases](https://github.com/cjber/hud-forever/releases) and extract it into the WoW: Forever client's `Interface/AddOns/` folder (`_forever_` on the live client), so you end up with `AddOns/HUDForever/HUDForever.toc`. ForeverCore comes inside the zip.
 
 ## Usage
 
-Open the settings with `/hud` or `/hudforever`, then **Options → AddOns → HUD Forever**. The swing bars, range strip and Pull warning are on by default; the threat bar and Unlock are off.
+Type `/hud` or `/hudforever`, or open **Options > AddOns > HUD Forever**. The swing bars, range strip and Pull warning are on by default; the threat bar is off.
 
-- `/hud report` shows a report to copy into a bug report.
+- `/hud report` shows a report to paste into a bug report.
 - `/hud issue` opens a filled-in GitHub issue.
 - `/hud help` lists these commands.
 
-The swing bars show in combat. The strip appears whenever you can attack your target. A band is named only when the client's answers leave one possible band; otherwise the possible segments light faintly and no name is shown. To move the HUD, turn Unlock on, drag the handle above the block, then turn Unlock off. The game's own swing timers are left alone: if they are still visible, open Edit Mode from the game menu and set Swing Timer to Hidden.
+To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. HUD Forever leaves the game's own swing timers alone. If they still show next to yours, open Edit Mode from the game menu and set Swing Timer to Hidden; the settings page reminds you while both show.
+
+Translated into German, Spanish, French, Korean, Brazilian Portuguese, Russian and Chinese by machine. Corrections are welcome through the [translation form](https://github.com/cjber/hud-forever/issues/new?template=translation.yml).
 
 ## Works alongside
 
-Range check addons such as LibRangeCheck answer the same question in text. HUD Forever draws its own strip from the client's range answers and leaves those addons' output alone. Turn the threat bar or Pull warning off if Omen or ThreatClassic2 already does that job for you.
+Range check addons such as LibRangeCheck answer the same question in text, and HUD Forever leaves them alone. Turn the threat bar or Pull warning off if Omen or ThreatClassic2 already does that job for you.
 
 ## Development
 
-The addon requires ForeverCore and is built against the release in `tools/forever-core.txt`. Run `python3 tools/gate.py` for the local checks; `AGENTS.md` lists the layout and the rules.
+The addon is built against the ForeverCore release in `tools/forever-core.txt`. Run `python3 tools/gate.py` for the local checks; [AGENTS.md](AGENTS.md) lists the layout and rules.
 
 ## Credits
+
+Naming each attack's reach from the game's range answers was inspired by [LibRangeCheck](https://www.curseforge.com/wow/addons/librangecheck-3-0); no code was copied. [THIRD_PARTY.md](THIRD_PARTY.md) has the full list.
 
 <!-- forever-credits:start -->
 

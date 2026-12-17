@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>HUD Forever</title>
+  <defs>
+    <!-- Family palette: keep these four gradients unchanged in every addon. -->
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#3a2a1c"/>
+      <stop offset="1" stop-color="#120c08"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe7a1"/>
+      <stop offset="0.45" stop-color="#d9a441"/>
+      <stop offset="1" stop-color="#7a4f14"/>
+    </linearGradient>
+    <linearGradient id="emblem" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4c2"/>
+      <stop offset="0.5" stop-color="#f2c14e"/>
+      <stop offset="1" stop-color="#b3741c"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Frame and background: identical in every addon. -->
+  <rect x="6" y="6" width="244" height="244" rx="28" fill="url(#gold)"/>
+  <rect x="16" y="16" width="224" height="224" rx="20" fill="url(#bg)"/>
+
+  <!-- Emblem: a one-handed sword and an arrow crossed in an X. -->
+  <path d="M 86.3 52.6 L 76.0 62.8 L 211.8 198.6 L 203.0 199.0 L 202.6 207.8 L 66.8 72.0 L 56.6 82.3 L 41.7 37.7 Z M 181.4 186.6 L 181.0 209.6 L 152.7 181.3 L 153.1 158.3 Z M 162.3 149.1 L 185.3 148.7 L 213.6 177.0 L 190.6 177.4 Z M 77.8 157.2 L 182.4 56.8 L 214.3 37.7 L 195.2 69.6 L 94.8 174.2 Z M 49.9 192.9 L 75.3 167.5 L 84.5 176.7 L 59.1 202.1 Z M 56.6 157.2 L 55.9 150.9 L 60.8 145.9 L 67.2 146.6 L 105.4 184.8 L 106.1 191.2 L 101.1 196.1 L 94.8 195.4 Z M 60.8 203.2 A 12.0 12.0 0 1 1 36.8 203.2 A 12.0 12.0 0 1 1 60.8 203.2 Z" fill="#000" opacity="0.45" transform="translate(4 5)"/>
+  <path d="M 86.3 52.6 L 76.0 62.8 L 211.8 198.6 L 203.0 199.0 L 202.6 207.8 L 66.8 72.0 L 56.6 82.3 L 41.7 37.7 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 181.4 186.6 L 181.0 209.6 L 152.7 181.3 L 153.1 158.3 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 162.3 149.1 L 185.3 148.7 L 213.6 177.0 L 190.6 177.4 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 77.8 157.2 L 182.4 56.8 L 214.3 37.7 L 195.2 69.6 L 94.8 174.2 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 56.6 157.2 L 55.9 150.9 L 60.8 145.9 L 67.2 146.6 L 105.4 184.8 L 106.1 191.2 L 101.1 196.1 L 94.8 195.4 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 49.9 192.9 L 75.3 167.5 L 84.5 176.7 L 59.1 202.1 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 60.8 203.2 A 12.0 12.0 0 1 1 36.8 203.2 A 12.0 12.0 0 1 1 60.8 203.2 Z" fill="url(#emblem)" stroke="#5a360c" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 78.5 54.7 L 58.7 74.5 L 48.1 44.1 Z" fill="url(#shine)"/>
+  <path d="M 192.3 66.7 L 168.3 90.8 L 161.2 83.7 L 185.3 59.7 L 207.2 44.8 Z" fill="url(#shine)"/>
+</svg>
