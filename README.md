@@ -18,7 +18,7 @@ HUD Forever puts your swing timers and a range strip in one block where the game
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/swingbars.png" width="528" alt="A warrior's main hand and off hand swing bars filling, with the Melee segment lit yellow and Melee named under the strip"></p>
 
-Preview: a warrior with two weapons in melee. Each swing fills its bar, and the strip lights the reach your target is in.
+Preview: a warrior with two weapons in melee, at the narrowest Width setting. Each swing fills its bar, and the strip lights the reach your target is in.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png" width="760" alt="A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far"></p>
 
