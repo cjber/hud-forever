@@ -1,10 +1,10 @@
 {
-  "input_digest": "9efd93e4b8dcbc19ee66f9ad1d107ce79c7041b85fec461284a7ed460ab4f458",
-  "runtime_sha256": "9efd93e4b8dcbc19ee66f9ad1d107ce79c7041b85fec461284a7ed460ab4f458",
-  "candidate": "8fc866fc85dee8b75477f783acd1ce8898952eb390c4ac8c57308251eb4810fb",
-  "client_build": "1.60.1.71427 (Interface 16001)",
+  "input_digest": "1805e5046bbb0660ea4e1f2671ed1823263f2b3bc026591e239cd15d7d04ea83",
+  "runtime_sha256": "1805e5046bbb0660ea4e1f2671ed1823263f2b3bc026591e239cd15d7d04ea83",
+  "candidate": "d83bd46095c84b91d58f999e0c364a296bad8a4437343df9370fcc2fe62a415c",
+  "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "68089005d7752497d1ff1f1f1856d44835ba7534",
+  "source_commit": "461338ef13bb7a50ed6c2e8d256464cc1d0b59bf",
   "flows": [
     {
       "name": "settings",
@@ -23,12 +23,12 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/e794492cd4f578f7de14d90c56238541/raw/783d4e964b69d6feb0796fb5d998376b2777f94d/1-settings.png",
-      "sha256": "948154a13ec8711b9bf1f04327c35d37e0500cbbfb5e607f1cda476b225a70e3"
+      "url": "https://gist.githubusercontent.com/cjber/57a4f4082af50628f81a095c25996307/raw/63e3ca7c17b26d0788ddf889138a68af5f360448/1-settings.png",
+      "sha256": "7331eebe4b13e94b6abc9b0bd4fdfdf22ba166bc096c6323e05424874c2a5d07"
     },
     {
-      "url": "https://gist.githubusercontent.com/cjber/e794492cd4f578f7de14d90c56238541/raw/783d4e964b69d6feb0796fb5d998376b2777f94d/2-unlock.png",
-      "sha256": "f6c70d847587b2f96cfe11297f2a9cdd47b4037864b2f27f4cfa71cfbc5f8b98"
+      "url": "https://gist.githubusercontent.com/cjber/57a4f4082af50628f81a095c25996307/raw/63e3ca7c17b26d0788ddf889138a68af5f360448/2-unlock.png",
+      "sha256": "eb1e1d569f7e92011d98f2a03637dd703517f5a93664649c93c6a5d37d81c04e"
     }
   ]
 }
