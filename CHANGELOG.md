@@ -5,10 +5,16 @@ All notable changes to HUD Forever are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.3] - 2026-12-17
+## [1.0.0] - 2026-12-18
+
+<!-- discord-image: docs/screenshots/swingbars.png -->
 
 ### Changed
 
+- **The HUD is smaller and lighter.** It is 360 wide, with thinner bars and strip segments set 2 apart and the
+  game's small font, so a hunter's bars and range strip fit in about 61 high instead of 146. If you never moved the
+  Width slider, the HUD takes the new width on your next login; any other width you set is kept (a width of exactly
+  480 is read as the old default).
 - **HUD Forever has its own icon.** The addon list and the addon compartment show a gold crossed sword and arrow in
   the Forever family frame, so it is easy to tell apart from the game's spell icons.
 
