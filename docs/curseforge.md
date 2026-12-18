@@ -1,16 +1,20 @@
 HUD Forever puts your swing timers and a range strip in one block where the game's swing timers sit. The strip shows whether your target is in melee, in the dead zone or in range of your ranged attacks, and names the band it stands in. A threat bar and a pull warning are there for group play.
 
+![A warrior's main hand and off hand swing bars filling, with the Melee segment lit yellow and Melee named under the strip](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/swingbars.png)
+
+Preview: a warrior with two weapons in melee, at the narrowest Width setting. Each swing fills its bar, and the strip lights the reach your target is in.
+
 ![A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
 
-Four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
+Preview: four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
 
 ![The range strip for every class, from melee to each class's longest reach](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
 
-Each class lists the reaches of the attacks it knows, from melee to its longest.
+Preview: each class lists the reaches of the attacks it knows, from melee to its longest.
 
 ![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
 
-The threat bar is off by default. It turns orange from 80 percent.
+Preview: the threat bar is off by default. It turns orange from 80 percent.
 
 These images are generated previews of the HUD Forever UI.
 

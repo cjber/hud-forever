@@ -32,7 +32,7 @@ SOURCES = (
 )
 SCENES = {
     name: functools.partial(screens.files, ROOT, SOURCES)
-    for name in ("rangestrip.png", "rangestrip-classes.png", "threatbar.png")
+    for name in ("swingbars.png", "rangestrip.png", "rangestrip-classes.png", "threatbar.png")
 }
 # Client captures: each is stale once the source that lays out what it shows moves.
 SCENES["settings.png"] = functools.partial(

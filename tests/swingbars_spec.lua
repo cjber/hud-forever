@@ -141,7 +141,7 @@ local function Load(class, speeds)
 		},
 		HUD = {
 			Block = {},
-			BAR_HEIGHT = 24,
+			BAR_HEIGHT = 18,
 			Layout = function() end,
 			Add = function(key, row, order)
 				rows[#rows + 1] = { key = key, frame = row, order = order }
@@ -154,10 +154,8 @@ local function Load(class, speeds)
 		},
 	}
 	ns.Art = {
-		-- UI/Art.lua: the transparent margin the frame's atlas leaves around its visible rim.
-		Margin = function(height)
-			return height * (29 - 22) / 2 / 29
-		end,
+		-- UI/Art.lua: the frame's ends keep a 3.5-wide transparent margin at any height.
+		END_MARGIN = 3.5,
 		Bar = function(parent)
 			local bar = {
 				parent = parent,
@@ -266,13 +264,13 @@ assert(orderOf(warrior, "swingRanged") == 3, "then ranged")
 local main = warrior.bar("swingMainHand")
 local off = warrior.bar("swingOffHand")
 local ranged = warrior.bar("swingRanged")
-assert(main.height == 24, "a bar is 24 high")
+assert(main.height == 18, "a bar is 18 high")
 assert(main.fontStrings[1].string == "Main Hand", "the label sits left")
 assert(main.fontStrings[1].justifyH == "LEFT", "left aligned")
 assert(main.fontStrings[2].justifyH == "RIGHT", "the time sits right")
--- The label and time start TEXT_INSET past the bar art's visible rim: TEXT_INSET plus Art.Margin(24), as the range
--- strip adds its own margin.
-local TEXT_EDGE = 4 + 24 * 7 / 58
+-- The label and time start TEXT_INSET past the bar art's visible end: TEXT_INSET plus Art.END_MARGIN, as the range
+-- strip's names do.
+local TEXT_EDGE = 4 + 3.5
 assert(math.abs(main.fontStrings[1].points[1][4] - TEXT_EDGE) < 1e-9, "the label sits clear of the rim")
 assert(math.abs(main.fontStrings[2].points[1][4] + TEXT_EDGE) < 1e-9, "the time sits clear of the rim")
 

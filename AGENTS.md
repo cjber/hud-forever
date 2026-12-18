@@ -26,7 +26,7 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
 - `Core/Core.lua` has `ns.Feature`/`ns.On`/`ns.OnUnit`/`ns.Init`, the saved defaults, the addon conflicts and the
   one-time copy of the moved settings from Tweaks Forever. `UI/Settings.lua` lists every feature on the single HUD
   Forever page.
-- `UI/HUD.lua` is the one block: its rows, 1 gap, width and scale, Unlock drag handle, saved position and Reset.
+- `UI/HUD.lua` is the one block: its rows 2 apart, width and scale, Unlock drag handle, saved position and Reset.
   `UI/SwingBars.lua` is the main hand, off hand and ranged bars. `UI/RangeStrip.lua` is the strip and its three
   options, one row of the block. `UI/ThreatBar.lua` is the optional threat bar. `UI/RangeCheck.lua` shares
   `C_SwingTimer.EnableRangeCheck` between the strip and the bars. `UI/PullWarning.lua` is the pull warning.

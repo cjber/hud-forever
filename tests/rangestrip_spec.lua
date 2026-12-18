@@ -172,7 +172,7 @@ local function Load(class, knownSpells)
 		shown = false,
 		scripts = {},
 		scale = 1,
-		width = 420,
+		width = 360,
 		points = {},
 		textures = {},
 		masks = {},
@@ -225,7 +225,7 @@ local function Load(class, knownSpells)
 			return value
 		end,
 		HUD = {
-			BAR_HEIGHT = 24,
+			BAR_HEIGHT = 18,
 			Block = {},
 			Layout = function() end,
 			Add = function(key, frame, order)
@@ -444,11 +444,13 @@ local function tick(harness)
 end
 
 -- The strip's default width and the gap between segments.
-local WIDTH, SEGMENT_GAP = 420, 2
--- The segments are as tall as the HUD's 24-high bars and the band label row under them is 14.
-local SEGMENT_HEIGHT, LABEL = 24, 14
+local WIDTH, SEGMENT_GAP = 360, 2
+-- The segments are as tall as the HUD's 18-high bars and the band label row under them is 12.
+local SEGMENT_HEIGHT, LABEL = 18, 12
 -- The hunter's three segments, equal across the strip.
-local SEGMENT_WIDTH = (WIDTH - 2 * SEGMENT_GAP) / 3
+-- Neighbours overlap by the art's 3.5-wide transparent ends, so their visible ends sit SEGMENT_GAP apart.
+local STEP = SEGMENT_GAP - 2 * 3.5
+local SEGMENT_WIDTH = (WIDTH - 2 * STEP) / 3
 
 -- The nth shown segment's art, in the order the strip made it: the bar's frame and fill.
 local function art(harness, index)
@@ -464,7 +466,7 @@ end
 local hunter = Load("HUNTER", { [75] = true, [2973] = true })
 local M = hunter.model
 -- The bar frame's transparent margin. A name keeps SEGMENT_TEXT_INSET clear of the visible rim at each end.
-local MARGIN = hunter.art.Margin(SEGMENT_HEIGHT)
+local MARGIN = hunter.art.END_MARGIN
 local TEXT_INSET = 3
 local TEXT_WIDTH = SEGMENT_WIDTH - 2 * MARGIN - 2 * TEXT_INSET
 
@@ -943,10 +945,10 @@ assert(#hunter.textures == 6, "two textures per segment, with no icons")
 assert(#hunter.tickers == 1 and hunter.tickers[1].interval == 0.2, "a ticker runs while the strip shows")
 
 -- Every bar starts at its segment's left and takes the whole segment. The name keeps 3 clear inside the visible rim.
-assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 24-high segments")
+assert(hunter.strip.height == LABEL + SEGMENT_HEIGHT, "the label row under the 18-high segments")
 assert(melee.bg.points[1][4] == 0, "Melee's bar starts at the strip's left")
-assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Dead zone starts after the gap")
-assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + SEGMENT_GAP)) < 1e-9, "Auto Shot starts after it")
+assert(math.abs(dead.bg.points[1][4] - (SEGMENT_WIDTH + STEP)) < 1e-9, "Dead zone starts after the gap")
+assert(math.abs(shot.bg.points[1][4] - 2 * (SEGMENT_WIDTH + STEP)) < 1e-9, "Auto Shot starts after it")
 assert(math.abs(melee.bg.width - SEGMENT_WIDTH) < 1e-9, "Melee takes its whole segment")
 assert(math.abs(shot.bg.width - SEGMENT_WIDTH) < 1e-9, "Auto Shot takes its whole segment")
 assert(melee.bg.points[1][5] == 0, "the segments take the strip's top")

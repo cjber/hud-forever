@@ -30,8 +30,12 @@ ns.Art = Art
 local FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET = 29, 15, 6
 local RIM_HEIGHT = 22
 
--- The transparent margin the frame's atlas leaves around its visible rim at a bar `height` high: 3.5 at the native
--- 29. Art that lines up with the visible bar, rather than the frame, uses this.
+-- The frame's ends are slices the client draws at their native width, so the transparent margin at each end stays
+-- this wide at any bar height. Art that lines up with a bar's visible ends uses it.
+Art.END_MARGIN = (FRAME_HEIGHT - RIM_HEIGHT) / 2
+
+-- The transparent margin the frame's atlas leaves above and below its visible rim at a bar `height` high: 3.5 at the
+-- native 29, scaling with the height. Art that lines up with the visible bar, rather than the frame, uses this.
 ---@param height number
 ---@return number
 function Art.Margin(height)

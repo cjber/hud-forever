@@ -48,7 +48,7 @@ scenario("a save from before the compact HUD takes the new width unless the play
 	dofile("tests/sim/forever_core.lua").install(sim)
 	sim:login({ savedVariables = { HUDForeverDB = { hudWidth = 480 } } })
 	local ns = Namespace(sim)
-	assert(ns.db.hudWidth == 420 and ns.HUD.Block:GetWidth() == 420, "an untouched old width becomes the new default")
+	assert(ns.db.hudWidth == 360 and ns.HUD.Block:GetWidth() == 360, "an untouched old width becomes the new default")
 	assert(ns.db.compactDefaults == true, "the change is marked as done")
 	-- The player now picks the old width on the slider: a reload keeps it.
 	ns.db.hudWidth = 480

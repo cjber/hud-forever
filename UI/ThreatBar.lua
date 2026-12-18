@@ -11,7 +11,7 @@ local BAR_HEIGHT = ns.HUD.BAR_HEIGHT
 local TEXT_INSET = 4
 -- The frame's atlas leaves a transparent margin before its visible rim: text starts past the rim, as the range strip's
 -- names do.
-local TEXT_EDGE = TEXT_INSET + ns.Art.Margin(BAR_HEIGHT)
+local TEXT_EDGE = TEXT_INSET + ns.Art.END_MARGIN
 local GREEN_R, GREEN_G, GREEN_B = 0.25, 0.75, 0.25
 local ORANGE_R, ORANGE_G, ORANGE_B = 1, 0.5, 0
 local GREY_R, GREY_G, GREY_B = 0.5, 0.5, 0.5

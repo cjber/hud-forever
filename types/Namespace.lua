@@ -42,10 +42,13 @@
 ---@field Progress fun(bar: RFArtBar, fraction: number)
 ---@field Tint fun(bar: RFArtBar, r: number, g: number, b: number, a: number?)
 
+---@class RFHudRow
+---@field endsInText (fun(): boolean)? true while the row ends in a line of text instead of bar art
+
 ---@class RFHUD
 ---@field Block Frame
 ---@field Layout fun()
----@field Add fun(key: string, frame: Frame, order: number)
+---@field Add fun(key: string, frame: Frame, order: number, endsInText: (fun(): boolean)?)
 ---@field Row fun(key: string): Frame?
 ---@field ResetPosition fun()
 ---@field SetUnlocked fun(unlocked: boolean)

@@ -55,9 +55,9 @@ local SPELL_COLOUR = { SPELL_R, SPELL_G, SPELL_B }
 local UNLIT_R, UNLIT_G, UNLIT_B = 0.5, 0.5, 0.5
 local POSSIBLE_ALPHA = 0.35
 
--- The strip's shape: equal segments as tall as the HUD's bars, 2-wide gaps, and a 14-high band label under them,
--- room for the game's small font.
-local LABEL_HEIGHT, SEGMENT_GAP = 14, 2
+-- The strip's shape: equal segments as tall as the HUD's bars, their visible ends SEGMENT_GAP apart, and a 12-high
+-- band label under them, room for the game's small font.
+local LABEL_HEIGHT, SEGMENT_GAP = 12, 2
 local SEGMENT_HEIGHT = ns.HUD.BAR_HEIGHT
 -- Each segment name keeps 3 clear on either side, so the client's own truncation lands inside its segment.
 local SEGMENT_TEXT_INSET = 3
@@ -460,7 +460,10 @@ ns.Init(function()
 	strip:SetFrameLevel(10)
 	strip:SetHeight(LABEL_HEIGHT + SEGMENT_HEIGHT)
 	strip:Hide()
-	ns.HUD.Add(KEY, strip, 10)
+	-- With the band label on, the strip ends in its label, not bar art.
+	ns.HUD.Add(KEY, strip, 10, function()
+		return ns.Active(LABEL_KEY)
+	end)
 
 	-- The game's own small font objects, as its swing timers use: they carry the font this locale can render, and its
 	-- shadow, so no glyph comes out missing. The band label is a row under the segments.
@@ -522,7 +525,7 @@ ns.Init(function()
 	-- Reused on each update to collect the possible bands.
 	local bands = {}
 
-	-- The strip's two rows: equal segments, and a 14-high band label under them only while the label option is on.
+	-- The strip's two rows: equal segments, and a 12-high band label under them only while the label option is on.
 	---@return number segmentHeight
 	---@return number height
 	local function Geometry()
@@ -539,19 +542,20 @@ ns.Init(function()
 		end
 		local segmentHeight, height = Geometry()
 		strip:SetHeight(height)
-		local margin = ns.Art.Margin(segmentHeight)
-		local segmentWidth = (width - (#shown - 1) * SEGMENT_GAP) / #shown
+		-- Neighbours overlap by the art's transparent ends, so their visible ends sit SEGMENT_GAP apart.
+		local gap = SEGMENT_GAP - 2 * ns.Art.END_MARGIN
+		local segmentWidth = (width - (#shown - 1) * gap) / #shown
 		for index, widget in ipairs(shown) do
-			local left = (index - 1) * (segmentWidth + SEGMENT_GAP)
+			local left = (index - 1) * (segmentWidth + gap)
 			ns.Art.Place(widget.bar, left, 0, segmentWidth, segmentHeight, widget.fraction)
 			-- The name takes the whole visible rim, SEGMENT_TEXT_INSET clear at each end.
 			widget.text:ClearAllPoints()
-			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + margin + SEGMENT_TEXT_INSET, 0)
+			widget.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + ns.Art.END_MARGIN + SEGMENT_TEXT_INSET, 0)
 			widget.text:SetPoint(
 				"BOTTOMRIGHT",
 				strip,
 				"TOPLEFT",
-				left + segmentWidth - margin - SEGMENT_TEXT_INSET,
+				left + segmentWidth - ns.Art.END_MARGIN - SEGMENT_TEXT_INSET,
 				-segmentHeight
 			)
 		end

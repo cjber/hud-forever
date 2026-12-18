@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "screenshots"
 UI_ART_BUILD = "1.60.1.70124"
 MARGIN = 28
+# The lead is read as a thumbnail: a tight crop, drawn large.
+LEAD_MARGIN, LEAD_SCALE = 12, 4
 STATE_GAP = 24
 CLASS_WIDTH, CLASS_GAP = 110, 8
 WHITE = (1, 1, 1)
@@ -53,10 +55,12 @@ def colour(path, before):
 
 
 WIDTH = constants("UI/HUD.lua", "DEFAULT_WIDTH")
-GAP = constants("UI/HUD.lua", "GAP")
+MIN_WIDTH, _ = constants("UI/HUD.lua", "MIN_WIDTH, MAX_WIDTH")
 BAR_HEIGHT = constants("UI/HUD.lua", "BAR_HEIGHT")
 FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET = constants("UI/Art.lua", "FRAME_HEIGHT, FILL_HEIGHT, BAR_INSET")
 RIM_HEIGHT = constants("UI/Art.lua", "RIM_HEIGHT")
+# UI/Art.lua Art.END_MARGIN: the frame's ends are native-width slices, so their transparent margin is fixed.
+END_MARGIN = (FRAME_HEIGHT - RIM_HEIGHT) / 2
 TEXT_INSET = constants("UI/SwingBars.lua", "TEXT_INSET")
 OUT_OF_RANGE = constants("UI/SwingBars.lua", "OUT_R, OUT_G, OUT_B")
 SWING_GREY = constants("UI/SwingBars.lua", "GREY_R, GREY_G, GREY_B")
@@ -76,6 +80,9 @@ THREAT_GREEN = constants("UI/ThreatBar.lua", "GREEN_R, GREEN_G, GREEN_B")
 THREAT_ORANGE = constants("UI/ThreatBar.lua", "ORANGE_R, ORANGE_G, ORANGE_B")
 THREAT_GREY = constants("UI/ThreatBar.lua", "GREY_R, GREY_G, GREY_B")
 
+# A warrior with two weapons in melee: both swings running, (fraction, time left, out of range).
+WARRIOR = ("Melee", "Dead zone", "Charge")
+WARRIOR_BARS = [("Main Hand", (0.35, "1.7", False)), ("Off Hand", (0.7, "0.5", False))]
 # A hunter's bars, (fraction, time left, out of range) for the Ranged then the Main Hand swing, at each distance.
 HUNTER = ("Melee", "Dead zone", "Auto Shot")
 HUNTER_STATES = [
@@ -87,7 +94,7 @@ HUNTER_STATES = [
 # One row per class: the segments it shows and the band lit. The last segment names the reach the target is in, or the
 # longest one while no reach is.
 CLASSES = [
-    ("Warrior", (0.78, 0.61, 0.43), ("Melee", "Dead zone", "Charge"), "Charge"),
+    ("Warrior", (0.78, 0.61, 0.43), WARRIOR, "Charge"),
     ("Rogue", (1.0, 0.96, 0.41), ("Melee", "Dead zone", "Shoot Bow"), "Dead zone"),
     ("Hunter", (0.67, 0.83, 0.45), ("Melee", "Dead zone", "Auto Shot"), "Auto Shot"),
     ("Druid", (1.0, 0.49, 0.04), ("Melee", "Dead zone", "Wrath"), "Wrath"),
@@ -108,6 +115,10 @@ THREAT_STATES = [
 def margin(height):
     """UI/Art.lua Art.Margin: the clear space the frame's atlas leaves around its visible rim."""
     return height * (FRAME_HEIGHT - RIM_HEIGHT) / 2 / FRAME_HEIGHT
+
+
+# UI/HUD.lua GAP: rows overlap by the art's margins so their rims sit ROW_GAP apart.
+GAP = constants("UI/HUD.lua", "ROW_GAP") - 2 * margin(BAR_HEIGHT)
 
 
 def stat_bar(ui, canvas, x, y, width, height, fraction, tint):
@@ -136,11 +147,11 @@ def stat_bar(ui, canvas, x, y, width, height, fraction, tint):
 
 def text_bar(ui, canvas, y, label, value, fraction, tint, text, inset):
     """A HUD row with its label at the left and its value at the right, `inset` inside the visible rim."""
-    inset += margin(BAR_HEIGHT)
-    stat_bar(ui, canvas, 0, y, WIDTH, BAR_HEIGHT, fraction, tint)
+    inset += END_MARGIN
+    stat_bar(ui, canvas, 0, y, canvas.width, BAR_HEIGHT, fraction, tint)
     font = replace(FONTS["GameFontHighlightSmall"], color=text)
     canvas.text(inset, y, label, font, box_height=BAR_HEIGHT)
-    canvas.text(inset, y, value, font, box_height=BAR_HEIGHT, justify="RIGHT", width=WIDTH - 2 * inset)
+    canvas.text(inset, y, value, font, box_height=BAR_HEIGHT, justify="RIGHT", width=canvas.width - 2 * inset)
 
 
 def swing_bar(ui, canvas, y, label, state):
@@ -150,23 +161,33 @@ def swing_bar(ui, canvas, y, label, state):
 
 
 def range_strip(ui, canvas, x, y, names, band):
-    width = (WIDTH - (len(names) - 1) * SEGMENT_GAP) / len(names)
-    inset = margin(SEGMENT_HEIGHT) + SEGMENT_TEXT_INSET
+    """The strip and its band label, from `x` to the canvas's right edge."""
+    total = canvas.width - x
+    # UI/RangeStrip.lua Layout: neighbours overlap by the art's transparent ends.
+    gap = SEGMENT_GAP - 2 * END_MARGIN
+    width = (total - (len(names) - 1) * gap) / len(names)
+    inset = END_MARGIN + SEGMENT_TEXT_INSET
     for index, name in enumerate(names):
-        left, lit = x + index * (width + SEGMENT_GAP), name == band
+        left, lit = x + index * (width + gap), name == band
         stat_bar(ui, canvas, left, y, width, SEGMENT_HEIGHT, int(lit), BANDS.get(name, SPELL))
         font = replace(FONTS["GameFontHighlightSmall"], color=WHITE if lit else UNLIT)
         canvas.text(left + inset, y, name, font, box_height=SEGMENT_HEIGHT, justify="CENTER", width=width - 2 * inset)
     font = replace(FONTS["GameFontNormalSmall"], color=BANDS.get(band, SPELL))
-    canvas.text(x, y + SEGMENT_HEIGHT, band, font, box_height=LABEL_HEIGHT, justify="CENTER", width=WIDTH)
+    canvas.text(x, y + SEGMENT_HEIGHT, band, font, box_height=LABEL_HEIGHT, justify="CENTER", width=total)
+
+
+def swing_block(ui, width, bars, names, band):
+    """The block in a fight: a row per swing bar, then the strip."""
+    step = BAR_HEIGHT + GAP
+    canvas = ui.canvas(width, len(bars) * step + SEGMENT_HEIGHT + LABEL_HEIGHT)
+    for index, (label, state) in enumerate(bars):
+        swing_bar(ui, canvas, index * step, label, state)
+    range_strip(ui, canvas, 0, len(bars) * step, names, band)
+    return canvas
 
 
 def hunter_state(ui, band, ranged, main):
-    canvas = ui.canvas(WIDTH, 2 * (BAR_HEIGHT + GAP) + SEGMENT_HEIGHT + LABEL_HEIGHT)
-    swing_bar(ui, canvas, 0, "Ranged", ranged)
-    swing_bar(ui, canvas, BAR_HEIGHT + GAP, "Main Hand", main)
-    range_strip(ui, canvas, 0, 2 * (BAR_HEIGHT + GAP), HUNTER, band)
-    return canvas
+    return swing_block(ui, WIDTH, [("Ranged", ranged), ("Main Hand", main)], HUNTER, band)
 
 
 def threat_state(ui, label, value, fraction, tint, text):
@@ -192,6 +213,9 @@ def save(ui, name, canvases, columns, gap):
 
 
 def main():
+    large = Ui(build=UI_ART_BUILD, scale=LEAD_SCALE)
+    lead = swing_block(large, MIN_WIDTH, WARRIOR_BARS, WARRIOR, "Melee")
+    scene(large, [(lead, 0, 0)], LEAD_MARGIN).save(OUT / "swingbars.png")
     ui = Ui(build=UI_ART_BUILD, scale=2)
     save(ui, "rangestrip.png", [hunter_state(ui, *state) for state in HUNTER_STATES], 2, STATE_GAP)
     save(ui, "rangestrip-classes.png", [class_row(ui, *row) for row in CLASSES], 1, CLASS_GAP)
