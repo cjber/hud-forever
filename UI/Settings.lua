@@ -102,22 +102,21 @@ local function AddSetting(category, feature)
 	Settings.RegisterInitializer(category, initializer)
 end
 
-ns.Init(function()
-	local category = Settings.RegisterVerticalLayoutCategory(L["HUD Forever"])
-	for _, feature in ipairs(ns.features) do
-		AddSetting(category, feature)
-	end
-	local reset = Secure(CreateSettingsButtonInitializer)(L["HUD position"], L["Reset position"], function()
-		ns.HUD.ResetPosition()
-	end, L["Put the HUD back where it starts."], true)
-	Settings.RegisterInitializer(category, reset)
-	-- A prompt, never a button that opens Edit Mode: entering Edit Mode from addon code runs the game's layout of its
-	-- protected frames in our taint. The player opens it from the game menu.
-	local timers = Secure(CreateSettingsListSectionHeaderInitializer)(
-		L["Hide the game's swing timers in Edit Mode"],
-		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."]
+-- A row with a greyed-out (disabled) button, never one that opens Edit Mode: entering Edit Mode from addon code runs
+-- the game's layout of its protected frames in our taint. The player opens it from the game menu.
+---@param category SettingsCategoryMixin
+local function AddTimers(category)
+	local timers = Secure(CreateSettingsButtonInitializer)(
+		L["Game swing timers"],
+		L["Hide in Edit Mode"],
+		nil,
+		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."],
+		true
 	)
-	-- Under the gamepad interface no closure of ours goes to the row build (see Tooltip), so the prompt always shows.
+	-- Always disabled: the client's own nop returns nil, which its modify check reads as off, so no closure of ours
+	-- reaches the row build even under the gamepad interface.
+	Secure(timers.AddModifyPredicate)(timers, nop)
+	-- Under the gamepad interface no closure of ours goes to the row build (see Tooltip), so the row always shows.
 	if not InputUtil.IsGamepadUIEnabled() then
 		timers:AddShownPredicate(function()
 			local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
@@ -125,6 +124,20 @@ ns.Init(function()
 		end)
 	end
 	Settings.RegisterInitializer(category, timers)
+end
+
+ns.Init(function()
+	local category = Settings.RegisterVerticalLayoutCategory(L["HUD Forever"])
+	for _, feature in ipairs(ns.features) do
+		AddSetting(category, feature)
+		if feature.key == "swingRanged" then
+			AddTimers(category)
+		end
+	end
+	local reset = Secure(CreateSettingsButtonInitializer)(L["HUD position"], L["Reset position"], function()
+		ns.HUD.ResetPosition()
+	end, L["Put the HUD back where it starts."], true)
+	Settings.RegisterInitializer(category, reset)
 	Settings.RegisterAddOnCategory(category)
 
 	local function Open()

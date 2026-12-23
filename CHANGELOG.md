@@ -5,6 +5,14 @@ All notable changes to HUD Forever are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The settings page reads clearly about the game's swing timers.** The instruction to hide them in Edit Mode is now
+  a row with a greyed-out (disabled) button under the swing bar options, instead of an empty heading at the bottom of
+  the page. (cjber/hud-forever#58)
+
 ## [1.0.0] - 2026-12-18
 
 <!-- discord-image: docs/screenshots/swingbars.png -->
