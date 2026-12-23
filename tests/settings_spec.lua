@@ -1,5 +1,6 @@
--- UI/Settings.lua: the game swing timers prompt is a greyed button row under the three swing bar options, never a
--- section heading and never a button that opens Edit Mode; every row goes in through Settings.RegisterInitializer.
+-- UI/Settings.lua: the game swing timers prompt is a row with a greyed-out (disabled) button under the three swing bar
+-- options, never a section heading and never a button that opens Edit Mode; every row goes in through
+-- Settings.RegisterInitializer.
 local registered, headers, gamepad = {}, 0, false
 local function Layout(category)
 	category.AddInitializer = function()
@@ -232,6 +233,10 @@ local function CheckDesktop()
 	assert(index == threatIndex - 1, "and before threatBar")
 	assert(registered[#registered].initializer.name == "HUD position", "HUD position stays the last row")
 	assert(not timers:EvaluateModifyPredicates(), "it is disabled")
+	assert(
+		timers.modify and #timers.modify == 1 and timers.modify[1] == env.nop,
+		"its modify predicate is the client's own nop"
+	)
 	assert(timers.click == nil, "it has no click handler to open Edit Mode")
 	assert(
 		timers.tooltip == "The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode.",
@@ -257,6 +262,10 @@ local function CheckGamepad()
 	local timers = assert(Timers(), "the Game swing timers row is registered")
 	assert(timers.kind == "button" and timers.text == "Hide in Edit Mode")
 	assert(not timers:EvaluateModifyPredicates(), "it is disabled with the gamepad interface on")
+	assert(
+		timers.modify and #timers.modify == 1 and timers.modify[1] == env.nop,
+		"its modify predicate is the client's own nop with the gamepad interface on"
+	)
 	assert(timers.click == nil, "it has no click handler with the gamepad interface on")
 	assert(
 		timers.tooltip == "The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode.",

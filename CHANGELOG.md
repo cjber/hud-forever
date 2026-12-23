@@ -10,8 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **The settings page reads clearly about the game's swing timers.** The instruction to hide them in Edit Mode is now
-  a greyed row under the swing bar options, instead of an empty heading at the bottom of the page.
-  (cjber/hud-forever#58)
+  a row with a greyed-out (disabled) button under the swing bar options, instead of an empty heading at the bottom of
+  the page. (cjber/hud-forever#58)
 
 ## [1.0.0] - 2026-12-18
 

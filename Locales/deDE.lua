@@ -36,7 +36,7 @@ L["A bar for your ranged swing in combat. It shows only while you have a ranged 
 L["Drag to move"] = "Ziehen zum Verschieben" -- mt
 L["Game swing timers"] = "Schwung-Timer des Spiels" -- mt
 L["HUD position"] = "HUD-Position" -- mt
-L["Hide in Edit Mode"] = "Bearbeitungsmodus: Verborgen" -- mt
+L["Hide in Edit Mode"] = "Auf Verborgen stellen" -- mt
 L["Main Hand"] = "Haupthand" -- mt
 L["Main hand swing bar"] = "Schwungbalken Haupthand" -- mt
 L["Off Hand"] = "Nebenhand" -- mt

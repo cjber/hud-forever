@@ -102,8 +102,8 @@ local function AddSetting(category, feature)
 	Settings.RegisterInitializer(category, initializer)
 end
 
--- A greyed row, never a button that opens Edit Mode: entering Edit Mode from addon code runs the game's layout of
--- its protected frames in our taint. The player opens it from the game menu.
+-- A row with a greyed-out (disabled) button, never one that opens Edit Mode: entering Edit Mode from addon code runs
+-- the game's layout of its protected frames in our taint. The player opens it from the game menu.
 ---@param category SettingsCategoryMixin
 local function AddTimers(category)
 	local timers = Secure(CreateSettingsButtonInitializer)(
