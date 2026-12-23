@@ -1,34 +1,23 @@
 {
-  "input_digest": "f380c693b95e3ce91f6c27c70f8868f4926be29d45b93bf8f7a48db071aff088",
-  "runtime_sha256": "f380c693b95e3ce91f6c27c70f8868f4926be29d45b93bf8f7a48db071aff088",
-  "candidate": "28ccd63aeb7ca09d92cf84e9d745a76605334d0908e5be490f8c208dcf4f6b22",
-  "client_build": "1.60.1.71542 (Interface 16001)",
+  "input_digest": "27ada0fd1ce976c1d1a3d0c86c325344794603291e63148940daa98a5b2bd904",
+  "runtime_sha256": "27ada0fd1ce976c1d1a3d0c86c325344794603291e63148940daa98a5b2bd904",
+  "candidate": "b132e7b0849b6f488949baf670b203bf28a885a461a176872eba526ab6059368",
+  "client_build": "1.60.1.71619 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "4ea57920382f6e3d7e6a6a5a58de2205a3749871",
+  "source_commit": "b014a66f0683ba068ba2df3efc028ce0c7bda7a9",
   "flows": [
     {
       "name": "settings",
       "steps": [
-        "/hud"
-      ],
-      "result": "pass"
-    },
-    {
-      "name": "unlock",
-      "steps": [
-        "sha256:d430d4fe3263bdd818f38b5e89583c35811cfa76bfacdfdf8666c493abf1acf8 hud-unlock.lua"
+        "sha256:72d522b29789328d702790b8088ded40c63492c1b840154fba5b231cce2d4d54 settings-flow.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/84f4999f9edc703336e06b43b9d8a1a6/raw/6eebc2b557bcf09cdfba76239d5534af5f4b4be8/1-settings.png",
-      "sha256": "0baa86220d5a9461409c4e79e61626456101fc80eca27d9b0ae5a33c9995dc47"
-    },
-    {
-      "url": "https://gist.githubusercontent.com/cjber/84f4999f9edc703336e06b43b9d8a1a6/raw/6eebc2b557bcf09cdfba76239d5534af5f4b4be8/2-unlock.png",
-      "sha256": "be1990ed86176b1aaa248a7eb795b703aae4f3b93d2287f29335d4fb2bab94c1"
+      "url": "https://gist.githubusercontent.com/cjber/97e1693cfd523a1080fdefe1f26cc2a2/raw/028ff4e05da1cb633921dd1d83c81be7040cb71c/1-settings.png",
+      "sha256": "e4aee31149c08f48fe5edbc80bcc4292136c6a5bd1debd80d3d2699ba3dca3b1"
     }
   ]
 }
