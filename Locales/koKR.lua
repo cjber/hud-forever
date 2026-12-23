@@ -51,7 +51,7 @@ L["Shows which of your attacks reach your target, from melee out to your longest
 L["Tanking"] = "탱킹 중" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "HUD 블록의 크기이며 50에서 200퍼센트까지입니다." -- mt
 L["The HUD block's width, from 240 to 600."] = "HUD 블록의 너비이며 240에서 600까지입니다." -- mt
-L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "게임의 공격 타이머가 아직 켜져 있습니다: 편집 모드에서 공격 타이머를 숨김으로 설정하세요." -- mt
+L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."] = "게임 자체의 공격 타이머를 숨기려면 편집 모드에서 공격 타이머를 숨김으로 설정하세요." -- mt
 L["Threat"] = "위협" -- mt
 L["Threat bar"] = "위협 막대" -- mt
 L["Unlock"] = "잠금 해제" -- mt

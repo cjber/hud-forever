@@ -51,7 +51,7 @@ L["Shows which of your attacks reach your target, from melee out to your longest
 L["Tanking"] = "正在坦克" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "HUD 區塊的縮放，從 50 到 200%。" -- mt
 L["The HUD block's width, from 240 to 600."] = "HUD 區塊的寬度，從 240 到 600。" -- mt
-L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "遊戲的揮擊計時器仍處於開啟狀態：請在編輯模式中將揮擊計時器設為隱藏。" -- mt
+L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."] = "要隱藏遊戲自身的揮擊計時器，請在編輯模式中將揮擊計時器設為隱藏。" -- mt
 L["Threat"] = "威脅" -- mt
 L["Threat bar"] = "威脅條" -- mt
 L["Unlock"] = "解鎖" -- mt

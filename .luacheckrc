@@ -12,7 +12,6 @@ globals = {
 read_globals = {
 	"canaccessvalue",
 	"C_AddOns",
-	"C_CVar",
 	"C_Item",
 	"C_Secrets",
 	"C_Spell",

@@ -34,7 +34,7 @@ Preview: the threat bar is off by default. It turns orange from 80 percent.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/settings.png" width="640" alt="The HUD Forever page under Options, AddOns, with Unlock, width and scale, a box for each bar, the range strip options, Pull warning and Reset position"></p>
 
-Every option sits on one page in the game's settings. The Game swing timers row, with a greyed-out (disabled) button, shows only while the game's own swing timers are still on, as a reminder to hide them in Edit Mode.
+Every option sits on one page in the game's settings. The Game swing timers row is always on the page, with a greyed-out (disabled) button and a note on hiding the game's own timers in Edit Mode.
 
 <p align="center"><img src="https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/unlock.png" width="640" alt="The unlocked HUD in Stormwind: a dark box the size of the block above the action bars, with Drag to move over it"></p>
 
@@ -64,7 +64,7 @@ Type `/hud` or `/hudforever`, or open **Options > AddOns > HUD Forever**. The sw
 - `/hud issue` opens a filled-in GitHub issue.
 - `/hud help` lists these commands.
 
-To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. HUD Forever leaves the game's own swing timers alone. If they still show next to yours, open Edit Mode from the game menu and set Swing Timer to Hidden; the settings page reminds you while both show.
+To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. HUD Forever leaves the game's own swing timers alone. If they still show next to yours, open Edit Mode from the game menu and set Swing Timer to Hidden; the settings page reminds you.
 
 Translated into German, Spanish, French, Korean, Brazilian Portuguese, Russian and Chinese by machine. Corrections are welcome through the [translation form](https://github.com/cjber/hud-forever/issues/new?template=translation.yml).
 

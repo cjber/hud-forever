@@ -51,7 +51,7 @@ L["Shows which of your attacks reach your target, from melee out to your longest
 L["Tanking"] = "Tankt" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "Die Skalierung des HUD-Blocks, von 50 bis 200 Prozent." -- mt
 L["The HUD block's width, from 240 to 600."] = "Die Breite des HUD-Blocks, von 240 bis 600." -- mt
-L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "Die Schwung-Timer des Spiels sind noch an: Stellt den Schwung-Timer im Bearbeitungsmodus auf Verborgen." -- mt
+L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."] = "Um die Schwung-Timer des Spiels selbst auszublenden, stellt den Schwung-Timer im Bearbeitungsmodus auf Verborgen." -- mt
 L["Threat"] = "Bedrohung" -- mt
 L["Threat bar"] = "Bedrohungsbalken" -- mt
 L["Unlock"] = "Entsperren" -- mt

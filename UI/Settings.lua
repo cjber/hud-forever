@@ -110,19 +110,13 @@ local function AddTimers(category)
 		L["Game swing timers"],
 		L["Hide in Edit Mode"],
 		nil,
-		L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."],
+		L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."],
 		true
 	)
 	-- Always disabled: the client's own nop returns nil, which its modify check reads as off, so no closure of ours
-	-- reaches the row build even under the gamepad interface.
+	-- reaches the row build.
 	Secure(timers.AddModifyPredicate)(timers, nop)
-	-- Under the gamepad interface no closure of ours goes to the row build (see Tooltip), so the row always shows.
-	if not InputUtil.IsGamepadUIEnabled() then
-		timers:AddShownPredicate(function()
-			local bars = ns.Active("swingMainHand") or ns.Active("swingOffHand") or ns.Active("swingRanged")
-			return bars and ns.HUD.GameTimersShown()
-		end)
-	end
+	-- No shown predicate: the client reads it unprotected while opening the page, which taints the rest of the open.
 	Settings.RegisterInitializer(category, timers)
 end
 

@@ -51,7 +51,7 @@ L["Shows which of your attacks reach your target, from melee out to your longest
 L["Tanking"] = "Танкую" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "Масштаб блока HUD, от 50 до 200 процентов." -- mt
 L["The HUD block's width, from 240 to 600."] = "Ширина блока HUD, от 240 до 600." -- mt
-L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "Таймеры взмаха игры всё ещё включены: установите Таймер взмаха в положение Скрыт в режиме редактирования." -- mt
+L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."] = "Чтобы скрыть собственные таймеры взмаха игры, установите Таймер взмаха в положение Скрыт в режиме редактирования." -- mt
 L["Threat"] = "Угроза" -- mt
 L["Threat bar"] = "Полоса угрозы" -- mt
 L["Unlock"] = "Разблокировать" -- mt

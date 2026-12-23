@@ -51,7 +51,7 @@ L["Shows which of your attacks reach your target, from melee out to your longest
 L["Tanking"] = "Tankando" -- mt
 L["The HUD block's scale, from 50 to 200 percent."] = "A escala do bloco do HUD, de 50 a 200 por cento." -- mt
 L["The HUD block's width, from 240 to 600."] = "A largura do bloco do HUD, de 240 a 600." -- mt
-L["The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode."] = "Os temporizadores de golpe do jogo ainda estão ativos: defina o Temporizador de golpe como Oculto no modo de edição." -- mt
+L["To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode."] = "Para ocultar os temporizadores de golpe do próprio jogo, defina o Temporizador de golpe como Oculto no modo de edição." -- mt
 L["Threat"] = "Ameaça" -- mt
 L["Threat bar"] = "Barra de ameaça" -- mt
 L["Unlock"] = "Desbloquear" -- mt

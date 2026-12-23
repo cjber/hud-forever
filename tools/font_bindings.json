@@ -35,7 +35,7 @@
     },
     {
       "source": "UI/HUD.lua",
-      "sha256": "1a3fa566afa99ba3dcb4775c031416144d22fa841113993831bedf6aa482d31c",
+      "sha256": "410591ced725e262a688caced687b1523106364ac89136e0df6870d59f233800",
       "review": "Read handle, handleText and ns.Init. The drag handle's text explicitly SetFontObject(GameFontHighlightSmall) and SetText receives the L phrase Drag to move. SetUnlocked shows or hides the handle; it changes no font.",
       "bindings": [
         {
