@@ -40,7 +40,8 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
 ## Rules
 
 - Every settings row goes in through `Settings.RegisterInitializer` with the secure delegate; never
-  `Settings.CreateCheckbox` or `layout:AddInitializer` from addon code (the settings search reads them).
+  `Settings.CreateCheckbox` or `layout:AddInitializer` from addon code (the settings search reads them), and never
+  `AddShownPredicate` on a row (the client reads it unprotected while opening the page).
 - Every saved setting has a default in `ns.DEFAULTS`; a missing key reads as its default. The Tweaks Forever copy runs
   once, guarded by `importedFromTweaks`, and never overwrites a later change.
 - Never touch Blizzard's Lua state (WFA-38): no `hooksecurefunc(object, ...)`, replaced method or field written on a
@@ -70,6 +71,8 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   stays on, and later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`
 - In a group, the pull warning speaks once over the tank and stays silent while switched off:
   `tests/sim/pullwarning_scenario.lua`
+- The settings page opens from `/hud` without tainting the panel, on HUD Forever's page:
+  `tests/sim/settings_scenario.lua`
 
 ## Standards
 

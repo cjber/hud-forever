@@ -219,26 +219,6 @@ function HUD.SetUnlocked(unlocked)
 	HUD.Layout()
 end
 
--- Whether the game's swing timers are set to show, read the way the game decides it (SwingTimerMixin:ShouldBeShown,
--- Blizzard_SwingTimer/Blizzard_SwingTimer.lua:105-128): the showSwingTimer CVar on and a timer's Edit Mode
--- visibility not Hidden. Out of combat an In Combat timer is hidden but still set to show, so the frame's shown state
--- is not the answer. Read only: the block never shows, hides, moves or writes the game's timers, their CVar or their
--- Edit Mode setting.
----@return boolean
-function HUD.GameTimersShown()
-	if not (C_CVar and C_CVar.GetCVarBool and C_CVar.GetCVarBool("showSwingTimer")) then
-		return false
-	end
-	local hidden = Enum.EditModeSwingTimerVisibility and Enum.EditModeSwingTimerVisibility.Hidden
-	for _, name in ipairs({ "SwingTimerMainHandFrame", "SwingTimerOffHandFrame", "SwingTimerRangedFrame" }) do
-		local frame = _G[name]
-		if frame and frame.visibility ~= hidden then
-			return true
-		end
-	end
-	return false
-end
-
 handle:SetScript("OnDragStart", function()
 	block:StartMoving()
 end)

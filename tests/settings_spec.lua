@@ -1,6 +1,6 @@
--- UI/Settings.lua: the game swing timers prompt is a row with a greyed-out (disabled) button under the three swing bar
--- options, never a section heading and never a button that opens Edit Mode; every row goes in through
--- Settings.RegisterInitializer.
+-- UI/Settings.lua: the game swing timers row is always there with a greyed-out (disabled) button under the three swing
+-- bar options, never a section heading and never a button that opens Edit Mode; every row goes in through
+-- Settings.RegisterInitializer and none has a shown predicate.
 local registered, headers, gamepad = {}, 0, false
 local function Layout(category)
 	category.AddInitializer = function()
@@ -33,14 +33,6 @@ local function Initializer(kind, setting)
 			self.shown = {}
 		end
 		table.insert(self.shown, predicate)
-	end
-	function initializer:ShouldShow()
-		for _, predicate in ipairs(self.shown or {}) do
-			if not predicate() then
-				return false
-			end
-		end
-		return true
 	end
 	function initializer:Indent()
 		self.indented = true
@@ -141,7 +133,6 @@ local env = setmetatable({
 	end,
 }, { __index = _G })
 
-local timersShown = true
 local db = {
 	hudUnlock = false,
 	hudWidth = 360,
@@ -182,9 +173,6 @@ local ns = {
 	end,
 	HUD = {
 		ResetPosition = function() end,
-		GameTimersShown = function()
-			return timersShown
-		end,
 	},
 	core = {
 		Report = {
@@ -219,9 +207,16 @@ local function Timers()
 	end
 end
 
+local function NoShownPredicates()
+	for _, entry in ipairs(registered) do
+		assert(entry.initializer.shown == nil, "no registered row has a shown predicate")
+	end
+end
+
 local function CheckDesktop()
 	Load()
 	assert(headers == 0, "no section header is created")
+	NoShownPredicates()
 	local timers, index = Timers()
 	assert(timers, "a Game swing timers row is registered")
 	assert(timers.kind == "button", "it is the client's button row")
@@ -239,26 +234,17 @@ local function CheckDesktop()
 	)
 	assert(timers.click == nil, "it has no click handler to open Edit Mode")
 	assert(
-		timers.tooltip == "The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode.",
+		timers.tooltip == "To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode.",
 		"its tooltip is the full instruction"
 	)
-	db.swingMainHand, db.swingOffHand, db.swingRanged = true, true, true
-	timersShown = true
-	assert(timers:ShouldShow(), "shown with a swing bar active and the game timers on")
-	timersShown = false
-	assert(not timers:ShouldShow(), "hidden with the game timers off")
-	timersShown = true
-	db.swingMainHand, db.swingOffHand, db.swingRanged = false, false, false
-	assert(not timers:ShouldShow(), "hidden with all three swing bars off")
 end
 
 local function CheckGamepad()
 	gamepad = true
-	db.swingMainHand, db.swingOffHand, db.swingRanged = true, true, true
-	timersShown = true
 	Load()
 	gamepad = false
 	assert(headers == 0, "no section header is created")
+	NoShownPredicates()
 	local timers = assert(Timers(), "the Game swing timers row is registered")
 	assert(timers.kind == "button" and timers.text == "Hide in Edit Mode")
 	assert(not timers:EvaluateModifyPredicates(), "it is disabled with the gamepad interface on")
@@ -268,10 +254,9 @@ local function CheckGamepad()
 	)
 	assert(timers.click == nil, "it has no click handler with the gamepad interface on")
 	assert(
-		timers.tooltip == "The game's swing timers are still on: set Swing Timer to Hidden in Edit Mode.",
+		timers.tooltip == "To hide the game's own swing timers, set Swing Timer to Hidden in Edit Mode.",
 		"its tooltip is the full instruction with the gamepad interface on"
 	)
-	assert(timers.shown == nil, "under the gamepad interface it has no shown predicate")
 end
 
 CheckDesktop()

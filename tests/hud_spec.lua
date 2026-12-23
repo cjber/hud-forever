@@ -169,9 +169,6 @@ local env = {
 	CreateFrame = frame,
 	UIParent = UIParent,
 	GameFontHighlightSmall = "GameFontHighlightSmall",
-	SwingTimerMainHandFrame = nil,
-	SwingTimerOffHandFrame = nil,
-	SwingTimerRangedFrame = nil,
 }
 env._G = env
 setfenv(CHUNK, setmetatable(env, { __index = _G }))("HUDForever", ns)
@@ -313,28 +310,5 @@ assert(
 	"the saved spot, in UIParent units divided by the block's scale"
 )
 assert(Second.Block.movable and secondFrames[2].shown, "the saved unlocked state")
-
--- The game's timers count as on while the showSwingTimer CVar is on and a timer's Edit Mode visibility is not Hidden,
--- in or out of combat. They are read, never written.
-local HIDDEN, IN_COMBAT = 2, 1
-local cvar = true
-secondEnv.Enum = { EditModeSwingTimerVisibility = { Always = 0, InCombat = IN_COMBAT, Hidden = HIDDEN } }
-secondEnv.C_CVar = {
-	GetCVarBool = function(name)
-		assert(name == "showSwingTimer")
-		return cvar
-	end,
-}
-local main = { visibility = HIDDEN }
-secondEnv.SwingTimerMainHandFrame = main
-assert(not secondNs.HUD.GameTimersShown(), "a Hidden game timer")
-main.visibility = IN_COMBAT
-assert(secondNs.HUD.GameTimersShown(), "an In Combat timer counts out of combat")
-cvar = false
-assert(not secondNs.HUD.GameTimersShown(), "the CVar off hides them all")
-cvar = true
-main.visibility = HIDDEN
-secondEnv.SwingTimerRangedFrame = { visibility = IN_COMBAT }
-assert(secondNs.HUD.GameTimersShown(), "any sibling set to show")
 
 print("hud: ok")

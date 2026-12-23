@@ -52,7 +52,6 @@
 ---@field Row fun(key: string): Frame?
 ---@field ResetPosition fun()
 ---@field SetUnlocked fun(unlocked: boolean)
----@field GameTimersShown fun(): boolean
 
 ---@class RFRangeCheck
 ---@field Want fun(holder: string, swingType: integer, wanted: boolean)
