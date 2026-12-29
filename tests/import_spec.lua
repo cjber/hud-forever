@@ -4,7 +4,7 @@
 local CHUNK = assert(loadfile("Core/Core.lua"))
 local callbacks = {}
 
-local function Load(source, saved)
+local function Load(source, saved, retail)
 	local frames = {}
 	local ns = {
 		L = setmetatable({}, {
@@ -42,6 +42,9 @@ local function Load(source, saved)
 		TweaksForeverDB = source,
 		print = function() end,
 	}, { __index = _G })
+	if retail then
+		setfenv(assert(loadfile("Core/Retail.lua")), env)("HUDForever", ns)
+	end
 	setfenv(CHUNK, env)("HUDForever", ns)
 	local login = frames[#frames]
 	assert(login and login.OnEvent, "Core.lua registers a login frame")
@@ -102,8 +105,6 @@ end)
 callbacks[core.SettingVariable("hudUnlock")](451, { variable = "setting" }, true)
 assert(got == true, "OnSettingChanged hands the callback the value")
 
-print("import: ok")
-
 -- A save from before the compact HUD that still holds the old 480 width default takes the new one; a width the player
 -- chose stays, and once marked, a later 480 is the player's own.
 local old = Load(nil, { hudWidth = 480, hudScale = 100 })
@@ -115,3 +116,9 @@ local later = Load(nil, { hudWidth = 480, compactDefaults = true })
 assert(later.hudWidth == 480, "a 480 picked after the move is kept")
 local fresh = Load(nil, nil)
 assert(fresh.hudWidth == 360 and fresh.compactDefaults == true, "a new save starts at the new width, marked")
+
+local retail, client = Load({ pullWarning = false, rangeStripNames = false }, { hudWidth = 480 }, true)
+assert(client.isRetail and retail.hudWidth == 480 and not retail.compactDefaults)
+assert(retail.pullWarning and retail.rangeStripNames and not retail.importedFromTweaks)
+assert(retail.swingMainHand == nil and retail.swingOffHand == nil and retail.swingRanged == nil)
+print("import: Forever settings copied once, Retail settings independent")

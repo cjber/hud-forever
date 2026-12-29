@@ -1,38 +1,41 @@
-HUD Forever puts your swing timers and a range strip in one block where the game's swing timers sit. The strip shows whether your target is in melee, in the dead zone or in range of your ranged attacks, and names the band it stands in. A threat bar and a pull warning are there for group play.
+HUD Forever shows which attacks can reach your target and warns you when you risk pulling it away from your group. One download works on WoW Retail and WoW: Forever.
+
+On Retail, the strip lights up spells in your spellbook as you move into range. On Forever, it shows melee and ranged attacks alongside your swing timers.
 
 ![A warrior's main hand and off hand swing bars filling, with the Melee segment lit yellow and Melee named under the strip](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/swingbars.png)
 
-Preview: a warrior with two weapons in melee, at the narrowest Width setting. Each swing fills its bar, and the strip lights the reach your target is in.
+On Forever, a warrior in melee range can track both weapons at the narrowest width.
 
 ![A hunter's ranged and main hand swing bars with the range strip below, in melee, the dead zone, Auto Shot range and too far](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip.png)
 
-Preview: four ranges on one hunter: the lit segment and the label under it say which attack reaches. A swing that cannot reach goes grey with red text.
+A Forever hunter sees which attack reaches at four distances. A swing that cannot reach goes grey with red text.
 
 ![The range strip for every class, from melee to each class's longest reach](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/rangestrip-classes.png)
 
-Preview: each class lists the reaches of the attacks it knows, from melee to its longest.
+The Forever strip shows each class's attacks in order of reach.
 
 ![The threat bar at 45 percent in green, 92 percent in orange, Tanking at 100 percent, and a grey question mark](https://raw.githubusercontent.com/cjber/hud-forever/main/docs/screenshots/threatbar.png)
 
-Preview: the threat bar is off by default. It turns orange from 80 percent.
+The Forever threat bar shows low threat, high threat, Tanking and a hidden value.
 
 These images are generated previews of the HUD Forever UI.
 
 ## Features
 
-- **Swing bars.** Main hand, off hand and ranged, each with its own option. They show in combat, and a weapon swap restarts a running swing at the new weapon's speed.
-- **Range strip.** Up to three segments: Melee, the dead zone a minimum range leaves, and your ranged attacks. The segment that reaches your target lights up.
-- **Band label.** The band's name in its colour under the strip. Segment names can be turned off too, which leaves bars only.
-- **Threat bar.** Off by default. Your threat on your target, green below 80 percent, orange from 80, and Tanking at 100.
-- **Pull warning.** In a group, a warning at the top of the screen when your threat passes the tank's, just before the mob turns on you. It stays quiet while Omen or ThreatClassic2 is loaded.
-- **Move and size it.** Unlock shows a drag handle above the block. Width and scale sliders change the whole block, and Reset position puts it back where the game's swing timers sit.
-- **Settings from Tweaks Forever.** If you used the range strip or Pull warning in Tweaks Forever, those options carry over on first login.
+- **Retail range strip.** See one spell for each range, shortest first. Each spell lights up when it can reach your target, even if it is off your action bars. The label names the first lit spell.
+- **Forever range strip.** See melee reach, the dead zone left by a minimum range and your ranged attacks. The label names the band when the range checks agree.
+- **Forever swing bars.** Track main hand, off hand and ranged swings in combat. A weapon swap restarts a running swing at the new speed.
+- **Threat bar.** Turn it on to see your threat as a percentage. The bar turns orange at 80 percent and shows Tanking in green when you hold the target.
+- **Pull warning.** In a group, a message appears at the top of the screen once when you get close to pulling your target. The warning stays quiet while Omen or ThreatClassic2 is loaded.
+- **Layout.** Drag and resize the whole block. Hide the label and segment names to keep just the bars.
 
-A band is named only when the game's range answers leave one possible band. Where the game keeps threat hidden, the threat bar shows a grey question mark and the pull warning stays quiet.
+Retail hides the strip when no spell gives a range answer. When the game hides threat numbers, the Retail bar disappears and the Forever bar shows a grey question mark. The warning needs only your threat status.
 
 ## Usage
 
-Type `/hud` or `/hudforever`, or open **Options > AddOns > HUD Forever**. The swing bars, range strip and Pull warning are on by default; the threat bar is off. To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. If the game's own swing timers still show next to yours, open Edit Mode and set Swing Timer to Hidden.
+Type `/hud` or `/hudforever`, or open **Options > AddOns > HUD Forever**. The range strip and pull warning start on. The threat bar starts off. On Forever, swing bars start on too. To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. Reset position returns it to the starting spot above the action bars.
+
+On Forever, open Edit Mode and set Swing Timer to Hidden if you see two sets of timers.
 
 For a bug report, paste `/hud report`.
 

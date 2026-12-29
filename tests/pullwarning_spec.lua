@@ -1,6 +1,6 @@
 -- Pull warning (UI/PullWarning.lua): in a group, one on-screen warning when your threat on your target passes the
 -- tank's (UnitThreatSituation 1), re-armed only by dropping back below the tank, a new target or leaving combat, and
--- silent while the threat or the name is secret.
+-- silent while the threat is secret and anonymous when the name is secret.
 local features, handlers, db, printed = {}, {}, {}, {}
 local ns = {
 	L = setmetatable({}, {
@@ -109,4 +109,27 @@ Threat(0)
 Threat(1)
 assert(#printed == 4, "nothing while switched off")
 
-print("pullwarning_spec: ok")
+ns.isRetail = true
+db.pullWarning = true
+local private = true
+env.C_Secrets = {
+	ShouldUnitThreatStateBeSecret = function(unit, mob)
+		assert(unit == "player" and mob == "target")
+		return private
+	end,
+	ShouldUnitThreatValuesBeSecret = error,
+}
+Threat(1)
+private = SECRET
+Threat(1)
+private = false
+Threat(SECRET)
+assert(#printed == 4, "private status cannot trigger a warning")
+Threat(1)
+Threat(1)
+assert(#printed == 5 and printed[5] == "You are close to pulling Defias Pillager.")
+Threat(0)
+name = SECRET
+Threat(1)
+assert(#printed == 6 and printed[6] == "You are close to pulling your target.")
+print("pullwarning: one warning per crossing, private status and target name handled separately")

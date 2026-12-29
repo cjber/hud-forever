@@ -24,6 +24,7 @@
 ---@field category string
 ---@field name string
 ---@field tooltip? string
+---@field retailTooltip? string
 ---@field default boolean|number
 ---@field kind? string "number" for a slider setting
 ---@field min? number
@@ -57,6 +58,8 @@
 ---@field Want fun(holder: string, swingType: integer, wanted: boolean)
 
 ---@class RFNamespace
+---@field isRetail? boolean
+---@field SpellRanges fun(): RFSpellRange[]
 ---@field broken? boolean true when ForeverCore is missing a member this addon calls, so the addon's own files stop
 ---@field ForeverRequire fun(ready: boolean, slash: { key: string, [integer]: string }): boolean
 ---@field L table<string, string> English phrase to this locale's text; a missing one is the phrase itself

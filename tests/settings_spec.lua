@@ -1,6 +1,5 @@
--- UI/Settings.lua: the game swing timers row is always there with a greyed-out (disabled) button under the three swing
--- bar options, never a section heading and never a button that opens Edit Mode; every row goes in through
--- Settings.RegisterInitializer and none has a shown predicate.
+-- Forever shows a disabled Game swing timers button under the three swing bar options.
+-- The settings page uses Settings.RegisterInitializer and no shown predicates.
 local registered, headers, gamepad = {}, 0, false
 local function Layout(category)
 	category.AddInitializer = function()
@@ -261,4 +260,17 @@ end
 
 CheckDesktop()
 CheckGamepad()
-print("settings: ok")
+-- On Retail the TOC leaves the swing features out of the registry.
+ns.isRetail = true
+local shared = {}
+for _, feature in ipairs(ns.features) do
+	if feature.key ~= "swingMainHand" and feature.key ~= "swingOffHand" and feature.key ~= "swingRanged" then
+		shared[#shared + 1] = feature
+	end
+end
+ns.features = shared
+Load()
+NoShownPredicates()
+assert(not Timers() and Row("rangeStrip") and Row("pullWarning") and Row("threatBar"))
+assert(#registered == #shared + 1, "only the reset button follows the Retail feature list")
+print("settings: swing timer reminder on Forever only")

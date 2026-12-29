@@ -19,6 +19,10 @@ function ns.Readable(value)
 	if canaccessvalue and not canaccessvalue(value) then
 		return nil
 	end
+	-- Retail can allow a table reference but deny access to its fields.
+	if ns.isRetail and type(value) == "table" and not canaccesstable(value) then
+		return nil
+	end
 	return value
 end
 
