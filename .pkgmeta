@@ -7,8 +7,22 @@ manual-changelog:
 ignore:
   - .agents
   - .sloppatrol
+  - .editorconfig
+  - .gitattributes
+  - .github
+  - .gitignore
+  - .gitleaks.toml
+  - .luacheckrc
+  - .luarc.json
+  - .styluaignore
+  - .tally.yaml
+  - .visual-proof.json
   - AGENTS.md
   - CLAUDE.md
+  - CHANGELOG.md
+  - changes
+  - media/icon.svg
+  - media/icon-400.png
   - tools
   - tests
   - types

@@ -15,6 +15,7 @@ ns.Feature({
 	tooltip = "In a group, a warning at the top of the screen when your threat on your target passes the tank's, "
 		.. "just before it turns on you. Once each time, until you drop back below the tank or change target. To "
 		.. "colour nameplates by threat, use the game's own Nameplates options.",
+	retailTooltip = "In a group, warns you once when you are close to pulling your target.",
 	default = true,
 	conflicts = {
 		{ addon = "Omen" },
@@ -32,8 +33,11 @@ local warned = false
 -- Your threat situation on your target: nil when the target is not on a threat list with you, or when the client
 -- keeps it secret in some combat states, and then nothing changes.
 local function Check()
-	if not ns.Active(KEY) or not IsInGroup() then
+	if not ns.Active(KEY) or not ns.Readable(IsInGroup()) then
 		warned = false
+		return
+	end
+	if ns.isRetail and ns.Readable(C_Secrets.ShouldUnitThreatStateBeSecret("player", "target")) ~= false then
 		return
 	end
 	local status = ns.Readable(UnitThreatSituation("player", "target"))
@@ -50,9 +54,13 @@ local function Check()
 	warned = true
 	local name = ns.Readable(UnitName("target")) -- multi-value: Readable keeps the name
 	if type(name) == "string" and name ~= "" then
-		ns.Alert(L["You are about to pull %s off the tank."]:format(name))
+		local message = ns.isRetail and L["You are close to pulling %s."] or L["You are about to pull %s off the tank."]
+		ns.Alert(message:format(name))
 	else
-		ns.Alert(L["You are about to pull your target off the tank."])
+		ns.Alert(
+			ns.isRetail and L["You are close to pulling your target."]
+				or L["You are about to pull your target off the tank."]
+		)
 	end
 end
 

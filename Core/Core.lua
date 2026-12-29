@@ -31,14 +31,16 @@ ns.DEFAULTS = {
 	rangeStripLabel = true,
 	rangeStripNames = true,
 	pullWarning = true,
-	swingMainHand = true,
-	swingOffHand = true,
-	swingRanged = true,
 	threatBar = false,
 	hudUnlock = false,
 	hudWidth = 360,
 	hudScale = 100,
 }
+if not ns.isRetail then
+	ns.DEFAULTS.swingMainHand = true
+	ns.DEFAULTS.swingOffHand = true
+	ns.DEFAULTS.swingRanged = true
+end
 
 -- Where each moved option comes from in Tweaks Forever. Both addons key their saved values by feature, so the names
 -- match. The strip's own on or off state is not copied: Tweaks Forever saves every feature's default, so its
@@ -108,6 +110,9 @@ end
 ---@param feature RFFeature
 function ns.Feature(feature)
 	assert(not byKey[feature.key], "duplicate feature " .. feature.key)
+	if ns.isRetail and feature.retailTooltip then
+		feature.tooltip = feature.retailTooltip
+	end
 	ns.features[#ns.features + 1] = feature
 	byKey[feature.key] = feature
 end
@@ -239,8 +244,10 @@ local login = CreateFrame("Frame")
 login:RegisterEvent("PLAYER_LOGIN")
 login:SetScript("OnEvent", function()
 	local db = HUDForeverDB or {}
-	ns.ImportTweaks(db, TweaksForeverDB)
-	ns.CompactDefaults(db)
+	if not ns.isRetail then
+		ns.ImportTweaks(db, TweaksForeverDB)
+		ns.CompactDefaults(db)
+	end
 	for key, value in pairs(ns.DEFAULTS) do
 		if db[key] == nil then
 			db[key] = value

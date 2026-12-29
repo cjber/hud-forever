@@ -1,6 +1,6 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## Title: HUD Forever
-## Notes: A combat HUD showing which attacks reach your target and a warning before you pull it off the tank.
+## Notes: Track attack range and threat on WoW Retail and WoW: Forever. Get a warning when you risk pulling your target.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Interface Enhancements
@@ -28,15 +28,17 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\ForeverRequire.lua
 Core\Require.lua
+Core\Retail.lua [AllowLoadGameType standard]
 Data\Credits.lua
 Core\Secret.lua
 Core\Core.lua
 Core\Report.lua
 UI\Art.lua
 UI\HUD.lua
-UI\RangeCheck.lua
-UI\SwingBars.lua
+UI\RangeCheck.lua [AllowLoadGameType camelot]
+UI\SwingBars.lua [AllowLoadGameType camelot]
 UI\ThreatBar.lua
-UI\RangeStrip.lua
+UI\RangeStrip.lua [AllowLoadGameType camelot]
+UI\RetailRangeStrip.lua [AllowLoadGameType standard]
 UI\PullWarning.lua
 UI\Settings.lua

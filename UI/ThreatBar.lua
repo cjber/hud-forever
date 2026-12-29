@@ -26,6 +26,7 @@ ns.Feature({
 	name = "Threat bar",
 	tooltip = "Your threat on your target while you are in combat with it. It shows your percentage, or Tanking at "
 		.. "100 percent. When the game keeps threat secret, the bar shows a question mark.",
+	retailTooltip = "Shows your threat as a percentage. The bar hides when the game keeps the numbers private.",
 	default = false,
 })
 
@@ -93,15 +94,21 @@ local function Text(r, g, b)
 	time:SetTextColor(r, g, b)
 end
 
--- Whether the client keeps this unit pair's threat values secret. The status stays readable on bosses; the numbers
--- are the documented secret case (SecretPredicatesDocumentation.lua:160-163).
+-- The numeric and status queries have different restrictions for the same target.
 ---@return boolean
 local function ValuesSecret()
+	if ns.isRetail then
+		return ns.Readable(C_Secrets.ShouldUnitThreatValuesBeSecret("player", "target")) ~= false
+	end
 	if not (C_Secrets and C_Secrets.ShouldUnitThreatValuesBeSecret) then
 		return false
 	end
 	local ok, secret = pcall(C_Secrets.ShouldUnitThreatValuesBeSecret, "player", "target")
 	return ok and ns.Readable(secret) == true
+end
+
+local function ReadThreat(isTanking, status, scaled)
+	return ns.Readable(isTanking), ns.Readable(status), ns.Readable(scaled), ns.IsSecret(status)
 end
 
 -- Hide the bar with nothing to say, drawing the empty fill so the art and the recorded value agree.
@@ -112,13 +119,20 @@ local function Hide()
 end
 
 local function Update()
-	if not ns.Active(KEY) or not UnitExists("target") then
+	if not ns.Active(KEY) or not ns.Readable(UnitExists("target")) then
 		Hide()
 		return
 	end
-	local isTanking, status, scaled = UnitDetailedThreatSituation("player", "target")
-	local statusSecret = ns.IsSecret(status)
-	isTanking, status, scaled = ns.Readable(isTanking), ns.Readable(status), ns.Readable(scaled)
+	local secret = ValuesSecret()
+	if ns.isRetail and secret then
+		Hide()
+		return
+	end
+	local isTanking, status, scaled, statusSecret = ReadThreat(UnitDetailedThreatSituation("player", "target"))
+	if ns.isRetail and (isTanking == nil or status == nil or type(scaled) ~= "number") then
+		Hide()
+		return
+	end
 	-- A readable nil status is not on the target's threat list; the bar has nothing to show. A secret status still
 	-- shows the bar, with a question mark.
 	if status == nil and not statusSecret then
@@ -127,7 +141,7 @@ local function Update()
 	end
 	frame:Show()
 	ns.HUD.Layout()
-	if statusSecret or ValuesSecret() or type(scaled) ~= "number" then
+	if statusSecret or secret or type(scaled) ~= "number" then
 		label:SetText(L["Threat"])
 		time:SetText(L["?"])
 		ns.Art.Tint(art, GREY_R, GREY_G, GREY_B)
@@ -164,6 +178,9 @@ ns.OnUnit("UNIT_THREAT_SITUATION_UPDATE", "player", Update)
 ns.OnUnit("UNIT_THREAT_LIST_UPDATE", "target", Update)
 ns.On("PLAYER_ENTERING_WORLD", Update)
 ns.On("PLAYER_REGEN_ENABLED", Update)
+if ns.isRetail then
+	ns.On("PLAYER_REGEN_DISABLED", Update)
+end
 ns.OnSettingChanged(KEY, Update)
 ns.Init(function()
 	Update()

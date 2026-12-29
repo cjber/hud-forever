@@ -1,9 +1,9 @@
 # AGENTS.md
 
-HUD Forever is a combat HUD addon for WoW: Forever (Interface 16001). It draws one block with your swing bars, a strip
-of the reach bands around your target (Melee, the dead zone a minimum range leaves, and each ranged attack in reach
-order, read from the client's own range answers), an optional threat bar, and the pull warning moved from Tweaks
-Forever.
+HUD Forever is a combat HUD for WoW: Forever (16001) and WoW Retail (120107). Both games share one TOC and package,
+a movable block, an optional threat bar and a group pull warning. Forever shows swing timers and reach bands.
+Retail shows spells that the client can range check. See [Retail support](docs/retail.md) for the sources.
+
 It requires ForeverCore (`## OptionalDeps: ForeverCore`, and the release `tools/forever-core.txt` pins ships in the zip
 under `Libs/ForeverCore/`). ForeverCore owns the report window, error journal, debug log and settings chrome.
 `Core/Require.lua` stops the addon with one on-screen line when the loaded core lacks a member this addon calls, never
@@ -16,6 +16,8 @@ export FOREVER_CORE=../forever-core   # or forever-core, the checkout of tools/f
 python3 tools/gate.py                 # format, lint, typecheck, specs, art, locales, repo rules
 python3 tools/gate.py --changed       # only the steps the diff against origin/main reaches
 python3 -m tools.forever_tools.specs  # every tests/*_spec.lua under LuaJIT
+FOREVER_SIM_FLAVOR=retail luajit tools/forever_sim/run.lua tests/sim/clients_scenario.lua
+FOREVER_SIM_FLAVOR=forever luajit tools/forever_sim/run.lua tests/sim/clients_scenario.lua
 ```
 
 `gate.py` loads ForeverCore from `$FOREVER_CORE`, else the sibling `../forever-core`; set it in a worktree. CI runs the
@@ -23,11 +25,13 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
 
 ## Layout
 
+- In `HUDForever.toc`, use `[AllowLoadGameType standard]` for Retail and `[AllowLoadGameType camelot]` for Forever.
+  `Core/Retail.lua` sets `ns.isRetail` and groups spells by range. `UI/RetailRangeStrip.lua` checks them on the target.
 - `Core/Core.lua` has `ns.Feature`/`ns.On`/`ns.OnUnit`/`ns.Init`, the saved defaults, the addon conflicts and the
-  one-time copy of the moved settings from Tweaks Forever. `UI/Settings.lua` lists every feature on the single HUD
+  one-time copy of settings from Tweaks Forever on Forever only. `UI/Settings.lua` lists every feature on the single HUD
   Forever page.
 - `UI/HUD.lua` is the one block: its rows 2 apart, width and scale, Unlock drag handle, saved position and Reset.
-  `UI/SwingBars.lua` is the main hand, off hand and ranged bars. `UI/RangeStrip.lua` is the strip and its three
+  On Forever, `UI/SwingBars.lua` draws the swing bars. `UI/RangeStrip.lua` is the strip and its three
   options, one row of the block. `UI/ThreatBar.lua` is the optional threat bar. `UI/RangeCheck.lua` shares
   `C_SwingTimer.EnableRangeCheck` between the strip and the bars. `UI/PullWarning.lua` is the pull warning.
   `UI/Art.lua` is the only file that sets art and holds the bar style for every bar.
@@ -49,7 +53,8 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   or Edit Mode setting, and is not an Edit Mode system.
 - Art is set only in `UI/Art.lua`, or on a line whose comment says `art-ok: reason` when it draws the game's swing
   timer bar art as the game does. Never stretch an icon.
-- Values the client may keep secret are read through `ns.Readable`.
+- Read possible secrets through `ns.Readable` before using them. On Retail, check threat state and values separately.
+  Hide the bar for private numbers and skip spells without an answer. Keep Forever's question mark for private threat.
 - Player-visible text goes through `L["whole sentence"]`, translated in every shipped locale.
 - No idle `OnUpdate` or timer: the strip's 0.2 s ticker runs only while it shows, and the swing bars' `OnUpdate` and
   the threat bar's easing are cleared as soon as no bar shows or the value arrives.
@@ -61,11 +66,11 @@ same checks plus the simulator, the package build, actionlint, zizmor and gitlea
   Reset returns a moved block to the game timers' spot: `tests/sim/hud_scenario.lua`
 - A swing bar counts down, greys with red text when the swing cannot reach, and a weapon swap restarts it at the
   equipped speed: `tests/sim/swing_scenario.lua`
-- The threat bar is off by default, shows the percentage or Tanking at 100, and a grey question mark when the game
-  keeps threat secret: `tests/sim/threat_scenario.lua`
+- Both clients support moving and resetting the HUD, checking range and warning once in a group. Private threat
+  hides the Retail bar and shows a grey question mark on Forever. See `tests/sim/clients_scenario.lua`
 - A hunter with an attackable target sees the strip with Melee, the Dead zone and Auto Shot, and a named band once the
   answers agree: `tests/sim/strip_scenario.lua`
-- Turning icons, the band label and segment names off leaves bars only, and turning each back on restores it:
+- Turning the band label and segment names off leaves bars only, and turning each back on restores it:
   `tests/sim/options_scenario.lua`
 - A player who used the range strip and Pull warning in Tweaks Forever keeps those options on first login, the strip
   stays on, and later Tweaks changes are not copied again: `tests/sim/import_scenario.lua`

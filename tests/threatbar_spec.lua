@@ -314,4 +314,29 @@ db.threatBar = false
 settings.threatBar()
 assert(not frame.shown, "switching it off hides it")
 
-print("threatbar: ok")
+-- A private answer can replace a visible, still animating bar.
+ns.isRetail = true
+db.threatBar = true
+threat = { false, 1, 83, 92 }
+update()
+assert(frame.shown and time.string == "83%" and frame.scripts.OnUpdate)
+local detailed = env.UnitDetailedThreatSituation
+env.UnitDetailedThreatSituation = error
+secret = true
+update()
+assert(not frame.shown and not frame.scripts.OnUpdate and not frame.art.fill.shown)
+secret = SECRET_DATA
+update()
+assert(not frame.shown, "a private predicate cannot grant access")
+secret = false
+env.UnitDetailedThreatSituation = detailed
+for index = 1, 3 do
+	threat = { false, 1, 83 }
+	threat[index] = SECRET_DATA
+	update()
+	assert(not frame.shown and not frame.scripts.OnUpdate, "a private field hides Retail threat")
+end
+threat = { true, 3, 100 }
+update()
+assert(frame.shown and label.string == "Tanking" and time.string == "100%")
+print("threatbar: Forever question mark, Retail hides and restores private threat")

@@ -11,10 +11,12 @@ globals = {
 }
 read_globals = {
 	"canaccessvalue",
+	"canaccesstable",
 	"C_AddOns",
 	"C_Item",
 	"C_Secrets",
 	"C_Spell",
+	"C_SpellBook",
 	"C_SwingTimer",
 	"C_Texture",
 	"C_Timer",
