@@ -35,7 +35,7 @@
     },
     {
       "source": "UI/RetailRangeStrip.lua",
-      "sha256": "7be7d515ae03276bb4d5f9dd2f89933add70fc3c664f16565eeb1b4c99d5b9d8",
+      "sha256": "ef40f8a724a45bbaecf13bcd3f6e3ff3fec3d48b8a97a56639e4c55df4416556",
       "review": "Update writes Out of range to the band label in GameFontNormalSmall. The settings and layout change visibility and position only. Spell names in the label and segments come from the client.",
       "bindings": [
         {

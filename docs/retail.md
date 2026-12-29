@@ -18,8 +18,8 @@ under `Blizzard_APIDocumentationGenerated/`. References are for Retail unless ma
 
 ## Range checks
 
-The strip reads the player's visible spellbook lines, skips passive and off-spec entries and uses each learned
-hostile spell's active ID. It groups spells with the same minimum and maximum range. The shortest maximum comes
+The strip reads the player's visible spellbook lines, skips passive and off-spec entries and uses each known
+or book-listed hostile spell's active ID. It groups spells with the same minimum and maximum range. The shortest maximum comes
 first. Each group shows the first spell in book order with a readable answer. A false answer leaves its segment
 unlit. A missing or private answer cannot tell the player how far away an enemy is.
 

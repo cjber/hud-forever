@@ -71,7 +71,11 @@ local env = setmetatable({
 			assert(bank == 0 and slot > 2 and slot <= 16)
 			return items[slot]
 		end,
+		-- A talent's replacement (105) is in the book without being known.
 		IsSpellKnown = function(id)
+			return id ~= 115 and id ~= 105
+		end,
+		IsSpellKnownOrInSpellBook = function(id)
 			assert(not rawequal(id, secret))
 			return id ~= 115
 		end,
@@ -99,7 +103,7 @@ assert(#groups[2].spells == 2 and groups[2].spells[1].id == 103 and groups[2].sp
 assert(groups[3].min == 5 and groups[3].spells[1].id == 105, "equal maxima can have distinct minimum ranges")
 print("retail: spellbook order, overrides, duplicate ranges, private and inactive entries")
 
-local enabled, target, tick = true, true, nil
+local enabled, target, tick, width = true, true, nil, 360
 local handlers, texts, fills = {}, {}, {}
 local frame = {}
 function frame:Show()
@@ -109,10 +113,12 @@ function frame:Hide()
 	self.shown = false
 end
 function frame.GetWidth()
-	return 360
+	return width
 end
 function frame.SetHeight() end
-function frame.SetScript() end
+function frame:SetScript(_, fn)
+	self.resize = fn
+end
 function frame.CreateFontString()
 	local text = {}
 	function text.SetFontObject() end
@@ -216,9 +222,29 @@ assert(not frame.shown and not tick, "no readable answer leaves no strip or tick
 answers[103] = true
 handlers.PLAYER_TARGET_CHANGED()
 assert(frame.shown and tick and texts[1].value == "Spell 103")
-spells[103].name = "Replacement"
-handlers.SPELLS_CHANGED()
-assert(texts[1].value == "Replacement")
+for _, event in ipairs({
+	"SPELLS_CHANGED",
+	"COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED",
+	"TRAIT_CONFIG_UPDATED",
+	"PLAYER_SPECIALIZATION_CHANGED",
+}) do
+	spells[103].name = event
+	handlers[event]()
+	assert(texts[1].value == event, "the strip keeps a replaced spell after " .. event)
+end
+assert(texts[2].shown, "a wide segment shows its name")
+width = 40
+frame.resize()
+assert(not texts[2].shown, "a narrow segment shows only its bar")
+width = 360
+frame.resize()
+assert(texts[2].shown)
+answers[103], answers[106] = nil, nil
+tick()
+assert(not frame.shown and not tick)
+answers[103] = true
+handlers.UNIT_TARGETABLE_CHANGED()
+assert(frame.shown and tick, "an enemy that becomes targetable again brings the strip back")
 target = secret
 tick()
 assert(not frame.shown and not tick)

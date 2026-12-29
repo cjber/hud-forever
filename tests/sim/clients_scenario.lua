@@ -35,10 +35,10 @@ local function RetailSpells(sim)
 	sim.impl["C_SpellBook.GetSpellBookItemInfo"] = function(slot)
 		return { itemType = G.Enum.SpellBookItemType.Spell, spellID = slot, isPassive = false, isOffSpec = false }
 	end
-	sim.impl["C_SpellBook.IsSpellKnown"] = function()
+	sim.impl["C_SpellBook.IsSpellKnownOrInSpellBook"] = function()
 		return true
 	end
-	sim.impl["C_Spell.IsSpellHarmful"] = sim.impl["C_SpellBook.IsSpellKnown"]
+	sim.impl["C_Spell.IsSpellHarmful"] = sim.impl["C_SpellBook.IsSpellKnownOrInSpellBook"]
 	sim.impl["C_Spell.GetSpellInfo"] = function(id)
 		return { name = id == 1 and "Near" or "Far", minRange = 0, maxRange = id * 10 }
 	end
@@ -139,8 +139,16 @@ local function Walk(sim)
 		sim:advance(0.3)
 		assert(not strip:IsShown(), "no readable answers")
 		answers[2] = true
-		sim:event("PLAYER_TARGET_CHANGED")
+		sim:event("UNIT_TARGETABLE_CHANGED", "target")
 		assert(strip:IsShown() and Text(strip, 1):GetText() == "Far")
+		local function Drop()
+			return strip:GetTop() - bar:GetTop()
+		end
+		local labelled = Drop()
+		Set("rangeStripLabel", false)
+		assert(Drop() < labelled, "the threat bar moves up without the band label")
+		Set("rangeStripLabel", true)
+		assert(Drop() == labelled, "the threat bar moves down for the band label")
 	else
 		assert(ns.HUD.Row("swingMainHand"):IsShown() and ns.HUD.Row("swingRanged"):IsShown())
 		assert(Text(strip, 2):GetText() == "Melee" and Text(strip, 3):GetText() == "Dead zone")

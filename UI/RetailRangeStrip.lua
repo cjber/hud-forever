@@ -33,6 +33,8 @@ ns.Feature({
 local HEIGHT, LABEL_HEIGHT = ns.HUD.BAR_HEIGHT, 12
 local GAP = 2 - 2 * ns.Art.END_MARGIN
 local INSET = 3 + ns.Art.END_MARGIN
+-- Room for about five letters: a narrower segment's name says less than the bar alone.
+local MIN_NAME_WIDTH = 30
 local strip = CreateFrame("Frame", nil, ns.HUD.Block)
 strip:Hide()
 strip:SetHeight(HEIGHT)
@@ -44,9 +46,6 @@ label:SetPoint("BOTTOMLEFT")
 label:SetPoint("BOTTOMRIGHT")
 label:SetHeight(LABEL_HEIGHT)
 label:Hide()
-ns.HUD.Add("rangeStrip", strip, 10, function()
-	return label:IsShown()
-end)
 
 local segments = {}
 local visible = 0
@@ -69,16 +68,22 @@ local function Layout()
 		return
 	end
 	local size = (width - (visible - 1) * GAP) / visible
+	local names = ns.Active("rangeStripNames") and size - 2 * INSET >= MIN_NAME_WIDTH
 	for index = 1, visible do
 		local left = (index - 1) * (size + GAP)
 		local segment = segments[index]
 		ns.Art.Place(segment.bar, left, 0, size, HEIGHT, segment.inRange and 1 or 0)
+		segment.text:SetShown(names)
 		segment.text:ClearAllPoints()
 		segment.text:SetPoint("TOPLEFT", strip, "TOPLEFT", left + INSET, 0)
 		segment.text:SetPoint("BOTTOMRIGHT", strip, "TOPLEFT", left + size - INSET, -HEIGHT)
 	end
 end
+-- Before HUD.Add, which hooks the same script to lay out the rows below.
 strip:SetScript("OnSizeChanged", Layout)
+ns.HUD.Add("rangeStrip", strip, 10, function()
+	return label:IsShown()
+end)
 
 -- A failed range check means the spell cannot answer for this target. Only a
 -- readable false may leave a named segment unlit.
@@ -125,9 +130,6 @@ local function Update()
 			if count > visible then
 				segment.bar.bg:Show()
 			end
-			if count > visible or names ~= lastNames then
-				segment.text:SetShown(names)
-			end
 			if inRange and not first then
 				first = name
 			end
@@ -140,7 +142,7 @@ local function Update()
 		segment.text:Hide()
 		segment.inRange = nil
 	end
-	local changed = visible ~= count
+	local changed = visible ~= count or names ~= lastNames
 	visible, lastNames = count, names
 	if count == 0 then
 		Hide()
@@ -183,8 +185,12 @@ ns.Init(function()
 	ns.OnSettingChanged("rangeStripNames", Update)
 	ns.On("SPELLS_CHANGED", Refresh)
 	ns.On("PLAYER_ENTERING_WORLD", Refresh)
+	ns.On("COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED", Refresh)
+	ns.On("TRAIT_CONFIG_UPDATED", Refresh)
+	ns.OnUnit("PLAYER_SPECIALIZATION_CHANGED", "player", Refresh)
 	ns.On("PLAYER_TARGET_CHANGED", Update)
 	ns.OnUnit("UNIT_FACTION", "target", Update)
+	ns.OnUnit("UNIT_TARGETABLE_CHANGED", "target", Update)
 	ns.On("PLAYER_REGEN_DISABLED", Update)
 	ns.On("PLAYER_REGEN_ENABLED", Update)
 	Update()

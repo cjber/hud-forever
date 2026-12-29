@@ -70,7 +70,7 @@ Type `/hud` or `/hudforever`, or open **Options > AddOns > HUD Forever**. The ra
 
 To move the HUD, turn Unlock on, drag the handle, then turn Unlock off. Reset position returns it to the starting spot above the action bars.
 
-On Forever, open Edit Mode and set Swing Timer to Hidden if you see two sets of timers. If you used the range strip or pull warning in Tweaks Forever, your preferences carry over on first login.
+On Forever, open Edit Mode and set Swing Timer to Hidden if you see two sets of timers. If you used Tweaks Forever for these, its pull warning, band label and segment name settings carry over on first login.
 
 Translated into German, Spanish, French, Korean, Brazilian Portuguese, Russian and Chinese by machine. Corrections are welcome through the [translation form](https://github.com/cjber/hud-forever/issues/new?template=translation.yml).
 

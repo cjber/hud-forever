@@ -21,7 +21,12 @@ local function AddSpell(groups, slot)
 		return
 	end
 	local id = ns.Readable(item.spellID)
-	if not id or not ns.Readable(C_SpellBook.IsSpellKnown(id)) or not ns.Readable(C_Spell.IsSpellHarmful(id)) then
+	if
+		not id
+		-- A talent's replacement spell sits in the book without counting as known.
+		or not ns.Readable(C_SpellBook.IsSpellKnownOrInSpellBook(id))
+		or not ns.Readable(C_Spell.IsSpellHarmful(id))
+	then
 		return
 	end
 	local info = ns.Readable(C_Spell.GetSpellInfo(id))
