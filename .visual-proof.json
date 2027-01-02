@@ -1,23 +1,23 @@
 {
-  "input_digest": "b74570771c7f5a3709ba83f1aec1f4aa40040216f86f6c16ddbe24a5960102d2",
-  "runtime_sha256": "b74570771c7f5a3709ba83f1aec1f4aa40040216f86f6c16ddbe24a5960102d2",
-  "candidate": "5bcf668dfe71bc6aed3f1f8611997a4381800ae1b0b424552a4230efb24035e2",
-  "client_build": "1.60.1.71619 (Interface 16001)",
+  "input_digest": "f264f9084d443eec69dd99ed6f72c3fb9e8ceb1ed4f9270e8f6ae70cc27f8469",
+  "runtime_sha256": "f264f9084d443eec69dd99ed6f72c3fb9e8ceb1ed4f9270e8f6ae70cc27f8469",
+  "candidate": "3eb8ce1148e422ba2e82f87d84d3769af809c13fa64c5a1e96931ac0c1bd61a0",
+  "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "292e9c22a96a1419f0c5ee128912f01db6294d86",
+  "source_commit": "f20c60a100d271e63b625f47e86afb5418a15352",
   "flows": [
     {
       "name": "settings",
       "steps": [
-        "sha256:72d522b29789328d702790b8088ded40c63492c1b840154fba5b231cce2d4d54 settings-flow.lua"
+        "sha256:c375b451ac142a07c75353b9706e5d9359ddbc3e45db5b74dedfc06d7953c0ea settings-flow.lua"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/8fd6c21975620edcf4c6a39dffead327/raw/73f3bf1d600eba8e6485c83b025c4a392c14373f/1-settings.png",
-      "sha256": "b4ab949a0528095853e8c835538223e5e5a96e7f13850f7b5c0709d5b5424376"
+      "url": "https://gist.githubusercontent.com/cjber/10399f19425d30cbbab9e2eb1c5f87f3/raw/2b4430f4fdef5c36bab2aa45bc9f2fe79f533383/1-settings.png",
+      "sha256": "52bbb0958ae3ab2669fdcb170edf66dbb1eb417eaa86e873019db8890bc0b8a0"
     }
   ]
 }
